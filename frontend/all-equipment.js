@@ -1,0 +1,70 @@
+/* 八关外观路由：所有业务动作继续交由原处理器判定。 */
+function rfRadarBypass(name){
+ const select=/_select$/.test(name),x=480,y=277;
+ const label=(id,text,a,b)=>select?rfDialChoice(id,text,a,b,19,'#20271f'):rfText(a,b,text,23,'#20271f');
+ return rfSvg('4号门间隙探测器独立雷达开关，雷达自动与雷达旁路',`
+ <rect width="960" height="540" fill="#25372d"/>
+ <rect x="26" y="27" width="908" height="74" fill="#d5d3bd"/><circle cx="188" cy="60" r="24" fill="url(#rfSteel)" stroke="#566056" stroke-width="4"/><path d="M177 51h22l-11 18z" fill="#62695b"/>
+ <path d="M26 106h908" stroke="#1b2520" stroke-width="12"/>
+ <rect x="26" y="117" width="908" height="301" fill="url(#rfSteel)" stroke="#647063" stroke-width="3"/><rect x="26" y="117" width="908" height="301" fill="url(#rfGrain)"/>
+ <path d="M344 328a145 145 0 1 1 272 0l-44-16a98 98 0 1 0-184 0z" fill="#eeeee2"/>
+ ${label('bypass_auto','雷达自动',480,177)}${label('bypass_on','雷达旁路',615,230)}${rfLock(x,y,true)}
+ ${select?`<g id="bypassKey" class="rf-key-anchor" data-x="${x}" data-y="${y}"></g>`:rfTray('bypassKey')}
+ ${rfText(447,453,'4A门 · 间隙探测器旁路开关',20,'#e0e6d4')}
+ ${rfText(407,489,select?'点击档位标签转动钥匙':'点击或拖动钥匙，插入雷达开关锁孔',15,'#cbd6bf')}`);
+}
+function rfGap(name,action='check_gap'){
+ const select=/_select$/.test(name),key=/_key$/.test(name),f=sceneFacts(),bypass=f.gapBypass;
+ const monitorAction=action==='check_gap'&&!select&&!key?rfAction:(_id,_label,body)=>body;
+ const monitor=monitorAction(action,'确认间隙探测报警段位',`<rect x="95" y="77" width="770" height="207" rx="4" fill="#172c29" stroke="#819183" stroke-width="5"/><rect x="110" y="92" width="740" height="176" fill="${bypass?'#355957':'#384b50'}"/>${rfText(480,126,'间隙探测监控',22)}${[1,2,3,4,5,6,7,8].map((n,i)=>`<rect x="${135+i*85}" y="146" width="64" height="66" fill="${!bypass&&n===4?'#b2493a':'#5f8277'}" stroke="#bcc9ba"/>${rfText(167+i*85,191,n+'A',15)}`).join('')}${rfText(480,246,bypass?'间隙探测已旁路':f.obstacle?'3A—4A段报警 · 有异物':'3A—4A段报警待核对 · 异物已移除',17)}`);
+ const options=select?rfDialChoice('bypass_auto','自动',795,314,17)+rfDialChoice('bypass_on','旁路',864,399,17):rfText(795,314,'自动',17)+rfText(864,399,'旁路',17);
+ const lock=rfLock(795,365,key||select);
+ return rfSvg('间隙探测器盘，整侧旁路与站台门LCB旁路为不同设备',`<rect width="960" height="540" fill="#26382f"/><rect x="35" y="35" width="890" height="437" fill="url(#rfSteel)"/><rect x="48" y="48" width="864" height="411" fill="url(#rfBlack)"/>${monitor}${rfLamp(136,365,'间隙探测','red',!bypass)}${rfLamp(302,365,'手动探测','green')}${rfLamp(468,365,'故障隔离','amber')}${rfLamp(634,365,'故障消除','amber')}${options}${!key&&!select&&action==='detector_bypass'?rfAction('detector_bypass','探测器整侧旁路',lock+`<rect x="747" y="323" width="155" height="96" fill="transparent" pointer-events="all"/>`):lock}${rfText(795,440,'整侧旁路',16)}${select?'<g id="bypassKey" class="rf-key-anchor" data-x="795" data-y="365"></g>':key?rfTray('bypassKey'):''}${rfText(432,506,'间隙探测器 · '+(key||select?'钥匙旁路操作':'核对报警与旁路状态'),16,'#c5d1b9')}`);
+}
+const rfFirstScene=sceneFor;
+function rfGuideActions(svg){return svg.replace('</svg>',[['gesture','做引导动作'],['announce','使用引导用语'],['hurry','催促上车']].map(([id,label],i)=>rfAction(id,label,`<rect x="${534+i*137}" y="494" width="129" height="34" rx="4" fill="#2e483a" stroke="#a0b393"/>${rfText(598+i*137,516,label,12)}`)).join('')+'</svg>');}
+sceneFor=function(name,node=NODES[state.current]){
+ Cinema.scene=name;
+ if(LEVEL.id==='L1')return rfFirstScene(name,node);
+ const f=sceneFacts(),multi=['L3','L4'].includes(LEVEL.id);
+ const opened=(defaultOpen=false)=>Array.from({length:12},(_,i)=>i+1).filter(d=>f.doors[d]?.body==='开启'||(!f.doors[d]?.body&&defaultOpen));
+ const common={multi,protectedArea:f.fence,trainPresent:!f.trainClear&&(['L2','L3','L4','L5','L8'].includes(LEVEL.id))};
+ if(name==='psl')return rfSignal();
+ if(name==='ibp'||name==='locklight'){
+  let svg=rfIBP(name);
+  if(LEVEL.id==='L8'&&name==='ibp')svg=svg.replace('</svg>',rfAction('observe_ibp','确认关闭锁紧灯和间隙探测显示',`<rect x="666" y="362" width="239" height="79" fill="#473b35" stroke="#a18a60"/>${rfText(786,392,'间隙探测显示：报警',16)}${rfText(786,418,'点击核对盘面状态',13)}`)+'</svg>');
+  return svg;
+ }
+ if(name==='psl_key'||name==='psl_select'||/^interlock_(panel|key|select)$/.test(name)||name==='train')return rfPSL(name);
+ if(/^(lcb|bypass|ed_bypass|br_bypass)_(key|select)$/.test(name))return LEVEL.id==='L8'&&/^br_bypass/.test(name)?rfRadarBypass(name):rfLCB(name);
+ if(name==='gap')return rfGap(name);
+ if(name==='l5_alarm')return rfGap(name,'detector_bypass');
+ if(name==='ibp2')return cPanelView(rfBaseScene(name,node),name); // 未提供站台门模块全貌，保留原整侧操作布局。
+ if(['door_stuck','door_stuck_confirm','doors_locked'].includes(name))return rfStation({...common,closed:true,faultOpen:false,neighborOpen:name!=='doors_locked',confirmable:name==='door_stuck_confirm'});
+ if(/^l3_/.test(name))return rfStation({...common,openDoors:opened(true),pick:!!node.pickDoor,note:'整侧无法关闭 · 左右移镜查看全部门号'});
+ if(/^l4_/.test(name))return rfStation({...common,openDoors:opened(),faultLamps:state.current==='4.2',pick:!!node.pickDoor,pickOpen:!!node.pickDoor&&name!=='l4_pick_close',note:name==='l4_stuck4'?'4A门仍卡住，待T型钥匙处理':'整侧无法打开 · 左右移镜逐门处置'});
+ if(/^l5_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',neighborOpen:true,obstacle:f.obstacle,note:f.obstacle?'4A门夹有异物，门体未合拢':'异物已移除，继续核对锁紧与探测状态'});
+ if(/^ed_(open|open2|train|closed)$/.test(name))return rfStation({closed:true,faultOpen:false,emergencyFault:name!=='ed_closed',openDoors:f.doors[8]?.body==='开启'?[8]:[],protectedArea:f.fence,trainPresent:name==='ed_train'||branchSettings.train==='present',note:'E1应急门与左侧8A滑动门 · 核对列车位置后处置'});
+ if(/^br_(broken|clean|taped|fenced)$/.test(name))return rfStation({...common,closed:true,faultOpen:f.doors[4]?.body==='开启',broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂 · 轨面碎片尚未清理':f.tape?'轨面已清理 · 门体已加固':'轨面已清理 · 门体待加固'}).replace('</svg>',rfAction('glass_push','推碰破裂玻璃',`<rect x="394" y="164" width="170" height="225" fill="transparent" pointer-events="all"/>`)+'</svg>');
+ if(/^in_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',obstacle:f.obstacle,note:f.trainClear?'列车已出清站台':f.obstacle?'列车在站台中部紧急制动停车 · 4A门夹有异物':'异物已移除，继续核对发车条件'});
+ if(name==='guide')return rfGuideActions(rfStation({...common,closed:true,openDoors:LEVEL.id==='L4'?opened():[],guiding:state.completed.includes('gesture')}));
+ if(name==='train_depart')return rfStation({...common,closed:true,openDoors:LEVEL.id==='L3'?opened(true):[],departed:true});
+ if(name==='protect')return rfBaseScene(name,node).replaceAll('fill="#0a1120"','fill="#3c4c3e"').replaceAll('fill="#1a2438"','fill="#a4ad9c"').replaceAll('fill="#dbe7f8"','fill="#243c37"').replaceAll('fill="#05080f"','fill="#172b27"');
+ return rfBaseScene(name,node);
+};
+function rfPanTo(offset){
+ const world=$('scene').querySelector('#rfDoorWorld');
+ if(!world) return;
+ Cinema.pan=offset;
+ world.setAttribute('transform','translate('+(-offset)+' 0)');
+ cUpdateCamera();
+}
+const rfAllBind=bindSceneClicks;
+bindSceneClicks=function(node){
+ rfAllBind(node);
+ if($('scene').querySelector('#rfDoorWorld')) rfPanTo(0);
+};
+// 下一步之前刷新已观测到的现场，不把移除异物误画成门体已关闭。
+const rfAllHandle=handleMulti;
+handleMulti=function(act,el){const owner=state,step=state.current,before=state.completed.includes(act.id),out=rfAllHandle(act,el);if(owner===state&&step===state.current&&!before&&state.completed.includes(act.id)&&/^(br_|l5_|in_|ed_)/.test(NODES[step]?.scene)){const n=NODES[step];$('scene').innerHTML=sceneFor(n.scene,n);bindSceneClicks(n);bindKeyDrag(n);}return out;};
+document.querySelector('.start-ver').textContent=RF_VERSION+' · 八关实物场景版';

@@ -1,0 +1,12 @@
+.rf-scene{font-family:"Microsoft YaHei","PingFang SC",sans-serif}.cinema-playing #sceneWrap{background:#24392c}.cinema-playing .rf-panel{max-width:none;filter:drop-shadow(0 12px 18px #0004)}.rf-control{cursor:pointer}.rf-control:hover{filter:brightness(1.16)}.rf-control:active{filter:brightness(.85)}.rf-leaf{transition:transform 1.1s ease}.rf-train-depart{animation:rfDepart 2.6s ease-in forwards}@keyframes rfDepart{to{transform:translateX(-1100px)}}@media(prefers-reduced-motion:reduce){.rf-leaf{transition:none}.rf-train-depart{animation:none;opacity:0}}.rf-panel .lock-hole>circle:first-child{stroke:#e0bd5e;stroke-width:4}.rf-panel .lock-hole{filter:drop-shadow(0 0 4px #e9c86466)}.rf-insert-target{animation:rfSocketPulse .6s ease-in-out infinite alternate}.rf-inserting-key{transition:transform .43s cubic-bezier(.22,.7,.32,1);filter:drop-shadow(2px 5px 3px #0008)}.rf-inserting-key.rf-key-push{transition:transform .42s cubic-bezier(.38,.08,.48,1)}.rf-inserting-key.rf-key-seated{filter:drop-shadow(1px 2px 1px #0006)}.rf-passenger>g>g:not(.v-walking){animation:rfWait var(--rf-sway,4s) ease-in-out infinite alternate;transform-origin:0 52px}@keyframes rfWait{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}@keyframes rfSocketPulse{to{filter:drop-shadow(0 0 9px #f2cd68)}}@media(prefers-reduced-motion:reduce){.rf-inserting-key,.rf-inserting-key.rf-key-push{transition:none}.rf-insert-target,.rf-passenger>g>g:not(.v-walking){animation:none}}
+#rfDoorWorld{transition:transform .45s ease}.rf-station .door-pick[data-picked="1"]{filter:brightness(1.13)}@media(prefers-reduced-motion:reduce){#rfDoorWorld{transition:none}}
+
+@media (prefers-reduced-motion: no-preference) {
+  #sceneWrap:has(#scene[data-door-alarm-dim]) :is(.rf-door-lamp-flash, .lamp-fault) { opacity: .18; }
+}
+
+.rf-dial-mark { fill: #38463e; stroke: #e5e6d6; stroke-width: 1.5; }
+#scene [data-action]:is(:hover, :focus-visible, .kp-selected) .rf-dial-mark {
+  fill: #d6ad57;
+  stroke: #fff3c8;
+}

@@ -1,0 +1,909 @@
+/* Learner home, variant 2 — a horizontal level carousel on a paper-and-celadon ground.
+   Order, top to bottom: station line + gradient title → the swipeable band of eight
+   level cards (the centred card is the selected level) → dots → score / duration /
+   scenario pills → two switches with their captions under the selected half →
+   工号 → start → resume / last result → footer. One column, one axis; every
+   vertical size reads from the scale block so short phones keep the composition. */
+
+/* ---------- colour: celadon on paper, mint on green-black ---------- */
+/* Safari also paints exposed viewport edges from the document background. */
+:root {
+  --home-bar: #f5f2ea;
+  --home-wash: #ede8da;
+}
+:root[data-theme="dark"] {
+  --home-bar: #0d1412;
+  --home-wash: #131c19;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --home-bar: #0d1412;
+    --home-wash: #131c19;
+  }
+}
+:root:has(#startScreen:not(.hide)),
+body:has(#startScreen:not(.hide)) {
+  background: var(--home-bar);
+}
+body:has(#startScreen:not(.hide)) {
+  padding: 0;
+  min-height: 0;
+}
+body:not(.cinema-playing) #app:has(#startScreen:not(.hide)) {
+  background: var(--home-bar);
+}
+
+#startScreen {
+  --g1: #0f5c4a;
+  --g2: #1f8a6b;
+  --g-ink: #fff;
+  --accent: #0f5c4a;
+  --tint: rgba(15, 92, 74, .14);
+  --paper: #fffdf8;
+  --paper-2: #faf7f0;
+  --well: rgba(15, 92, 74, .07);
+  --hair: #d8d2c3;
+  --ink: #1b2b27;
+  --dim: #4b5b54;
+  --place: #6a7972;
+  --link-line: rgba(15, 92, 74, .32);
+  --field: #fffdf8;
+  --glow: rgba(15, 92, 74, .18);
+  --danger: #a42738;
+  --focus: var(--accent);
+  --bar: var(--home-bar);
+  background: linear-gradient(var(--bar), var(--home-wash) 28%, var(--bar));
+}
+:root[data-theme="dark"] #startScreen {
+  --g1: #5ee0b8;
+  --g2: #2fbf98;
+  --g-ink: #06201a;
+  --accent: #5ee0b8;
+  --tint: rgba(94, 224, 184, .16);
+  --paper: #151e1b;
+  --paper-2: #1a2521;
+  --well: rgba(255, 255, 255, .055);
+  --hair: #2c3a35;
+  --ink: #e6efeb;
+  --dim: #a9bdb6;
+  --place: #869a93;
+  --field: #111a17;
+  --glow: rgba(94, 224, 184, .16);
+  --danger: #ffb0b9;
+  --focus: var(--accent);
+  --link-line: rgba(94, 224, 184, .32);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #startScreen {
+    --g1: #5ee0b8;
+    --g2: #2fbf98;
+    --g-ink: #06201a;
+    --accent: #5ee0b8;
+    --tint: rgba(94, 224, 184, .16);
+    --paper: #151e1b;
+    --paper-2: #1a2521;
+    --well: rgba(255, 255, 255, .055);
+    --hair: #2c3a35;
+    --ink: #e6efeb;
+    --dim: #a9bdb6;
+    --place: #869a93;
+    --link-line: rgba(94, 224, 184, .32);
+    --field: #111a17;
+    --glow: rgba(94, 224, 184, .16);
+    --danger: #ffb0b9;
+    --focus: var(--accent);
+  }
+}
+
+/* ---------- scale: one 4px step; every size below reads from these ---------- */
+#startScreen {
+  --edge: 16px;                 /* column side padding */
+  --pad: 16px;                /* column top / bottom */
+  --gap: 16px;                  /* between groups */
+  --h1: clamp(27px, 8.6vw, 34px);
+  --cap: 13px;
+  --head-gap: 6px;
+  --level-gap: 12px;
+  --track-pad: 10px calc(14% + .28 * var(--edge));   /* 14% of the screen each side: the card is 72% of it */
+  --card-gap-x: 10px;
+  --card-pad: 16px 12px 12px;
+  --card-gap: 6px;
+  --card-icon: 46px;
+  --card-r: 18px;
+  --card-no: 12.5px;
+  --card-name: 19px;
+  --card-sub: 13px;
+  --dots: 6px;
+  --dots-gap: 5px;
+  --pill-gap: 8px;
+  --pill-pad: 5px 12px;
+  --pill-fs: 12.5px;
+  --set-gap: 12px;
+  --note-gap: 4px;
+  --label-fs: 12px;
+  --seg-h: 44px;
+  --seg-fs: 15px;
+  --seg-r: 13px;
+  --note-fs: 12.5px;
+  --form-gap: 10px;
+  --input-h: 52px;
+  --cta-h: 56px;
+  --cta-fs: 17px;
+  --ctl-r: 13px;
+  --hist-gap: 8px;
+  --hist-pad: 8px 10px;
+  --hist-b: 13px;
+  --hist-s: 12px;
+  --foot-gap: 4px 14px;
+  --foot-fs: 13px;
+  --ver-fs: 11.5px;
+  --cta-shadow: 0 8px 18px var(--glow);
+  --move: .22s;
+}
+
+#startScreen {
+  position: absolute;
+  inset: 0;
+  container: home / size;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  overflow-y: auto;
+  color: var(--ink);
+  text-align: center;
+}
+#startScreen .start-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: var(--gap);
+  min-height: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding-block: var(--pad);
+  padding-inline: var(--edge);
+  color: var(--ink);
+  text-align: center;
+}
+#startScreen .start-inner > * { min-width: 0; }   /* Firefox sizes a column item by its min-content otherwise */
+#startScreen .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* day / night, fixed at the top right of the home */
+#startScreen .theme-toggle {
+  position: absolute;
+  z-index: 1;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .04);
+}
+#startScreen .theme-toggle svg { width: 20px; height: 20px; }
+#startScreen .theme-toggle[data-appearance="dark"] .theme-sun { color: #d9a93a; }
+
+/* title */
+#startScreen .home-head { display: grid; gap: var(--head-gap); }
+#startScreen .player-location {
+  color: var(--dim);
+  font-size: var(--cap);
+  line-height: 1.4;
+  letter-spacing: .12em;
+  text-indent: .12em;
+}
+#startScreen h1 {
+  color: transparent;
+  background: linear-gradient(100deg, var(--g1) 10%, var(--g2) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: var(--h1);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: .04em;
+}
+
+/* ---------- the level band: the centred card is the current level ---------- */
+#startScreen .home-level { position: relative; display: grid; gap: var(--level-gap); }
+/* arrows jump one level; the dots jump straight to a level */
+#startScreen .lv-arrow {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - 18px);                /* middle of the card band */
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 0 2px;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--accent);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+  cursor: pointer;
+}
+/* the stage runs edge to edge like the band did, so the arrows can sit over
+   the side peeks at the middle of the cards */
+#startScreen .lv-stage, #startScreen .home-level .lv-stage { position: relative; margin: 0 calc(-1 * var(--edge)); }
+#startScreen .lv-stage .lv-carousel, #startScreen .home-level .lv-stage .lv-carousel { margin: 0; }
+#startScreen .home-level { grid-template-columns: minmax(0, 1fr); }
+#startScreen .lv-arrow[data-step="-1"] { left: 2px; }
+#startScreen .lv-arrow[data-step="1"] { right: 2px; }
+#startScreen .lv-arrow:disabled { display: none; }   /* nothing to go to: no ghost button */
+#startScreen .lv-dot { display: grid; place-items: center; margin: -10px 0; padding: 10px 3px; border: 0; background: none; cursor: pointer; }
+#startScreen .lv-carousel {
+  display: flex;
+  gap: var(--card-gap-x);
+  margin: 0 calc(-1 * var(--edge));          /* run the band edge to edge */
+  padding: var(--track-pad);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+#startScreen .lv-carousel::-webkit-scrollbar { display: none; }
+#startScreen .lv-tile {
+  position: relative;
+  flex: 0 0 100%;                              /* 100% of the inset track = 72% of the screen */
+  min-width: 0;
+  scroll-snap-align: center;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--card-gap);
+  padding: var(--card-pad);
+  border: 1px solid var(--hair);
+  border-radius: var(--card-r);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transform: scale(.94);
+  transition: transform var(--move), box-shadow var(--move), border-color var(--move), background-color var(--move);
+}
+#startScreen .lv-tile:hover { border-color: var(--dim); }
+#startScreen .lv-tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: linear-gradient(165deg, var(--tint) 0, transparent 100%), var(--paper);
+  transform: none;
+  box-shadow: 0 0 0 1px var(--accent) inset, 0 6px 16px var(--glow);
+}
+#startScreen .lv-icon {
+  display: grid;
+  place-items: center;
+  width: var(--card-icon);
+  height: var(--card-icon);
+  border-radius: calc(var(--card-icon) * .3);
+  background: var(--well);
+  color: var(--dim);
+  transition: background-color var(--move), color var(--move);
+}
+#startScreen .lv-icon .home-icon { width: 56%; height: 56%; stroke-width: 1.6; }
+#startScreen .lv-tile[aria-pressed="true"] .lv-icon {
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  color: var(--g-ink);
+  box-shadow: 0 4px 10px var(--glow);
+}
+#startScreen .lv-no {
+  color: var(--accent);
+  font-size: var(--card-no);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .1em;
+}
+#startScreen .lv-name { color: var(--ink); font-size: var(--card-name); font-weight: 700; line-height: 1.25; text-wrap: balance; word-break: keep-all; }
+#startScreen .lv-tile::after {
+  content: attr(data-sub);
+  max-width: 100%;
+  color: var(--dim);
+  font-size: var(--card-sub);
+  line-height: 1.45;
+  text-wrap: balance;
+  word-break: keep-all;   /* break before （FAM 模式）, never inside a term */
+}
+#startScreen .lv-tile .level-complete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M5 12.5l4.5 4.5L19 7.5'/></svg>") center / 9px no-repeat;
+}
+.home-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* dots under the band: one per level, the selected one stretches */
+#startScreen .lv-dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--dots-gap);
+  height: var(--dots);
+}
+#startScreen .lv-dots i {
+  display: block;
+  width: var(--dots);
+  height: var(--dots);
+  border-radius: 999px;
+  background: var(--hair);
+  transition: width var(--move), background-color var(--move);
+}
+#startScreen .lv-stage:has([data-level="L1"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(1) i,
+#startScreen .lv-stage:has([data-level="L2"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(2) i,
+#startScreen .lv-stage:has([data-level="L3"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(3) i,
+#startScreen .lv-stage:has([data-level="L4"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(4) i,
+#startScreen .lv-stage:has([data-level="L5"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(5) i,
+#startScreen .lv-stage:has([data-level="L6"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(6) i,
+#startScreen .lv-stage:has([data-level="L7"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(7) i,
+#startScreen .lv-stage:has([data-level="L8"][aria-pressed="true"]) + .lv-dots .lv-dot:nth-child(8) i {
+  width: calc(var(--dots) * 3.5);
+  background: var(--accent);
+}
+
+/* score, duration, optional scenario settings */
+#startScreen .home-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pill-gap);
+}
+#startScreen .home-pills .tag,
+#startScreen #caseOptionsButton {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: var(--pill-pad);
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--pill-fs);
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#startScreen #caseOptionsButton { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+
+/* switches: two equal halves in a quiet track, the caption sits under the selected half */
+#startScreen .home-settings { display: grid; gap: var(--set-gap); }
+#startScreen .home-seg { display: grid; gap: var(--note-gap); }
+/* each switch carries its own small label; the caption under the track belongs to the selected half */
+#startScreen .row-label,
+#startScreen #practiceOptions .choice-label {
+  color: var(--dim);
+  font-size: var(--label-fs);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  text-align: left;
+  padding: 0 2px;
+}
+#startScreen #modeSwitch,
+#startScreen #practiceOptions .choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  width: 100%;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--seg-r);
+  background: var(--well);
+}
+#startScreen .mode-btn,
+#startScreen #practiceOptions .choice-row span {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--seg-h);
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--seg-r) - 3px);
+  background: transparent;
+  color: var(--dim);
+  font: inherit;
+  font-size: var(--seg-fs);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  transition: none;
+}
+#startScreen .mode-btn:hover,
+#startScreen #practiceOptions .choice-row label:hover span { color: var(--ink); }
+#startScreen .mode-btn::before,
+#startScreen #practiceOptions .choice-row span::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+#startScreen .mode-btn.active,
+#startScreen #practiceOptions input:checked + span {
+  border-color: var(--hair);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+#startScreen .mode-btn.active::before,
+#startScreen #practiceOptions input:checked + span::before { background: var(--accent); }
+#startScreen #practiceOptions:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--note-gap); padding: 0; border: 0; background: none; }
+#startScreen .seg-note {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: var(--note-gap);
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--note-fs);
+  line-height: 1.4;
+}
+#startScreen .seg-note[data-side="left"] > * { grid-column: 1; }
+#startScreen .seg-note[data-side="right"] > * { grid-column: 2; }
+#startScreen .seg-note > * { min-width: 0; text-align: center; }
+#startScreen #examRules {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--note-fs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* 工号 and the start button */
+#startScreen #playerStartForm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--form-gap); min-width: 0; }
+#startScreen .id-field {
+  display: flex;
+  align-items: center;
+  height: var(--input-h);
+  border: 1px solid var(--hair);
+  border-radius: var(--ctl-r);
+  background: var(--field);
+  text-align: center;
+}
+#startScreen .id-field:focus-within { border-color: var(--g1); box-shadow: 0 0 0 3px var(--glow); }
+#startScreen .id-prefix {
+  flex: none;
+  margin-left: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#startScreen #empInput {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  letter-spacing: .14em;
+  text-align: left;
+}
+#startScreen #empInput::placeholder { color: var(--place); letter-spacing: 0; font-size: 15px; opacity: 1; }
+#startScreen #empInput:focus { outline: none; }
+#startScreen #startBtn,
+#startScreen .big-btn {
+  width: 100%;
+  min-height: var(--cta-h);
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--ctl-r);
+  background: linear-gradient(100deg, var(--g1) 0%, var(--g2) 100%);
+  color: var(--g-ink);
+  font: inherit;
+  font-size: var(--cta-fs);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-indent: .1em;
+  box-shadow: var(--cta-shadow);
+  cursor: pointer;
+}
+#startScreen #startBtn:hover { transform: none; box-shadow: var(--cta-shadow); filter: brightness(1.04); }
+#startScreen #startBtn:active { transform: translateY(1px); box-shadow: 0 3px 8px var(--glow); }
+#startScreen #loginTip { min-height: 0; margin: 0; color: var(--danger); font-size: 13px; line-height: 1.4; }
+#startScreen #loginTip:empty { display: none; }
+
+/* a saved game and the last result of the selected level, side by side */
+#startScreen .home-history {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--hist-gap);
+}
+#startScreen .home-history:not(:has(button:not([hidden]))) { display: none; }
+#startScreen .resume-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: var(--hist-pad);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--dim);
+  font: inherit;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+}
+#startScreen .resume-card::after { content: none; }
+#startScreen .resume-card b { color: var(--accent); font-size: var(--hist-b); font-weight: 700; }
+#startScreen .resume-card span { color: var(--dim); font-size: var(--hist-s); }
+
+/* secondary entries and the version */
+#startScreen .player-home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--foot-gap);
+}
+#startScreen .player-home-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--foot-fs);
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: var(--link-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+#startScreen .player-home-footer button:hover { color: var(--ink); text-decoration-color: currentColor; }
+#startScreen .plus-lab-entry::before {
+  content: "";
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3'/><circle cx='12' cy='12' r='3'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3'/><circle cx='12' cy='12' r='3'/></svg>") center / contain no-repeat;
+}
+#startScreen .plus-lab-entry:hover { color: var(--ink); }
+#startScreen .player-home-footer button .home-icon { color: var(--accent); stroke-width: 1.9; }
+#startScreen .player-home-footer button .home-icon { width: 15px; height: 15px; }
+#startScreen .player-home-footer p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--ver-fs);
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #startScreen .lv-tile, #startScreen .lv-icon, #startScreen .lv-dots i { transition: none; }
+  #startScreen #startBtn:active { transform: none; }
+}
+
+/* ---------- scale tiers: the same composition, a tighter step ---------- */
+/* M: short phones */
+@container home (max-height: 779px) {
+  #startScreen .start-inner {
+    --pad: 12px;
+    --gap: 12px;
+    --h1: clamp(24px, 7.8vw, 29px);
+    --cap: 12px;
+    --head-gap: 2px;
+    --level-gap: 8px;
+    --track-pad: 8px calc(14% + .28 * var(--edge));
+    --card-pad: 12px 12px 10px;
+    --card-gap: 4px;
+    --card-icon: 40px;
+    --card-r: 16px;
+    --card-no: 12px;
+    --card-name: 17px;
+    --card-sub: 12px;
+    --pill-pad: 4px 11px;
+    --set-gap: 10px;
+    --label-fs: 11.5px;
+    --seg-h: 40px;
+    --seg-fs: 14.5px;
+    --form-gap: 8px;
+    --input-h: 46px;
+    --cta-h: 50px;
+    --cta-fs: 16px;
+    --hist-pad: 6px 8px;
+    --hist-b: 12.5px;
+    --hist-s: 11.5px;
+    --foot-fs: 12.5px;
+    --ver-fs: 11px;
+    --cta-shadow: 0 6px 14px var(--glow);
+  }
+  #startScreen #startBtn, #startScreen .big-btn { padding: 10px 16px; }
+}
+/* XS: very short phones — the card turns sideways to save height */
+@container home (max-height: 659px) {
+  #startScreen .start-inner {
+    --pad: 8px;
+    --gap: 8px;
+    --h1: 22px;
+    --cap: 11px;
+    --head-gap: 0;
+    --level-gap: 6px;
+    --track-pad: 6px calc(14% + .28 * var(--edge));
+    --card-gap-x: 8px;
+    --card-pad: 8px 10px;
+    --card-gap: 2px;
+    --card-icon: 34px;
+    --card-r: 14px;
+    --card-no: 11px;
+    --card-name: 14px;
+    --card-sub: 10.5px;
+    --dots: 5px;
+    --dots-gap: 4px;
+    --pill-gap: 6px;
+    --pill-pad: 3px 9px;
+    --pill-fs: 11px;
+    --set-gap: 6px;
+    --note-gap: 2px;
+    --label-fs: 11px;
+    --seg-h: 32px;
+    --seg-fs: 13px;
+    --seg-r: 11px;
+    --note-fs: 11px;
+    --form-gap: 6px;
+    --input-h: 40px;
+    --cta-h: 44px;
+    --cta-fs: 15px;
+    --ctl-r: 11px;
+    --hist-gap: 6px;
+    --hist-pad: 5px 8px;
+    --hist-b: 12px;
+    --hist-s: 11px;
+    --foot-gap: 2px 10px;
+    --foot-fs: 11.5px;
+    --ver-fs: 10.5px;
+    --cta-shadow: 0 4px 10px var(--glow);
+  }
+  #startScreen .lv-tile {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "icon no" "icon name" "icon sub";
+    justify-items: start;
+    align-content: center;
+    column-gap: 10px;
+    text-align: left;
+    transform: scale(.96);
+  }
+  #startScreen .lv-icon { grid-area: icon; }
+  #startScreen .lv-no { grid-area: no; }
+  #startScreen .lv-name { grid-area: name; }
+  #startScreen .lv-tile::after { grid-area: sub; justify-self: start; max-width: 100%; }
+  #startScreen .lv-tile .level-complete { top: 5px; right: 5px; width: 12px; height: 12px; background-size: 8px; }
+  #startScreen .mode-btn, #startScreen #practiceOptions .choice-row span { gap: 5px; padding: 0 6px; }
+  #startScreen .id-prefix { margin-left: 8px; padding: 2px 7px; font-size: 11px; }
+  #startScreen #empInput { font-size: 16px; padding: 0 8px; }
+  #startScreen #empInput::placeholder { font-size: 13.5px; }
+  #startScreen #startBtn, #startScreen .big-btn { padding: 8px 16px; }
+  #startScreen .theme-toggle { width: 36px; height: 36px; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+  #startScreen .theme-toggle svg { width: 18px; height: 18px; }
+}
+/* XL: tall phones */
+@container home (min-height: 880px) {
+  #startScreen .start-inner {
+    --pad: 20px;
+    --gap: 20px;
+    --h1: clamp(30px, 8.6vw, 36px);
+    --cap: 13.5px;
+    --card-icon: 50px;
+    --card-name: 20px;
+    --card-sub: 13.5px;
+    --card-pad: 18px 14px 14px;
+    --seg-h: 46px;
+    --seg-fs: 15.5px;
+    --input-h: 54px;
+    --cta-h: 58px;
+    --cta-fs: 18px;
+    --hist-b: 13.5px;
+    --hist-s: 12.5px;
+    --hist-pad: 9px 10px;
+    --foot-fs: 13.5px;
+    --ver-fs: 12px;
+  }
+}
+/* a saved game plus a last result add height: close the groups a step earlier */
+@container home (min-height: 660px) and (max-height: 860px) {
+  .start-inner:has(.home-history button:not([hidden])) { --pad: 12px; --gap: 12px; }
+}
+
+/* ---------- phone landscape: two balanced columns, one screen ---------- */
+@container home (min-width: 640px) and (max-height: 520px) {
+  #startScreen .start-inner {
+    --edge: 20px;
+    --pad: 6px;
+    --gap: 8px;
+    --h1: 24px;
+    --cap: 11px;
+    --level-gap: 6px;
+    --card-icon: 36px;
+    --card-name: 15px;
+    --card-sub: 11px;
+    --set-gap: 4px;
+    --label-fs: 10.5px;
+    --seg-h: 32px;
+    --seg-fs: 13px;
+    --form-gap: 6px;
+    --input-h: 40px;
+    --cta-h: 44px;
+    --cta-fs: 15px;
+    --hist-b: 12px;
+    --hist-s: 11px;
+    --foot-gap: 4px 14px;
+    --foot-fs: 12px;
+    --ver-fs: 11px;
+    --cta-shadow: 0 4px 10px var(--glow);
+  }
+  #startScreen .lv-tile {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "icon no" "icon name" "icon sub";
+    justify-items: start;
+    align-content: center;
+    column-gap: 10px;
+    text-align: left;
+    transform: scale(.96);
+  }
+  #startScreen .lv-icon { grid-area: icon; }
+  #startScreen .lv-no { grid-area: no; }
+  #startScreen .lv-name { grid-area: name; }
+  #startScreen .lv-tile::after { grid-area: sub; justify-self: start; max-width: 100%; }
+  #startScreen .start-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head settings"
+      "level form"
+      "level history"
+      "level foot";
+    align-items: start;
+    align-content: center;
+    justify-items: stretch;
+    gap: var(--gap) 32px;
+    max-width: 820px;
+  }
+  #startScreen .home-head { grid-area: head; align-self: end; }
+  #startScreen .home-level { grid-area: level; }
+  #startScreen .home-level .lv-carousel { margin: 0 calc(-1 * var(--edge)); }
+  #startScreen .home-settings { grid-area: settings; padding-top: 4px; }
+  #startScreen #playerStartForm { grid-area: form; }
+  #startScreen .home-history { grid-area: history; }
+  #startScreen .home-history:not(:has(button:not([hidden]))) { display: grid; visibility: hidden; }
+  #startScreen .player-home-footer { grid-area: foot; flex-wrap: nowrap; }
+  #startScreen .player-home-footer p { flex-basis: auto; margin: 0 0 0 4px; white-space: nowrap; }
+}
+
+/* ---------- desktop: the band on the left, the controls on the right ---------- */
+@container home (min-width: 1000px) and (min-height: 700px) {
+  #startScreen .start-inner {
+    --edge: 28px;
+    --pad: 28px;
+    --gap: 20px;
+    --h1: 44px;
+    --cap: 15px;
+    --head-gap: 6px;
+    --level-gap: 14px;
+    --track-pad: 12px calc(14% + .28 * var(--edge));
+    --card-gap-x: 12px;
+    --card-pad: 20px 16px 16px;
+    --card-gap: 8px;
+    --card-icon: 56px;
+    --card-r: 22px;
+    --card-no: 13px;
+    --card-name: 22px;
+    --card-sub: 14px;
+    --dots: 8px;
+    --dots-gap: 6px;
+    --pill-pad: 6px 14px;
+    --pill-fs: 14px;
+    --set-gap: 14px;
+    --label-fs: 13px;
+    --seg-h: 46px;
+    --seg-fs: 16px;
+    --seg-r: 14px;
+    --note-fs: 13.5px;
+    --form-gap: 12px;
+    --input-h: 54px;
+    --cta-h: 58px;
+    --cta-fs: 18px;
+    --ctl-r: 14px;
+    --hist-pad: 10px 12px;
+    --hist-b: 14px;
+    --hist-s: 12.5px;
+    --foot-fs: 14.5px;
+    --ver-fs: 12.5px;
+    --foot-gap: 4px 18px;
+  }
+  #startScreen .theme-toggle { width: 44px; height: 44px; top: 16px; right: 18px; }
+  #startScreen .theme-toggle svg { width: 22px; height: 22px; }
+  #startScreen .start-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head settings"
+      "level form"
+      "level history"
+      "foot foot";
+    align-items: start;
+    align-content: center;
+    justify-items: stretch;
+    gap: var(--gap) 64px;
+    max-width: 1040px;
+  }
+  #startScreen .home-head { grid-area: head; align-self: end; }
+  #startScreen .home-level { grid-area: level; }
+  #startScreen .home-settings { grid-area: settings; padding-top: 6px; }
+  #startScreen #playerStartForm { grid-area: form; }
+  #startScreen .home-history { grid-area: history; }
+  #startScreen .home-history:not(:has(button:not([hidden]))) { display: grid; visibility: hidden; }
+  #startScreen .player-home-footer { grid-area: foot; flex-wrap: nowrap; }
+  #startScreen .player-home-footer p { flex-basis: auto; margin: 0 0 0 16px; white-space: nowrap; }
+}
+
+/* landscape: the footer keeps to one line so switching mode cannot re-wrap it */
+@container home (min-width: 640px) and (max-height: 520px) {
+  #startScreen .player-home-footer { flex-wrap: nowrap; white-space: nowrap; gap: 4px; }
+  #startScreen .player-home-footer p { margin-left: 0; }
+}

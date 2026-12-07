@@ -1,0 +1,74 @@
+#modalLayer:has(.result-sheet){padding:12px}
+.modal.result-sheet{
+  --result-ink:#f1cc40;
+  display:flex;flex-direction:column;text-align:left;width:min(100%,720px);max-width:none;
+  max-height:calc(100dvh - 24px);padding:0;overflow:hidden;border:1px solid #43516a;border-radius:22px;
+  background:#101a2c;color:#edf2fb;box-shadow:0 22px 85px #04070ccc;animation:none;
+}
+.modal.result-veto{--result-ink:#f9a6a1}
+.result-scroll{min-height:0;overflow:auto;overscroll-behavior:contain}
+.result-hero{
+  padding:clamp(16px,4vw,32px);border-top:3px solid var(--result-ink);
+  background:radial-gradient(ellipse at 85% 5%,#38415a 0%,transparent 60%),linear-gradient(155deg,#202c43,#131e32);
+}
+.result-context{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;color:#e1e9f7;font-size:12px}
+.result-context span{padding:4px 9px;border:1px solid #55637a;border-radius:6px;background:#111c2d}
+.result-sheet h2{font-size:clamp(24px,5vw,36px);line-height:1.18;margin-bottom:6px}
+.result-sheet h2:focus{outline:none}
+.result-sheet p{margin:0;color:#b8c7df}
+.result-score-line{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;
+  margin:12px 0 8px;color:#c6d2e5;font-variant-numeric:tabular-nums;
+}
+.result-score-line strong{font-size:clamp(42px,9vw,72px);line-height:1;color:var(--result-ink)}
+.result-grade{color:var(--result-ink);font-weight:700;font-size:14px}
+.result-meter{height:6px;overflow:hidden;background:#0e1728;border-radius:99px}
+.result-meter::before{content:'';display:block;width:var(--score);height:100%;border-radius:inherit;background:var(--result-ink)}
+.result-sheet .result-scenario{font-size:12px;margin-top:8px}
+.result-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.result-stats div{padding:8px 12px;border:1px solid #36445c;border-radius:10px;background:#101a2cbf}
+.result-stats dt{color:#b8c7df;font-size:12px}
+.result-stats dd{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.result-content{display:grid;gap:18px;padding:clamp(14px,3vw,24px)}
+.result-sync,.result-priority,.result-sheet .result-reason,.result-local{
+  padding:12px;border:1px solid #354661;border-radius:12px;background:#17253a;
+}
+.result-sync,.result-priority{display:flex;gap:8px 14px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.result-sync[data-status="synced"] b{color:#7fdfb9}
+.result-sync[data-status="retry"] b,.result-priority b{color:#f1cc40}
+.result-sync[data-status="blocked"] b,.result-sheet .result-reason,.result-sheet .result-error{color:#ffb8b2}
+.result-sheet h3{font-size:17px;margin-bottom:9px}
+.result-steps{display:grid;gap:6px;margin-top:8px}
+.result-step{border:1px solid #32425d;background:#131f33;border-radius:10px}
+.result-step summary{
+  display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;align-items:center;gap:5px 9px;
+  padding:10px;min-height:48px;cursor:pointer;font-size:14px;list-style:none;
+}
+.result-step summary::-webkit-details-marker{display:none}
+.result-step summary::after{content:'展开';font-size:11px;color:#aebfda;grid-column:3;grid-row:2;justify-self:end}
+.result-step[open] summary::after{content:'收起'}
+.result-step-id,.result-step-mark{color:#b8c7df;font-size:12px}
+.result-step-title small{display:block;color:#ffb8b2;font-size:11px}
+.result-step-mark{text-align:right;white-space:nowrap}
+.result-step-mark.needs-review{color:#f3d077}
+.result-step-body{padding:10px 12px;border-top:1px solid #32425d}
+.result-step-body p,.result-step-body li{font-size:13px;line-height:1.65}
+.result-step-body p+p{margin-top:6px}
+.result-step-body ul,.result-board ol{margin:6px 0;padding-left:22px}
+.result-board{line-height:1.6;color:#b8c7df;font-size:14px}
+.result-board li span+span{float:right;margin-left:8px;color:#edf2fb}
+.result-footer{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px max(10px,env(safe-area-inset-bottom));
+  background:#141f32;border-top:1px solid #354661;
+}
+.result-footer p{grid-column:1/-1}
+.result-footer p:empty{display:none}
+.modal.result-sheet button{min-height:44px;margin:0;padding:8px 14px;font-size:14px;border-radius:9px}
+.result-step-body button{margin-top:8px!important}
+.result-sheet button:disabled{opacity:.65;cursor:wait}
+.result-sheet :focus-visible{outline:2px solid #f1cc40;outline-offset:2px}
+@media (max-width:540px){
+  #modalLayer:has(.result-sheet){padding:0}
+  .modal.result-sheet{min-height:100dvh;max-height:100dvh;border-radius:0;border-width:0}
+  .result-scroll{flex:1}
+}

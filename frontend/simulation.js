@@ -1,0 +1,154 @@
+/* 可观察状态与已有动作选择；不增加处置规则或改变原有判分。 */
+const SIMULATION_VERSION='1.15.0';
+function sceneFacts(){
+  if(!state.sceneFacts)state.sceneFacts={doors:{},obstacle:['L5','L8'].includes(LEVEL.id),debris:LEVEL.id==='L7',tape:false,fence:false,gapBypass:false,interlock:'自动',trainClear:false,last:''};
+  return state.sceneFacts;
+}
+function recordSceneAction(id,node,doorIndex){
+  const f=sceneFacts(),step=state.current;
+  let targets=[4];
+  if(step==='4.7a')targets=[2];if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[8];
+  if(doorIndex!=null)targets=[doorIndex+1];
+  const setDoor=patch=>targets.forEach(d=>f.doors[d]={...(f.doors[d]||{}),...patch});
+  if(id==='lcb_manual_open'||id==='t_open')setDoor({body:'开启'});
+  if(id==='lcb_manual_close')setDoor(f.obstacle&&LEVEL.id==='L8'?{body:'尚未合拢',mode:'手动关'}:{body:'关闭',mode:'手动关'});
+  if(id==='t_close')setDoor({body:'关闭'});
+  if(id==='pick_door')setDoor({body:/开|乘降/.test(node.desc)&&!/手动关|拉合/.test(node.desc)?'开启':'关闭'});
+  if(step==='4.7b'&&doorIndex===3)setDoor({body:'LCB开启无效，待T型钥匙处理'});
+  if(step==='4.7c'&&id==='tkey')setDoor({body:'开启'});
+  if(id==='take_out'||id==='t_remove')f.obstacle=false;
+  if(id==='pick_debris')f.debris=false;
+  if(id==='tape_v')f.tape=true;
+  if(id==='bypass_on'){
+    if(step==='8.8')f.gapBypass=true;else setDoor({bypass:true});
+  }
+  if(id==='detector_bypass')f.gapBypass=true;
+  if(id==='restore_manual'||id==='restore_bypass')setDoor(id==='restore_manual'?{mode:'自动'}:{bypass:false});
+  if(id==='interlock_permit'||id==='set_permit')f.interlock='允许';
+  if(id==='reset_auto')f.interlock='自动';
+  if(id==='train_depart'||id==='depart_clear'||id==='report_clear')f.trainClear=true;
+  if(id==='fence'||id==='arrange')f.fence=true;
+  f.last=id;
+}
+const simulationFresh=freshState;
+freshState=function(...args){const s=simulationFresh(...args);s.sceneFacts=null;return s;};
+const simulationScene=sceneFor;
+sceneFor=function(name,node){
+  const f=sceneFacts();
+  if(LEVEL.id==='L8'&&/^in_/.test(name)){
+    const closed=f.doors[4]?.body==='关闭';
+    const note=f.fence?'已设置防护':closed?'4A门已拉合，继续核对联锁条件':f.obstacle?'4A门半开，异物尚未移除':'异物已移除，门尚待拉合';
+    let svg=ingressScene({closed,gap:f.obstacle,fenced:f.fence,note});
+    // 异物移除不等于探测报警复位，分别显示已观测到的事实。
+    svg=svg.replace(f.obstacle?'报警 · 门缝有异物':'正常',f.gapBypass?'旁路位':f.obstacle?'报警 · 门缝有异物':'异物已除 · 报警待核对');
+    if(f.trainClear)svg=svg.replace('列车在站台中部紧急制动停车','列车已出清站台');
+    return svg;
+  }
+  if(LEVEL.id==='L7'&&/^br_(broken|clean|taped|fenced)$/.test(name)){
+    const kind=f.tape?'taped':f.debris?'broken':'clean';
+    let svg=brokenScene({state:kind,note:f.debris?'轨面碎片尚未清理':f.tape?'轨面已清理，玻璃已加固':'轨面碎片已清理'});
+    if(f.fence)svg=svg.replace('</svg>','<g aria-label="U形围蔽已到位"><path d="M130 270 L130 310 L215 310 L215 270" stroke="#fbbf24" stroke-width="6" fill="none"/><text x="270" y="330" text-anchor="middle" fill="#86efac" font-size="12">围蔽已设置，核对专人监护</text></g></svg>');
+    return svg;
+  }
+  return simulationScene(name,node);
+};
+function paintSceneFacts(){
+  const f=sceneFacts();let box=$('sceneFacts');
+  if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
+  const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode].filter(Boolean).join(' / '));
+  const facts=[...doors];
+  if(['L5','L8'].includes(LEVEL.id))facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'),'间隙探测：'+(f.gapBypass?'旁路位':'报警状态待核对'));
+  if(LEVEL.id==='L7')facts.push('轨面碎片：'+(f.debris?'尚未清理':'已清理'),'玻璃加固：'+(f.tape?'已完成':'未完成'));
+  if(f.fence)facts.push('防护：已设置');if(f.trainClear)facts.push('列车：已出清');
+  if(f.interlock!=='自动')facts.push('互锁解除：'+f.interlock);
+  box.hidden=facts.length===0;box.textContent='现场记录 · '+facts.join(' · ');
+}
+function refreshObservableScene(restoring=false){
+  const node=NODES[state.current];if(!node)return;
+  if((LEVEL.id==='L8'&&/^in_/.test(node.scene))||(LEVEL.id==='L7'&&/^br_(broken|clean|taped|fenced)$/.test(node.scene))||(restoring&&LEVEL.id==='L1'&&node.scene==='guide')){
+    $('scene').innerHTML=sceneFor(node.scene,node);bindSceneClicks(node);bindKeyDrag(node);
+  }
+  paintSceneFacts();
+}
+const simulationHandle=handleMulti;
+handleMulti=function(act,el){
+  const step=state.current,node=NODES[step],before=state.completed.includes(act.id);
+  const out=simulationHandle(act,el);
+  if(state.current===step&&!before&&state.completed.includes(act.id)){recordSceneAction(act.id,node);refreshObservableScene();}
+  return out;
+};
+// 单动作与逐门场景仍走原处理器，仅在原处理器确认成功后更新可观察状态。
+const simulationBind=bindSceneClicks;
+bindSceneClicks=function(node){
+  simulationBind(node);const scene=$('scene'),handler=scene.onclick;
+  scene.onclick=e=>{
+    const el=e.target.closest('[data-action]'),id=el?.dataset.action;
+    const door=e.target.closest('[data-door]');const wasPicked=door?.dataset.picked;
+    const completed=[...state.completed],errors=state.errors;
+    handler(e);
+    if(state.errors===errors&&id&&((id==='pick_door'&&wasPicked!=='1'&&door?.dataset.picked==='1')||(!node.correctActions&&!completed.includes(id)&&state.completed.includes(id)))){
+      recordSceneAction(id,node,door?Number(door.dataset.door):undefined);paintSceneFacts();
+    }
+  };
+};
+function simulationActionLabel(act, target){
+  if(act.label)return act.label;
+  const svg=target||$('scene').querySelector('[data-action="'+act.id+'"]');
+  return svg?.getAttribute('aria-label')||svg?.textContent.trim()||({
+    ibp_stop:'紧急停车',ibp_cancel:'取消紧停',cancel_stop:'取消紧停',interlock_key_entry:'互锁解除钥匙孔',
+    psl_open:'联动开门',psl_close:'联动关门',psl_reset:'复位按钮',light_reset:'复位指示灯',
+    reset_door:'复位站台门',hurry:'催促上车',ibp_light:'紧停指示灯',glass_push:'推碰破裂玻璃',
+    observe_lock:'观察关闭且锁紧灯',check_gap:'查看间隙探测报警',ibp_side_open:'整侧开门',ibp_side_close:'整侧关门',
+    detector_bypass:'操作探测器旁路',report:'向车控室汇报',report_dispatch:'向行调汇报',
+    guide:'现场引导乘客',gesture:'做引导动作'
+  }[act.id])||'';
+}
+const simulationActions=renderActions;
+renderActions=function(node){
+  simulationActions(node);if(node.type==='report')return;
+  const wrap=$('actions'),existing=new Set([...wrap.querySelectorAll('button')].map(b=>b.textContent.trim()));
+  // 原有文字按钮与SVG操作共用同一份状态记录。
+  if(node.actions)for(const b of wrap.querySelectorAll('button')){
+    const act=node.actions.find(a=>a.label&&a.label===b.textContent.trim());if(!act?.correct)continue;
+    const handler=b.onclick;b.onclick=()=>{const locked=state.locked;handler();if(!locked&&state.locked&&!state.failed){recordSceneAction(act.id,node);refreshObservableScene();}};
+  }
+  if(!independentPractice())return;
+  const candidates=[...(node.wrongActions||[]),...(node.actions||[]),...(node.correctActions||[])];
+  const ids=new Set();
+  for(const act of candidates){
+    if(ids.has(act.id)||state.completed.includes(act.id))continue;ids.add(act.id);
+    // 钥匙档位仍需先插入钥匙，避免新增按钮绕过物理交互或授权。
+    if(node.keyFlow?.options.some(o=>o.id===act.id)||['report','report_dispatch'].includes(act.id))continue;
+    const label=simulationActionLabel(act);if(!label||existing.has(label))continue;existing.add(label);
+    const b=document.createElement('button');b.className='action-btn';b.textContent=label;
+    b.onclick=()=>{
+      if(state.locked||state.finished||state.failed)return;
+      if(node.actions){const target=$('scene').querySelector('[data-action="'+act.id+'"]');if(target){target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}else if(act.correct){state.completed.push(act.id);state.locked=true;recordSceneAction(act.id,node);addScore(node.score);zoomAndNext(act.next);}else veto(act);}
+      else if((node.wrongActions||[]).some(a=>a.id===act.id))veto(act);
+      else handleMulti(act);
+    };wrap.append(b);
+  }
+};
+const simulationRender=render;
+render=function(){
+  const f=sceneFacts();
+  if(f.currentStep!==state.current){
+    f.currentStep=state.current;
+    if(['1.9','1.10','2.10','3.11','4.12a','5.9','5.11','6.5a','6.9'].includes(state.current))f.trainClear=false;
+  }
+  simulationRender();paintSceneFacts();
+};
+const simulationProtect=checkProtect;
+checkProtect=function(){
+  const before=state.protectDone;
+  simulationProtect();
+  if(!before&&state.protectDone){
+    const facts=sceneFacts();
+    facts.fence=true;
+    if(LEVEL.id==='L1') facts.faultSticker=state.stickerDone;
+    paintSceneFacts();
+  }
+};
+const simulationResume=resumeGame;
+resumeGame=function(){let p;try{p=JSON.parse(localStorage.getItem(PROG_KEY)||'null');}catch(e){return;}simulationResume();if(state.started&&p){state.sceneFacts=p.sceneFacts||null;refreshObservableScene(true);}};
+document.querySelector('.start-ver').textContent=SIMULATION_VERSION+' · 学习与考核整合版';
