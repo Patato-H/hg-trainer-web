@@ -1,11 +1,19 @@
 # 站台门故障处置演练
 
-给地铁站务员用的站台门故障处置演练：八关情景演练，输入 6 位工号进入，按步骤操作设备（PSL / IBP / LCB / 间隙探测器），考核评分并生成成绩单，成绩按工号入库、单关排行。
+给地铁站务员用的站台门故障处置演练：八关情景演练，输入 6 位工号进入，按步骤操作设备（PSL / IBP / LCB / 间隙探测器），按步骤评分、统计失误与用时，交卷后生成成绩单，成绩按工号入库并参与关卡排行。
 
 - **前端**：纯静态 HTML + CSS + 原生 JavaScript，无框架、无外部依赖
 - **后端**：FastAPI + SQLite（WAL），单文件
+- **移动端优先**：手机上单手操作，横滑切换关卡
 
-> 本仓库不含**成绩后台**（管理员查询 / 改分 / 账号管理页面），那部分由部署方私有维护。这里只有学员侧的完整前后端。
+## 功能
+
+- 八关情景：门无法关闭 / 门无法打开 / 多扇门无法关闭 / 多扇门无法打开 / 间隙探测报警 / 应急门故障 / 门体破裂 / 进出站过程故障
+- 练习模式与考核模式，考核按步骤配分、含一票否决项
+- 步骤评分、失误统计、用时统计，交卷生成成绩单
+- 断线续传：进度实时上报，刷新页面能接着做
+- 成绩按工号入库，单关排行榜、个人历史成绩
+- 设备外观覆盖 PSL / IBP / LCB / 间隙探测器，支持近景切换
 
 ## 目录
 
@@ -25,15 +33,17 @@ frontend/                 前端整目录，就是可直接发布的站点
   results.js              结算成绩单、本机最近成绩
   icons/                  站点图标
 backend/
-  app.py                  全部接口（工号进入、开局、进度、交卷、排行榜）
+  app.py                  接口：工号进入、开局、进度、交卷、排行榜
   requirements.txt        依赖
 scripts/
   dev.py                  本地一条命令跑起来（静态 + 接口同端口）
-  seed_demo.py            造演示工号
+  seed_demo.py            把工号导入 players 表
 tests/
   test_api.py             接口回归测试
 tools/
   build.py                把 frontend/ 复制成可发布的独立目录
+data/
+  roster.csv              名单（工号,姓名），仓库自带一条测试号
 VERSION                   版本号（页面右下角也显示）
 ```
 
@@ -42,11 +52,11 @@ VERSION                   版本号（页面右下角也显示）
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r backend/requirements.txt
-python3 scripts/seed_demo.py          # 导入 data/roster.csv（仓库自带，只有 100001 这个测试号）
+python3 scripts/seed_demo.py          # 导入 data/roster.csv（仓库自带，只有 100001）
 python3 scripts/dev.py                # 打开 http://127.0.0.1:8000/
 ```
 
-用 `100001` 进去就能玩完整流程。数据落在仓库下的 `data/`（已 gitignore）。
+用 `100001` 进去就能玩完整流程。数据落在仓库下的 `data/`（数据库已 gitignore）。
 
 也可以分开跑：`uvicorn app:app --app-dir backend --port 8000` 起接口，另用
 `python3 -m http.server 8080 -d frontend` 看界面——但这样前端调不到接口，只适合改样式。
@@ -65,10 +75,14 @@ GET  /api/me                   某工号最近 20 局与最好成绩
 GET  /api/health               健康检查
 ```
 
-数据库在 `HG_DATA_DIR`（默认仓库下 `data/`）的 `hg.db`，首次启动自动建表。
-工号必须先存在于 `players` 表：仓库自带 `data/roster.csv`（只有 `100001,测试` 一条测试号），
+## 数据
+
+数据库在 `HG_DATA_DIR`（默认仓库下 `data/`）的 `hg.db`，首次启动自动建表，WAL 模式。
+表只有三张：`players`（工号与姓名）、`attempts`（每局成绩）、`events`（进入与操作流水）。
+
+工号必须先存在于 `players` 表：仓库自带 `data/roster.csv`（只有 `100001,测试` 一条），
 `scripts/seed_demo.py` 会导入它；没有 csv 时会自动生成 `100001…1000NN` 的演示号。
-真实名单不进这个仓库，要换成自己的名单就改 `data/roster.csv` 或 `--csv` 指定文件。
+换成自己的名单就改 `data/roster.csv`，或用 `--csv` 指定别的文件。
 
 ## 构建前端
 
@@ -105,7 +119,7 @@ python3 -m unittest discover -s tests -v
 
 ## 部署提示
 
-生产上建议：前端静态文件交给 Caddy / Nginx，`/api/*` 反代到后端进程；数据库和 `secret` 放在独立目录（`HG_DATA_DIR`），别放进网站根目录。
+生产上建议：前端静态文件交给 Caddy / Nginx，`/api/*` 反代到后端进程；数据库和 `secret` 放在独立目录（`HG_DATA_DIR`），别放进网站根目录。后端只监听回环地址，由反向代理对外。
 
 ## 许可
 
