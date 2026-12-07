@@ -42,7 +42,7 @@ VERSION                   版本号（页面右下角也显示）
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r backend/requirements.txt
-python3 scripts/seed_demo.py          # 造 10 个演示工号（100001…100010）
+python3 scripts/seed_demo.py          # 导入 data/roster.csv（仓库自带，只有 100001 这个测试号）
 python3 scripts/dev.py                # 打开 http://127.0.0.1:8000/
 ```
 
@@ -66,7 +66,9 @@ GET  /api/health               健康检查
 ```
 
 数据库在 `HG_DATA_DIR`（默认仓库下 `data/`）的 `hg.db`，首次启动自动建表。
-工号必须先存在于 `players` 表——真实名单不进这个仓库，用 `scripts/seed_demo.py` 造演示数据。
+工号必须先存在于 `players` 表：仓库自带 `data/roster.csv`（只有 `100001,测试` 一条测试号），
+`scripts/seed_demo.py` 会导入它；没有 csv 时会自动生成 `100001…1000NN` 的演示号。
+真实名单不进这个仓库，要换成自己的名单就改 `data/roster.csv` 或 `--csv` 指定文件。
 
 ## 构建前端
 

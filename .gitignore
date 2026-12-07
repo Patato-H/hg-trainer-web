@@ -4,8 +4,11 @@ __pycache__/
 node_modules/
 *.log
 
-# 本地运行产生的数据库与密钥
-data/
+# 本地运行产生的数据库与密钥（名单 data/roster.csv 要入库，所以只忽略这些）
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/secret
 *.db
 *.db-wal
 *.db-shm
