@@ -3,3 +3,10 @@ __pycache__/
 .DS_Store
 node_modules/
 *.log
+
+# 本地运行产生的数据库与密钥
+data/
+*.db
+*.db-wal
+*.db-shm
+.venv/
