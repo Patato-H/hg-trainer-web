@@ -236,7 +236,7 @@ checkProtect=function(){
     facts.fence=true;
     if(LEVEL.id==='L3'||LEVEL.id==='L4'){
       for(const n of CAR_DOORS.flat()){
-        const door=facts.doors[n]??={};
+        const door=facts.doors[n]??={body:LEVEL.id==='L4'?'关闭':'开启'};
         door.protected=LEVEL.id==='L4'||door.mode==='手动关'||door.body!=='关闭';
       }
     }
