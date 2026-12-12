@@ -21,7 +21,7 @@ function plusRecord(id,node,doorIndex){
  if(id==='t_open')result='T型钥匙已手动拉开门体，异物仍待移除。';
  if(id==='t_remove')result='异物已移除；门体仍须按当前步骤拉合。';
  if(id==='t_close')result='门体已手动拉合，继续核对原流程要求的状态。';
- if(id==='pick_door')result=(doorIndex+1)+'A门已完成本次逐门处理。';
+ if(id==='pick_door')result=(doorIndex+1)+'A 门 · '+node.pickDoor.operation+' · '+sceneFacts().doors[doorIndex+1].body;
  if(!journal.some(e=>e.step===step&&e.id===id&&e.doorIndex===doorIndex))journal.push({step,id,doorIndex,label,result});
  plusShowFeedback();
 }

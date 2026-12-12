@@ -27,7 +27,7 @@ sceneFor=function(name,node=NODES[state.current]){
  Cinema.scene=name;
  if(LEVEL.id==='L1')return rfFirstScene(name,node);
  const f=sceneFacts(),multi=['L3','L4'].includes(LEVEL.id);
- const opened=(defaultOpen=false)=>Array.from({length:12},(_,i)=>i+1).filter(d=>f.doors[d]?.body==='开启'||(!f.doors[d]?.body&&defaultOpen));
+ const opened=(defaultOpen=false)=>Array.from({length:8},(_,i)=>i+1).filter(d=>f.doors[d]?.body==='开启'||(!f.doors[d]?.body&&defaultOpen));
  const common={multi,protectedArea:f.fence,trainPresent:!f.trainClear&&(['L2','L3','L4','L5','L8'].includes(LEVEL.id))};
  if(name==='psl')return rfSignal();
  if(name==='ibp'||name==='locklight'){
@@ -41,8 +41,8 @@ sceneFor=function(name,node=NODES[state.current]){
  if(name==='l5_alarm')return rfGap(name,'detector_bypass');
  if(name==='ibp2')return cPanelView(rfBaseScene(name,node),name); // 未提供站台门模块全貌，保留原整侧操作布局。
  if(['door_stuck','door_stuck_confirm','doors_locked'].includes(name))return rfStation({...common,closed:true,faultOpen:false,neighborOpen:name!=='doors_locked',confirmable:name==='door_stuck_confirm'});
- if(/^l3_/.test(name))return rfStation({...common,openDoors:opened(true),pick:!!node.pickDoor,note:'整侧无法关闭 · 左右移镜查看全部门号'});
- if(/^l4_/.test(name))return rfStation({...common,openDoors:opened(),faultLamps:state.current==='4.2',pick:!!node.pickDoor,pickOpen:!!node.pickDoor&&name!=='l4_pick_close',note:name==='l4_stuck4'?'4A门仍卡住，待T型钥匙处理':'整侧无法打开 · 左右移镜逐门处置'});
+ if(/^l3_/.test(name))return rfStation({...common,openDoors:opened(true),pick:!!node.pickDoor,note:'两节车厢 · 8 道滑动门'});
+ if(/^l4_/.test(name))return rfStation({...common,openDoors:opened(),faultLamps:state.current==='4.2',pick:!!node.pickDoor,pickOpen:!!node.pickDoor&&name!=='l4_pick_close',note:name==='l4_stuck5'?'5A 门仍卡住':'两节车厢 · 8 道滑动门'});
  if(/^l5_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',neighborOpen:true,obstacle:f.obstacle,note:f.obstacle?'4A门夹有异物，门体未合拢':'异物已移除，继续核对锁紧与探测状态'});
  if(/^ed_(open|open2|train|closed)$/.test(name))return rfStation({closed:true,faultOpen:false,emergencyFault:name!=='ed_closed',openDoors:f.doors[8]?.body==='开启'?[8]:[],protectedArea:f.fence,trainPresent:name==='ed_train'||branchSettings.train==='present',note:'E1应急门与左侧8A滑动门 · 核对列车位置后处置'});
  if(/^br_(broken|clean|taped|fenced)$/.test(name))return rfStation({...common,closed:true,faultOpen:f.doors[4]?.body==='开启',broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂 · 轨面碎片尚未清理':f.tape?'轨面已清理 · 门体已加固':'轨面已清理 · 门体待加固'}).replace('</svg>',rfAction('glass_push','推碰破裂玻璃',`<rect x="394" y="164" width="170" height="225" fill="transparent" pointer-events="all"/>`)+'</svg>');
@@ -52,17 +52,24 @@ sceneFor=function(name,node=NODES[state.current]){
  if(name==='protect')return rfBaseScene(name,node).replaceAll('fill="#0a1120"','fill="#3c4c3e"').replaceAll('fill="#1a2438"','fill="#a4ad9c"').replaceAll('fill="#dbe7f8"','fill="#243c37"').replaceAll('fill="#05080f"','fill="#172b27"');
  return rfBaseScene(name,node);
 };
+const SECOND_CAR_OFFSET=870;
 function rfPanTo(offset){
  const world=$('scene').querySelector('#rfDoorWorld');
  if(!world) return;
  Cinema.pan=offset;
- world.setAttribute('transform','translate('+(-offset)+' 0)');
+ const transform='translate('+(-offset)+' 0)';
+ world.setAttribute('transform',transform);
+ $('scene').querySelector('#rfDoorFences')?.setAttribute('transform',transform);
  cUpdateCamera();
 }
 const rfAllBind=bindSceneClicks;
 bindSceneClicks=function(node){
  rfAllBind(node);
- if($('scene').querySelector('#rfDoorWorld')) rfPanTo(0);
+ if($('scene').querySelector('#rfDoorWorld')){
+  const task=node.pickDoor;
+  const next=task?.order[sceneFacts().picked.length]??task?.order.at(-1);
+  rfPanTo(next>4||state.current==='4.7c'?SECOND_CAR_OFFSET:0);
+ }
 };
 // 下一步之前刷新已观测到的现场，不把移除异物误画成门体已关闭。
 const rfAllHandle=handleMulti;

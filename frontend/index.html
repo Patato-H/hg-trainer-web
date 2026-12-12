@@ -582,115 +582,6 @@ function gapScene(opts = {}) {
   </svg>`;
 }
 
-/* 第4关：三扇及以上（含整侧）无法打开 —— 12 扇站台门都停在关闭位、打不开。
-   mode: 'closed' 静态画面 | 'pick-open' 逐扇手动打开 | 'pick-close' 把手动打开的门打至手动关 | 'pick-all' 全部手动打开 */
-function failOpen12Scene(opts = {}) {
-  const { mode = 'closed', openIdx = [], note = '', mark = false, focus = -1 } = opts;
-  const pick = mode !== 'closed';
-  const doorCount = 12, startX = 12, gap = 44, doorW = 30, doorH = 132, doorY = 112;
-  let doors = '';
-  for (let i = 0; i < doorCount; i++) {
-    const x = startX + i * gap, cx = x + doorW / 2;
-    const isOpen = openIdx.indexOf(i) >= 0;
-    const isFocus = focus === i;
-    const frame = isFocus ? '#fbbf24' : (mark ? '#3a4d70' : '#0d1626');
-    const leafClosed = `
-      <rect x="${x}" y="${doorY}" width="${doorW}" height="${doorH}" fill="#c2d0e2"/>
-      <line x1="${cx}" y1="${doorY + 2}" x2="${cx}" y2="${doorY + doorH - 2}" stroke="#16233a" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".55"/>`;
-    const leafOpen = `
-      <rect x="${x}" y="${doorY}" width="${doorW}" height="${doorH}" fill="#03060c"/>
-      <rect x="${x + 1}" y="${doorY + 2}" width="3.5" height="${doorH - 4}" fill="#9fb2cc" opacity=".85"/>
-      <rect x="${x + doorW - 4.5}" y="${doorY + 2}" width="3.5" height="${doorH - 4}" fill="#9fb2cc" opacity=".85"/>`;
-    const tagOpen = `
-      <rect x="${cx - 13}" y="${doorY + doorH - 22}" width="26" height="12" rx="3" fill="#14332a" stroke="#34d399" stroke-width="1"/>
-      <text x="${cx}" y="${doorY + doorH - 13}" text-anchor="middle" fill="#bbf7d0" font-size="6" font-weight="700">手动开</text>`;
-    const tagClose = `
-      <rect x="${cx - 13}" y="${doorY + doorH - 22}" width="26" height="12" rx="3" fill="#2a1d3d" stroke="#c4b5fd" stroke-width="1"/>
-      <text x="${cx}" y="${doorY + doorH - 13}" text-anchor="middle" fill="#e9d5ff" font-size="6" font-weight="700">手动关</text>`;
-    const cover = mode === 'pick-close'
-      ? `<g class="pick-cover">${leafClosed}${tagClose}</g>`
-      : `<g class="pick-cover">${leafOpen}${tagOpen}</g>`;
-    doors += `
-      <g class="${pick ? 'clickable' : ''} door-pick" data-door="${i}" ${pick ? 'data-action="pick_door"' : ''}>
-        <rect x="${x - 2}" y="${doorY - 2}" width="${doorW + 4}" height="${doorH + 4}" rx="4" fill="#1a2337" stroke="${frame}" stroke-width="${isFocus ? 2.4 : 1.5}"/>
-        ${isOpen ? leafOpen : leafClosed}
-        <rect class="lamp-fault" x="${cx - 6}" y="${doorY - 13}" width="12" height="7" rx="3.5" fill="#fbbf24"/>
-        <text x="${cx}" y="${doorY + doorH + 12}" text-anchor="middle" fill="${isFocus ? '#fde68a' : '#8fa3c4'}" font-size="8" font-weight="700">${i + 1}A</text>
-        ${pick ? cover : ''}
-      </g>`;
-  }
-  return `
-  <svg viewBox="0 0 540 380" class="scene-svg">
-    <defs>
-      <linearGradient id="foSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#070b14"/></linearGradient>
-      <linearGradient id="foTrain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".35" stop-color="#f1cc40"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
-      <linearGradient id="foFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3b5e"/><stop offset="1" stop-color="#111a2c"/></linearGradient>
-    </defs>
-    <rect x="0" y="0" width="540" height="380" fill="url(#foSky)"/>
-    <rect x="0" y="264" width="540" height="116" fill="#05080f"/>
-    <rect x="0" y="260" width="540" height="5" fill="#fbbf24" opacity=".55"/>
-    <g>
-      <rect x="0" y="188" width="540" height="72" rx="14" fill="url(#foTrain)" stroke="#075985" stroke-width="3"/>
-      ${Array.from({length: 9}).map((_, i) => `<rect x="${8 + i * 58}" y="204" width="42" height="26" rx="5" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/>`).join('')}
-      <text x="270" y="40" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700" opacity=".85">7号线 · 车门已开 · 站台门未开</text>
-    </g>
-    <path d="M0 264 L540 264 L540 380 L0 380 Z" fill="url(#foFloor)" opacity=".92"/>
-    ${doors}
-    ${note
-      ? `<rect x="150" y="338" width="240" height="22" rx="11" fill="#331a1a" stroke="#f87171" stroke-width="1.5"/>
-         <text x="270" y="353" text-anchor="middle" fill="#fecaca" font-size="11" font-weight="700">${note}</text>`
-      : `<text x="270" y="356" text-anchor="middle" fill="#8fa3c4" font-size="10">12 扇站台门 · 门体保持关闭</text>`}
-  </svg>`;
-}
-
-/* 第3关：整侧 12 扇站台门无法关闭（门体保持开启）。pick=true 时门可点，点到的门显示「手动关」面板 */
-function failCloseScene(opts = {}) {
-  const { mark = false, pick = false, note = '' } = opts;
-  const doorCount = 12, startX = 12, gap = 44, doorW = 30, doorH = 132, doorY = 112;
-  let doors = '';
-  for (let i = 0; i < doorCount; i++) {
-    const x = startX + i * gap;
-    const cx = x + doorW / 2;
-    doors += `
-      <g class="${pick ? 'clickable' : ''} door-pick" data-door="${i}" ${pick ? 'data-action="pick_door"' : ''}>
-        <rect x="${x - 2}" y="${doorY - 2}" width="${doorW + 4}" height="${doorH + 4}" rx="4" fill="#1a2337" stroke="${mark ? '#fbbf24' : '#0d1626'}" stroke-width="${mark ? 2 : 1.5}"/>
-        <rect x="${x}" y="${doorY}" width="${doorW}" height="${doorH}" fill="#03060c"/>
-        <rect x="${x + 1}" y="${doorY + 2}" width="3.5" height="${doorH - 4}" fill="#9fb2cc" opacity=".85"/>
-        <rect x="${x + doorW - 4.5}" y="${doorY + 2}" width="3.5" height="${doorH - 4}" fill="#9fb2cc" opacity=".85"/>
-        <rect class="lamp-fault" x="${cx - 6}" y="${doorY - 13}" width="12" height="7" rx="3.5" fill="#fbbf24"/>
-        <text x="${cx}" y="${doorY + doorH + 12}" text-anchor="middle" fill="${mark ? '#fde68a' : '#8fa3c4'}" font-size="8" font-weight="700">${i + 1}A</text>
-        <g class="pick-cover">
-          <rect x="${x}" y="${doorY}" width="${doorW}" height="${doorH}" fill="#c2d0e2"/>
-          <line x1="${cx}" y1="${doorY + 2}" x2="${cx}" y2="${doorY + doorH - 2}" stroke="#16233a" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".55"/>
-          <rect x="${cx - 12}" y="${doorY + doorH - 22}" width="24" height="12" rx="3" fill="#14332a" stroke="#34d399" stroke-width="1"/>
-          <text x="${cx}" y="${doorY + doorH - 13}" text-anchor="middle" fill="#bbf7d0" font-size="6.2" font-weight="700">手动关</text>
-        </g>
-      </g>`;
-  }
-  return `
-  <svg viewBox="0 0 540 380" class="scene-svg">
-    <defs>
-      <linearGradient id="fcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#070b14"/></linearGradient>
-      <linearGradient id="fcTrain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".35" stop-color="#f1cc40"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
-      <linearGradient id="fcFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3b5e"/><stop offset="1" stop-color="#111a2c"/></linearGradient>
-    </defs>
-    <rect x="0" y="0" width="540" height="380" fill="url(#fcSky)"/>
-    <rect x="0" y="264" width="540" height="116" fill="#05080f"/>
-    <rect x="0" y="260" width="540" height="5" fill="#fbbf24" opacity=".55"/>
-    <g>
-      <rect x="0" y="188" width="540" height="72" rx="14" fill="url(#fcTrain)" stroke="#075985" stroke-width="3"/>
-      ${Array.from({length: 9}).map((_, i) => `<rect x="${8 + i * 58}" y="204" width="42" height="26" rx="5" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="2"/>`).join('')}
-      <text x="270" y="40" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700" opacity=".85">7号线 · 列车停站</text>
-    </g>
-    <path d="M0 264 L540 264 L540 380 L0 380 Z" fill="url(#fcFloor)" opacity=".92"/>
-    ${doors}
-    ${note
-      ? `<rect x="150" y="338" width="240" height="22" rx="11" fill="#14332a" stroke="#34d399" stroke-width="1.5"/>
-         <text x="270" y="353" text-anchor="middle" fill="#bbf7d0" font-size="11" font-weight="700">${note}</text>`
-      : `<text x="270" y="356" text-anchor="middle" fill="#8fa3c4" font-size="10">12 扇站台门 · 门体保持开启</text>`}
-  </svg>`;
-}
-
 /* 第3关：PSL 盘整侧控制钥匙（拖钥匙进锁孔后选档位） */
 const pslSideKeyScene = `
   <svg viewBox="0 0 540 380" class="scene-svg">
@@ -936,16 +827,6 @@ const SVG = {
   interlock_select: interlockSelectScene,
   interlock_panel: interlockPanel,
 
-  l3_open12: failCloseScene({ mark: true }),
-  l3_pick_odd: failCloseScene({ pick: true }),
-  l3_pick_even: failCloseScene({ pick: true }),
-  l4_closed12: failOpen12Scene({ mark: true }),
-  l4_pick_open: failOpen12Scene({ mode: 'pick-open', mark: true }),
-  l4_one_open: failOpen12Scene({ openIdx: [0], note: '1A 门已手动打开' }),
-  l4_stuck4: failOpen12Scene({ mark: true, focus: 3, note: '4A 门叶片卡死，仍无法打开' }),
-  l4_t4open: failOpen12Scene({ openIdx: [3], note: '4A 门已用「T」型钥匙拉开' }),
-  l4_pick_close: failOpen12Scene({ mode: 'pick-close', openIdx: [1, 3, 5, 7, 9, 11], mark: true }),
-  l4_pick_all: failOpen12Scene({ mode: 'pick-all', mark: true }),
   ed_open: emergencyDoorScene({ train: false, doorOpen: true, note: '应急门敞开，无法关闭' }),
   ed_open2: emergencyDoorScene({ train: false, doorOpen: true, note: '应急门重新开关后仍然敞开' }),
   ed_train: emergencyDoorScene({ train: true, doorOpen: true, note: '列车已停稳 · 应急门仍敞开' }),
@@ -1425,21 +1306,30 @@ const MANUAL_L2=[
 
 /* ================== 第3关：三扇及以上（含整侧）无法关闭 ==================
    依据《7号线站台门故障处置评估表》第 3 组 3.1-3.11，合计 25 分；3.8、3.9 为一票否决项。 */
+// 两节车厢共用的滑动门编号。应急门与固定门不参与逐门操作。
+const CAR_DOORS = [[1,2,3,4],[5,6,7,8]];
+const FIRST_TRAIN = CAR_DOORS.map(car=>car[0]);
+const ALTERNATE = CAR_DOORS.flatMap(car=>[car[0],car[2]]);
+const REMAINING = CAR_DOORS.flatMap(car=>[car[1],car[3]]);
+function doorTask(order,operation,doneMsg){
+  return {order,operation,doneMsg,need:order.length};
+}
+
 const NODES_L3 = {
-  '3.1':{type:'scene',title:'站台门异常',scene:'l3_open12',score:1,limit:20,
-    desc:'看现场：12 扇站台门全部停在开启位置，关不上。先判断故障范围，再赶往最近的 PSL 盘。',
+  '3.1':{type:'scene',title:'站台门异常',scene:'l3_open',score:1,limit:20,
+    desc:'看现场：8 道滑动门全部停在开启位置，关不上。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车停站，站台门本该关闭，门体却都停在开启位置。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–12A 站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为 1A–8A 站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只是个别门没关好，处理那一扇就行',correct:false,feedback:''},
       {id:'wait',label:'先在原地等下一趟车自己恢复',correct:false,feedback:''}
     ]},
-  '3.2':{type:'report',title:'车控室通话',scene:'l3_open12',score:2,limit:45,
+  '3.2':{type:'report',title:'车控室通话',scene:'l3_open',score:2,limit:45,
     desc:'整侧故障一次说全：上下行、故障范围、门体状态、门头灯、有无夹人夹物，还要请求支援。',
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
-      {id:'scope',label:'1A–12A 站台门',ok:true},
+      {id:'scope',label:'1A–8A 站台门',ok:true},
       {id:'body',label:'门体保持开启、无法关闭',ok:true},
       {id:'lamp',label:'门头灯黄色',ok:true},
       {id:'pinch',label:'无夹人夹物',ok:true},
@@ -1450,7 +1340,7 @@ const NODES_L3 = {
     ],
     next:'3.3'},
   '3.3':{type:'scene',title:'PSL 盘面板',scene:'psl',score:2,sceneOnly:true,limit:25,
-    desc:'整侧门都关不上，列车等着发车。先在 PSL 盘上操作，看看门有没有反应。',
+    desc:'在 PSL 盘依次按一次「联动开门」和「联动关门」，观察是否有效。',
     brief:'站台门保持开启，列车待发。',
     correctActions:[
       {id:'psl_open',label:'按压「联动开门」',feedback:'已按联动开门，门没有动作'},
@@ -1469,7 +1359,7 @@ const NODES_L3 = {
     keyFlow:{
       afterInsertScene:'psl_select',
       options:[
-        {id:'psl_side_close',label:'整侧关门',correct:true,feedback:'已操作整侧关门，仍有 3 扇门关不上'},
+        {id:'psl_side_close',label:'整侧关门',correct:true,feedback:'已操作整侧关门，整侧滑动门仍关不上'},
         {id:'psl_side_open',label:'整侧开门',correct:false,feedback:''}
       ]
     },
@@ -1478,7 +1368,7 @@ const NODES_L3 = {
   '3.6':{type:'scene',title:'IBP 盘面板',scene:'ibp2',score:2,sceneOnly:true,limit:25,
     desc:'再用 IBP 盘上的「整侧关门」按钮试一次，观察还有哪几扇关不上。',
     brief:'PSL 侧已操作过，门还是关不上。',
-    actions:[{id:'ibp_side_close',label:'',correct:true,next:'3.7',feedback:'已操作 IBP 整侧关门，3 扇门仍无法关闭'}],
+    actions:[{id:'ibp_side_close',label:'',correct:true,next:'3.7',feedback:'已操作 IBP 整侧关门，整侧滑动门仍无法关闭'}],
     wrongActions:[{id:'ibp_side_open',label:'整侧开门',fatal:true,feedback:''}],
     next:'3.7'},
   '3.7':{type:'scene',title:'间隙探测器',scene:'gap',score:2,sceneOnly:true,limit:20,
@@ -1508,34 +1398,31 @@ const NODES_L3 = {
     brief:'列车正在出站。',
     actions:[{id:'train_depart',label:'列车已出清，继续',correct:true,next:'3.9a',feedback:'列车已出清站台'}]},
   '3.9a':{type:'scene',title:'隔一开一处理',scene:'l3_pick_odd',score:2,sceneOnly:true,limit:60,fatal:true,
-    desc:'下趟车到站前，按「隔一开一」把 1A、3A、5A、7A、9A、11A 这 6 扇门点成手动关。考核模式点错门即判定处置失败，练习模式点错门计一次失误。',
-    brief:'下趟列车即将到站，站台门还没处理完。',
-    pickDoor:{parity:0,need:6,wrongMsg:'隔一开一是 1、3、5、7、9、11A 这 6 扇，点错门了',doneMsg:'6 扇门已打至手动关'},
+    desc:'下趟车到站前，隔一开一，依次将 1A、3A、5A、7A 打至「手动关」。',
+    brief:'下趟车到站前需完成整侧站台门处置。',
+    pickDoor:doorTask(ALTERNATE,'手动关','4 道门已打至手动关'),
     next:'3.9b'},
   '3.9b':{type:'scene',title:'其余滑动门',scene:'l3_pick_even',score:2,sceneOnly:true,limit:60,
-    desc:'剩下 2A、4A、6A、8A、10A、12A 这 6 扇，手动拉合到关闭位。',
-    brief:'还有一半滑动门开着。',
-    pickDoor:{parity:1,need:6,wrongMsg:'这几扇已经打到手动关了，去拉剩下的',doneMsg:'剩余 6 扇已手动拉合'},
+    desc:'依次手动拉合 2A、4A、6A、8A。',
+    brief:'还有滑动门需要关闭。',
+    pickDoor:doorTask(REMAINING,'手动拉合','剩余 4 道门已手动拉合'),
     next:'3.9c'},
   '3.9c':{type:'scene',title:'故障门区域',scene:'protect',score:1,sceneOnly:true,limit:30,
     desc:'对打到手动关的门，以及仍然关不上的门，摆围挡、贴故障告示，防止乘客靠近。',
     brief:'隔一开一已完成。',
     next:'3.10'},
-  '3.10':{type:'scene',title:'整侧站台',scene:'l3_open12',score:1,limit:25,
-    desc:'只要还有门关不上，整侧站台就要安排人防护，阻止乘客靠近站台门。',
-    brief:'还有门没关好，站台上有乘客走动。',
+  '3.10':{type:'scene',title:'整侧站台',scene:'l3_open',score:1,limit:25,
+    desc:'安排人员对整侧站台做好防护，阻止乘客靠近站台门。',
+    brief:'整侧站台上仍有乘客走动。',
     actions:[{id:'arrange',label:'安排人员对整侧站台做好防护，阻止乘客靠近站台门',correct:true,next:'3.11',feedback:'已安排整侧站台防护'},
       {id:'none',label:'不用管，等下一趟车再说',correct:false,feedback:''}],
     next:'3.11'},
-  '3.11':{type:'scene',title:'后续列车',scene:'train',score:3,sceneOnly:true,limit:30,
-    desc:'后续列车出站后，继续把打开的站台门手动拉合，并确认「ASD/EED 关闭且锁紧」灯亮。',
-    brief:'后续列车已进站停稳。',
-    correctActions:[
-      {id:'reset_auto',label:'互锁解除打回自动位',feedback:'已打回自动位'},
-      {id:'set_permit',label:'乘降完毕、联动关门后打至允许位',after:'reset_auto',feedback:'已打至允许位'}
-    ],
-    correctGroups:[['reset_auto'],['set_permit']],
-    next:'END'}
+  '3.11':{type:'scene',title:'后续列车出站',scene:'l3_pick_close',score:2,sceneOnly:true,limit:60,
+    desc:'后续列车出站后，依次手动拉合打开的 2A、4A、6A、8A。',brief:'后续列车已出站，乘降通道仍开着。',
+    pickDoor:doorTask(REMAINING,'手动拉合','乘降通道已逐扇拉合'),next:'3.11b'},
+  '3.11b':{type:'scene',title:'后续列车锁紧确认',scene:'locklight',score:1,limit:25,
+    desc:'观察并确认 ASD/EED 关闭且锁紧灯亮。',brief:'站台门已手动拉合，需观察指示灯。',
+    actions:[{id:'observe_lock',label:'确认关闭且锁紧灯亮',correct:true,next:'END',feedback:'已确认关闭且锁紧灯亮'}]}
 };
 
 const MANUAL_L3 = [
@@ -1792,20 +1679,20 @@ function bypassPanelSelectScene(label, keyId) {
    评估表第 4 组 4.1–4.12，合计 25 分；一票否决：4.7、4.9、4.10。
    考核模式只给现象：标题用中性名词，brief 只写看到的状态，desc 才是练习引导。 */
 const NODES_L4 = {
-  '4.1':{type:'scene',title:'站台门异常',scene:'l4_closed12',score:1,limit:20,
-    desc:'看现场：12 扇站台门全停在关闭位，车门开着却出不去。先判断故障范围，再赶往最近的 PSL 盘。',
+  '4.1':{type:'scene',title:'站台门异常',scene:'l4_closed',score:1,limit:20,
+    desc:'看现场：8 道滑动门全停在关闭位，车门开着却出不去。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车已停站，车门开着，站台门仍全部关闭。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–12A 站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为 1A–8A 站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只处理其中一扇门',correct:false,feedback:''},
       {id:'wait',label:'等站务通知再说',correct:false,feedback:''}
     ]},
-  '4.2':{type:'report',title:'车控室通话',scene:'l4_closed12',score:2,limit:45,
-    desc:'一次说全：上下行、故障范围、门体状态、门头灯、有无夹人夹物，并请求支援。',
+  '4.2':{type:'report',title:'车控室通话',scene:'l4_closed',score:2,limit:45,
+    desc:'一次说全：上下行、故障范围、门体状态、门头灯，并请求支援。',
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
-      {id:'scope',label:'1A–12A 站台门',ok:true},
+      {id:'scope',label:'1A–8A 站台门',ok:true},
       {id:'body',label:'门体保持关闭、无法打开',ok:true},
       {id:'lamp',label:'门头灯黄色',ok:true},
       {id:'pinch',label:'无夹人夹物',ok:true},
@@ -1857,17 +1744,17 @@ const NODES_L4 = {
     correctActions:[{id:'lcb_manual_open',label:'',feedback:''}],
     next:'4.7b'},
   '4.7b':{type:'scene',title:'故障站台门',scene:'l4_pick_open',score:2,sceneOnly:true,limit:60,
-    desc:'按每节车辆至少 1 道门：把 2A、4A、6A、8A、10A、12A 这 6 扇逐个手动打开。点错门会计一次失误。',
-    brief:'还有一半以上的车门没有对应的站台门可走。',
-    pickDoor:{parity:1,need:6,wrongMsg:'这里要打开的是 2、4、6、8、10、12A 这 6 扇门',doneMsg:'6 扇门已逐扇手动打开'},
+    desc:'每节车至少开一道滑动门。1A 已打开，继续将第二节的 5A 打至「手动开」。',
+    brief:'第一节已有乘降通道，第二节乘客仍在等候。',
+    pickDoor:doorTask(FIRST_TRAIN,'手动开','5A 手动开无效，门体仍关闭'),
     next:'4.7c'},
-  '4.7c':{type:'scene',title:'故障门区域',scene:'l4_stuck4',score:1,limit:25,
-    desc:'4A 门叶片卡死，用「T」型钥匙把它手动拉开。',
-    brief:'4A 门的门扇卡住不动。',
-    actions:[{id:'tkey',label:'用「T」型钥匙手动拉开 4A 滑动门',correct:true,next:'4.8',feedback:'4A 门已用 T 型钥匙拉开'}],
+  '4.7c':{type:'scene',title:'故障门区域',scene:'l4_stuck5',score:1,limit:25,
+    desc:'5A 门叶片卡死，用「T」型钥匙把它手动拉开。',
+    brief:'5A 门的门扇卡住不动。',
+    actions:[{id:'tkey',label:'用「T」型钥匙手动拉开 5A 滑动门',correct:true,next:'4.8',feedback:'5A 门已用 T 型钥匙拉开'}],
     next:'4.8'},
   '4.8':{type:'scene',title:'站台乘客',scene:'guide',score:1,sceneOnly:true,limit:25,
-    desc:'站在打开的门旁引导乘客上下车，并用扩音器喊话。',
+    desc:'引导乘客从已打开的 1A、5A 上下车，并用扩音器喊话。',
     brief:'站台上有乘客在等。',
     correctActions:[
       {id:'gesture',label:'引导乘客从打开的站台门上下车',feedback:'已引导乘客从打开的门乘降'},
@@ -1882,9 +1769,9 @@ const NODES_L4 = {
     wrongActions:[{id:'psl_open',label:'联动开门',fatal:true,feedback:''}],
     next:'4.9b'},
   '4.9b':{type:'scene',title:'手动打开的站台门',scene:'l4_pick_close',score:1,sceneOnly:true,limit:60,
-    desc:'把刚才手动打开的那 6 扇门逐个打到「手动关」。',
-    brief:'手动打开的门还开着。',
-    pickDoor:{parity:1,need:6,wrongMsg:'手动打开的是这 6 扇，别点错',doneMsg:'6 扇门已打至手动关'},
+    desc:'依次将本趟打开的 1A、5A 打至「手动关」。',
+    brief:'车门已关闭，乘降通道仍开着。',
+    pickDoor:doorTask(FIRST_TRAIN,'手动关','本趟打开的两道滑动门已关闭'),
     next:'4.9c'},
   '4.9c':{type:'scene',title:'门体指示灯',scene:'locklight',score:1,sceneOnly:true,limit:20,
     desc:'看「ASD/EED 关闭且锁紧」灯有没有亮。',
@@ -1921,10 +1808,14 @@ const NODES_L4 = {
     actions:[{id:'ibp_stop',label:'',correct:true,next:'4.12b',feedback:'已按压 IBP 紧停'}],
     next:'4.12b'},
   '4.12b':{type:'scene',title:'后续列车',scene:'l4_pick_all',score:1,sceneOnly:true,limit:75,
-    desc:'按每节车辆至少 2 道门：把 12 扇门全部手动打开，办理乘降。',
-    brief:'乘客还在等上下车。',
-    pickDoor:{need:12,wrongMsg:'',doneMsg:'12 扇门已全部手动打开'},
-    next:'END'}
+    desc:'每节车至少开两道滑动门。依次将 1A、3A、5A、7A 打至「手动开」，办理乘降。',
+    brief:'后续列车已停稳，乘客等待上下车。',
+    pickDoor:doorTask(ALTERNATE,'手动开','四道乘降通道已打开'),
+    next:'4.12c'},
+  '4.12c':{type:'scene',title:'后续列车乘降完毕',scene:'l4_pick_close',score:0,sceneOnly:true,
+    desc:'乘降完毕，依次将本趟打开的 1A、3A、5A、7A 打至「手动关」。',
+    brief:'后续列车乘降完毕，乘降通道仍开着。',
+    pickDoor:doorTask(ALTERNATE,'手动关','后续列车乘降通道已关闭'),next:'END'}
 };
 
 const MANUAL_L4 = [
@@ -2541,7 +2432,7 @@ const LEVELS = {
     manual:MANUAL_L2,
     nodes:NODES_L2
   },
-  /* 第3关：三扇及以上（含整侧）无法关闭，简化成 12 扇门 */
+  /* 第3关：三扇及以上（含整侧）无法关闭，两节车厢共 8 道滑动门 */
   L3:{
     id:'L3', no:3, name:'第3关', ready:true,
     title:'明珠广场区域站站台门处置流程',
@@ -2549,12 +2440,12 @@ const LEVELS = {
     fullTitle:'三扇及以上（含整侧）无法关闭（FAM）',
     start:'3.1', total:25, steps:11, range:'4–5 分钟',
     timeLimit:255,
-    progKey:'hg_progress_v3',
+    progKey:'hg_progress_v3_two_cars',
     manualTitle:'第3关 · 处置手册速查',
     manual:MANUAL_L3,
     nodes:NODES_L3
   },
-  /* 第4关：三扇及以上（含整侧）无法打开，简化为 12 扇门 */
+  /* 第4关：三扇及以上（含整侧）无法打开，两节车厢共 8 道滑动门 */
   L4:{
     id:'L4', no:4, name:'第4关', ready:true,
     title:'明珠广场区域站站台门处置流程',
@@ -2562,7 +2453,7 @@ const LEVELS = {
     fullTitle:'三扇及以上（含整侧）无法打开（FAM）',
     start:'4.1', total:25, steps:12, range:'4–5 分钟',
     timeLimit:315,
-    progKey:'hg_progress_v4',
+    progKey:'hg_progress_v4_two_cars',
     manualTitle:'第4关 · 处置手册速查',
     manual:MANUAL_L4,
     nodes:NODES_L4
@@ -2656,6 +2547,7 @@ const effScore=()=>Math.max(0, Math.round((state.score-(state.penalty||0))*10)/1
 
 const KPT_LETTER={a:1,b:2,c:3};
 function kptOf(id){
+  if(id==='4.12c')return '4.12';
   const m=/^(\d+)\.(\d+)([a-c])?$/.exec(String(id||''));
   if(!m) return '';
   const base=m[1]+'.'+m[2];
@@ -2766,7 +2658,7 @@ function renderActions(node){
   if(node.pickDoor){
     const ph=document.createElement('div');
     ph.className='multi-hint'; ph.id='pickHint';
-    ph.textContent='已选 '+$('scene').querySelectorAll('[data-door][data-picked="1"]').length+' / '+node.pickDoor.need;
+    ph.textContent=doorProgress(node);
     wrap.appendChild(ph);
   }
 
@@ -2936,29 +2828,8 @@ function bindSceneClicks(node){
     e.stopPropagation();
     const actionId=el.dataset.action;
 
-    /* 第3关：隔一开一 —— 点门把手动关（parity 0=单号门，1=双号门） */
     if(node.pickDoor && actionId==='pick_door'){
-      const doorEl=e.target.closest('[data-door]');
-      if(!doorEl || doorEl.dataset.picked==='1') return;
-      const idx=Number(doorEl.dataset.door);
-      if(node.pickDoor.parity != null && idx % 2 !== node.pickDoor.parity){
-        AudioFX.err(); toast(node.pickDoor.wrongMsg,'err');
-        state.errors++; $('errorVal').textContent=state.errors;
-        state.errorLog.push({step:state.current,msg:'隔一开一选错了门',action:(idx+1)+'A 门'});
-        if(state.mode==='exam' && node.fatal){ finishFailed('隔一开一选错了门：'+node.title); }
-        return;
-      }
-      doorEl.dataset.picked='1';
-      AudioFX.door();
-      const got=scene.querySelectorAll('[data-door][data-picked="1"]').length;
-      const ph=$('pickHint'); if(ph) ph.textContent='已选 '+got+' / '+node.pickDoor.need;
-      if(got>=node.pickDoor.need){
-        state.locked=true;
-        addScore(node.score); AudioFX.ok(); toast(node.pickDoor.doneMsg,'ok');
-        flashScene('greencheck'); zoomAndNext(node.next);
-      }else{
-        toast('已处理 '+got+' / '+node.pickDoor.need,'ok');
-      }
+      handleDoorPick(node,el);
       return;
     }
 
@@ -3626,6 +3497,7 @@ function resumeGame(){
     return;
   }
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
+  state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();
   state.pausedMs=(p.pausedMs||0)+(p.savedAt?Math.max(0,Date.now()-p.savedAt):0); state.pausedAt=0;
@@ -3892,12 +3764,12 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.15"></script><script src="assessment.js?v=1.23.15"></script><script src="learning.js?v=1.23.15"></script><script src="simulation.js?v=1.23.15"></script><script src="visual.js?v=1.23.15"></script>
-<script src="cinematic.js?v=1.23.15"></script>
+<script src="improvements.js?v=1.23.15-two-car"></script><script src="assessment.js?v=1.23.15"></script><script src="learning.js?v=1.23.15"></script><script src="simulation.js?v=1.23.15-two-car"></script><script src="visual.js?v=1.23.15-two-car"></script>
+<script src="cinematic.js?v=1.23.15-two-car"></script>
 <script src="key-polish.js?v=1.23.15"></script>
-<script src="t-key.js?v=1.23.15"></script><script src="real-equipment.js?v=1.23.15"></script><script src="all-equipment.js?v=1.23.15"></script><script src="training-plus.js?v=1.23.15"></script>
+<script src="t-key.js?v=1.23.15-two-car"></script><script src="real-equipment.js?v=1.23.15-two-car"></script><script src="all-equipment.js?v=1.23.15-two-car"></script><script src="training-plus.js?v=1.23.15-two-car"></script>
 <script src="results.js?v=1.23.15"></script>
-<script src="player.js?v=1.23.15"></script>
+<script src="player.js?v=1.23.15-two-car"></script>
 </body>
 </html>
 

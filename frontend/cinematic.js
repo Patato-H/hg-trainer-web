@@ -105,14 +105,14 @@ function cUpdateCamera(){
   const wholeSide=station?.querySelector('#rfDoorWorld');
   const canZoom=station&&!wholeSide&&!['guide','train_depart'].includes(Cinema.scene);
   const near=canZoom&&Cinema.camera==='close';
-  const second=wholeSide&&Cinema.pan===480;
-  const framing=wholeSide?(second?'5A–12A':'1A–8A'):
+  const second=wholeSide&&Cinema.pan===SECOND_CAR_OFFSET;
+  const framing=wholeSide?(second?'第 2 节 · 5A–8A':'第 1 节 · 1A–4A'):
     near?'门体近景':station?'站台全景':Cinema.scene==='protect'?'防护现场':'操作特写';
   const text=playerSceneLocation(Cinema.scene)+' · '+framing;
   if(cameraLocation.textContent!==text) cameraLocation.textContent=text;
   cameraToggle.hidden=!(canZoom||wholeSide);
   cameraToggle.querySelector('span').textContent=wholeSide?
-    (second?'查看 1A–8A':'查看 5A–12A'):(near?'切到全景':'切到近景');
+    (second?'查看 1A–4A':'查看 5A–8A'):(near?'切到全景':'切到近景');
   cTransition(wholeSide?'站台门现场 · 整侧':text,near?'near':station?'wide':'control');
   syncDoorAlarm();
 }
@@ -137,7 +137,7 @@ function cTransition(shot,kind){
 cameraToggle.onclick=()=>{
  if(cameraToggle.hidden) return;
  if($('scene').querySelector('#rfDoorWorld')){
-  rfPanTo(Cinema.pan===480?0:480);
+  rfPanTo(Cinema.pan===SECOND_CAR_OFFSET?0:SECOND_CAR_OFFSET);
   return;
  }
  Cinema.camera= Cinema.camera==='close'?'wide':'close';
