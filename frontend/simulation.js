@@ -1,21 +1,109 @@
-/* 可观察状态与已有动作选择；不增加处置规则或改变原有判分。 */
+/* 场景状态、逐门任务与操作反馈。 */
 const SIMULATION_VERSION='1.15.0';
 function sceneFacts(){
   if(!state.sceneFacts)state.sceneFacts={doors:{},obstacle:['L5','L8'].includes(LEVEL.id),debris:LEVEL.id==='L7',tape:false,fence:false,gapBypass:false,interlock:'自动',trainClear:false,last:''};
   return state.sceneFacts;
 }
+// 门组操作按步骤记录，切换车厢或恢复进度时不依赖 SVG 中的元素数量。
+function preparePlatformStep(f,step){
+  const task=NODES[step]?.pickDoor;
+  f.picked=[];
+  if(step==='3.11'){
+    f.trainClear=true;
+    for(const n of REMAINING) f.doors[n]={body:'开启'};
+  }
+  if(step==='4.7b'){
+    // 1A 的 LCB 动作已在 4.7a 完成。
+    f.doors[1]={mode:'手动开',body:'开启'};
+    f.picked=[1];
+  }
+  if(step==='4.7c'){
+    f.doors[1]??={mode:'手动开',body:'开启'};
+    f.doors[5]={mode:'手动开',body:'卡住'};
+  }
+  if(step==='4.12a'){
+    f.fence=false;
+    for(const door of Object.values(f.doors))door.protected=false;
+  }
+  // 专项重练可直接从子步骤开始，补齐该步骤所需的已开门状态。
+  if(remediation && step==='3.9b'){
+    for(const n of ALTERNATE) f.doors[n]??={body:'关闭',mode:'手动关'};
+  }
+  if(remediation && (step==='4.8'||step==='4.9a')){
+    for(const n of FIRST_TRAIN) f.doors[n]??={body:'开启',mode:'手动开'};
+  }
+  if(remediation && task && task.operation==='手动关' && LEVEL.id==='L4'){
+    for(const n of task.order) f.doors[n]??={body:'开启',mode:'手动开'};
+  }
+}
+function doorProgress(node){
+  return '已处理 '+sceneFacts().picked.length+' / '+node.pickDoor.need;
+}
+function handleDoorPick(node,el){
+  const f=sceneFacts(),task=node.pickDoor,n=Number(el.dataset.door)+1;
+  if(state.locked||f.picked.includes(n)) return;
+  const expected=task.order[f.picked.length];
+  if(n!==expected){
+    const msg=task.operation+'顺序错误，请核对门号';
+    AudioFX.err();toast(msg,'err');
+    state.errors++;$('errorVal').textContent=state.errors;
+    state.errorLog.push({step:state.current,msg,action:n+'A 门'});
+    // 选中同组但次序有误时允许纠正，沿用原有的错门否决范围。
+    if(state.mode==='exam'&&node.fatal&&!task.order.includes(n))finishFailed(msg+'：'+node.title);
+    else saveProgress();
+    return;
+  }
+  const focused=el===document.activeElement;
+  f.picked.push(n);
+  recordSceneAction('pick_door',node,n-1);
+  AudioFX.door();
+  paintSceneFacts();
+  const hint=$('pickHint');
+  if(hint)hint.textContent=doorProgress(node);
+  const done=f.picked.length===task.need;
+  const scene=$('scene');
+  scene.innerHTML=sceneFor(node.scene,node);
+  bindSceneClicks(node);
+  const door=scene.querySelector('[data-door="'+(n-1)+'"]');
+  if(f.doors[n].body!=='卡住'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    for(const leaf of door.querySelectorAll('.rf-leaf')){
+      const from=task.operation==='手动开'?'translateX(0px)':leaf.dataset.openTransform;
+      leaf.animate?.([{transform:from},{transform:leaf.style.transform}],
+        {duration:task.operation==='手动拉合'?440:280,easing:'ease-out'});
+    }
+  }
+  if(focused&&!done){
+    const next=task.order[f.picked.length]-1;
+    scene.querySelector('[data-door="'+next+'"]')?.focus({preventScroll:true});
+  }
+  if(done){
+    state.locked=true;
+    addScore(node.score);AudioFX.ok();toast(task.doneMsg,'ok');
+    flashScene('greencheck');zoomAndNext(node.next);
+  }else{
+    saveProgress();
+    toast(doorProgress(node),'ok');
+  }
+}
 function recordSceneAction(id,node,doorIndex){
   const f=sceneFacts(),step=state.current;
   let targets=[4];
-  if(step==='4.7a')targets=[2];if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[8];
+  if(step==='4.7a')targets=[1];
+  if(step==='4.7c')targets=[5];
+  if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[8];
   if(doorIndex!=null)targets=[doorIndex+1];
   const setDoor=patch=>targets.forEach(d=>f.doors[d]={...(f.doors[d]||{}),...patch});
   if(id==='lcb_manual_open'||id==='t_open')setDoor({body:'开启'});
   if(id==='lcb_manual_close')setDoor(f.obstacle&&LEVEL.id==='L8'?{body:'尚未合拢',mode:'手动关'}:{body:'关闭',mode:'手动关'});
   if(id==='t_close')setDoor({body:'关闭'});
-  if(id==='pick_door')setDoor({body:/开|乘降/.test(node.desc)&&!/手动关|拉合/.test(node.desc)?'开启':'关闭'});
-  if(step==='4.7b'&&doorIndex===3)setDoor({body:'LCB开启无效，待T型钥匙处理'});
-  if(step==='4.7c'&&id==='tkey')setDoor({body:'开启'});
+  if(step==='4.7a'&&id==='lcb_manual_open')setDoor({mode:'手动开'});
+  if(id==='pick_door'){
+    const op=node.pickDoor.operation;
+    if(op==='手动拉合')setDoor({body:'关闭',method:op});
+    else if(op==='手动关')setDoor({body:'关闭',mode:op,method:null});
+    else setDoor({body:step==='4.7b'?'卡住':'开启',mode:op,method:null});
+  }
+  if(step==='4.7c'&&id==='tkey')setDoor({body:'开启',method:'T型钥匙'});
   if(id==='take_out'||id==='t_remove')f.obstacle=false;
   if(id==='pick_debris')f.debris=false;
   if(id==='tape_v')f.tape=true;
@@ -55,7 +143,7 @@ sceneFor=function(name,node){
 function paintSceneFacts(){
   const f=sceneFacts();let box=$('sceneFacts');
   if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
-  const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode].filter(Boolean).join(' / '));
+  const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode,s.method,s.protected?'已防护':''].filter(Boolean).join(' / '));
   const facts=[...doors];
   if(['L5','L8'].includes(LEVEL.id))facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'),'间隙探测：'+(f.gapBypass?'旁路位':'报警状态待核对'));
   if(LEVEL.id==='L7')facts.push('轨面碎片：'+(f.debris?'尚未清理':'已清理'),'玻璃加固：'+(f.tape?'已完成':'未完成'));
@@ -83,10 +171,10 @@ bindSceneClicks=function(node){
   simulationBind(node);const scene=$('scene'),handler=scene.onclick;
   scene.onclick=e=>{
     const el=e.target.closest('[data-action]'),id=el?.dataset.action;
-    const door=e.target.closest('[data-door]');const wasPicked=door?.dataset.picked;
+    const door=e.target.closest('[data-door]');
     const completed=[...state.completed],errors=state.errors;
     handler(e);
-    if(state.errors===errors&&id&&((id==='pick_door'&&wasPicked!=='1'&&door?.dataset.picked==='1')||(!node.correctActions&&!completed.includes(id)&&state.completed.includes(id)))){
+    if(state.errors===errors&&id&&id!=='pick_door'&&!node.correctActions&&!completed.includes(id)&&state.completed.includes(id)){
       recordSceneAction(id,node,door?Number(door.dataset.door):undefined);paintSceneFacts();
     }
   };
@@ -134,7 +222,8 @@ render=function(){
   const f=sceneFacts();
   if(f.currentStep!==state.current){
     f.currentStep=state.current;
-    if(['1.9','1.10','2.10','3.11','4.12a','5.9','5.11','6.5a','6.9'].includes(state.current))f.trainClear=false;
+    if(['L3','L4'].includes(LEVEL.id))preparePlatformStep(f,state.current);
+    if(['1.9','1.10','2.10','4.12a','5.9','5.11','6.5a','6.9'].includes(state.current))f.trainClear=false;
   }
   simulationRender();paintSceneFacts();
 };
@@ -145,10 +234,16 @@ checkProtect=function(){
   if(!before&&state.protectDone){
     const facts=sceneFacts();
     facts.fence=true;
+    if(LEVEL.id==='L3'||LEVEL.id==='L4'){
+      for(const n of CAR_DOORS.flat()){
+        const door=facts.doors[n]??={};
+        door.protected=LEVEL.id==='L4'||door.mode==='手动关'||door.body!=='关闭';
+      }
+    }
     if(LEVEL.id==='L1') facts.faultSticker=state.stickerDone;
     paintSceneFacts();
   }
 };
 const simulationResume=resumeGame;
-resumeGame=function(){let p;try{p=JSON.parse(localStorage.getItem(PROG_KEY)||'null');}catch(e){return;}simulationResume();if(state.started&&p){state.sceneFacts=p.sceneFacts||null;refreshObservableScene(true);}};
+resumeGame=function(){simulationResume();if(state.started)refreshObservableScene(true);};
 document.querySelector('.start-ver').textContent=SIMULATION_VERSION+' · 学习与考核整合版';
