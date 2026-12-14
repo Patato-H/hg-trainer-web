@@ -122,7 +122,9 @@ rfPanTo=function(offset){
   const first=offset===0?0:4;
   for(const door of $('scene').querySelectorAll('#rfDoorWorld [data-door][data-action]')){
     const index=Number(door.dataset.door);
-    door.setAttribute('tabindex',index>=first&&index<first+8?'0':'-1');
+    const visible=index>=first&&index<first+4;
+    door.setAttribute('tabindex',visible?'0':'-1');
+    door.setAttribute('aria-hidden',String(!visible));
   }
 };
 

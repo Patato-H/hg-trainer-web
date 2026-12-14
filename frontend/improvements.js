@@ -76,19 +76,8 @@ for(const node of [NODES_L1['1.6'],NODES_L2['2.7']]){
 }
 NODES_L2['2.7'].desc='锁紧灯不亮，报行调并将4A站台门旁路；按评估表允许先操作后汇报，本步两项都要完成。';
 
-// 第三关末步恢复为手动拉合与观察锁紧灯。
-Object.assign(NODES_L3['3.11'],{scene:'l3_pick_all_close',score:2,pickDoor:{need:12,doneMsg:'打开的站台门已逐扇手动拉合'},next:'3.11b'});
-delete NODES_L3['3.11'].correctActions;delete NODES_L3['3.11'].correctGroups;
-NODES_L3['3.11b']={type:'scene',title:'后续列车锁紧确认',scene:'locklight',score:1,limit:25,desc:'逐扇拉合后，观察并确认ASD/EED关闭且锁紧灯亮。',brief:'站台门已手动拉合，需观察指示灯。',actions:[{id:'observe_lock',label:'确认关闭且锁紧灯亮',correct:true,next:'END',feedback:'已确认关闭且锁紧灯亮'}]};
-SVG.l3_pick_all_close=failCloseScene({pick:true});
-SVG.l4_one_open=failOpen12Scene({openIdx:[1],note:'2A 门已通过LCB手动打开'});
 NODES_L3['3.7'].actions[0].feedback='已确认间隙探测报警。第5关可练习完整处置。';
 NODES_L3['3.7'].desc+='本关将关联报警处置作摘要演示；完整操作可在第5关练习。';
-
-// 第四关初次LCB操作用于2A，后续六扇门与关门集合一致。
-NODES_L4['4.7a'].desc='在2A门处使用LCB钥匙打至手动开；随后逐节车辆确认至少有一道门可乘降。';
-NODES_L4['4.7b'].desc='确认每节车辆至少一道门：依次确认2A、4A、6A、8A、10A、12A；2A已执行LCB，4A如仍无效，下一步用T型钥匙处理。';
-NODES_L4['4.7c'].desc='4A门经LCB操作仍未打开，使用T型钥匙手动拉开，完成本节车辆乘降通道。';
 
 // 第七关从门框起粘，不再把门框作为最后才做的工序。
 const tape=NODES_L7['7.7'];
@@ -115,7 +104,7 @@ function sceneFor(name,node=NODES[state.current]){
     svg=svg.replace('cx="206" cy="200" r="18" fill="#3b4459"',`cx="206" cy="200" r="18" fill="${lit?'#34d399':'#3b4459'}"`);
   }
   if(['lcb_key','lcb_select'].includes(name)){
-    const door=id==='4.7a'?'2A门':id==='7.4a'?'3A、5A门（逐门模拟）':'4A门';
+    const door=id==='4.7a'?'1A门':id==='7.4a'?'3A、5A门（逐门模拟）':'4A门';
     svg=svg.replaceAll('4A门',door);
   }
   if(['br_bypass_key','br_bypass_select'].includes(name)){

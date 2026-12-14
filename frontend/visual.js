@@ -14,7 +14,7 @@ function uIronFence({left=362,right=490,back=375,front=455,flare=14}={}){
 function visualStation({closed=false,departed=false,protectedArea=false,guiding=false,confirmable=false,doorCount=8,doorOffset=0,openDoors=null,faultDoors=[4],pick=false,pickOpen=false,obstacle=false,broken=false,taped=false,debris=false,detector=false,detectorAction=true,gapBypass=false,emergency=false,trainPresent=true,note=''}={}){
   const doors=Array.from({length:doorCount},(_,i)=>{
     const x=53+i*108,w=98,fault=faultDoors.includes(i+1+doorOffset),open=openDoors?openDoors.includes(i+1+doorOffset):fault&&!closed;
-    const stuckPick=LEVEL.id==='L4'&&state.current==='4.7b'&&i===3;
+    const stuckPick=LEVEL.id==='L4'&&state.current==='4.7b'&&i===4;
     const pickedGlass=`<rect x="${x+3}" y="156" width="92" height="204" fill="url(#vGlass)" stroke="#a1b9c5" stroke-width="2"/>${pickOpen&&!stuckPick?`<rect x="${x+33}" y="158" width="32" height="200" fill="#122c3d"/>`:''}`;
     return `<g data-door="${i}" class="${pick?'clickable door-pick':fault&&confirmable?'clickable':''}" ${pick?'data-action="pick_door"':fault&&confirmable?'data-action="confirm_open"':''}>
       <ellipse cx="${x+w/2}" cy="398" rx="49" ry="8" fill="#102a39" opacity=".32"/>
@@ -82,13 +82,11 @@ function visualStation({closed=false,departed=false,protectedArea=false,guiding=
 const visualBaseScene=sceneFor;
 sceneFor=function(name,node){
   const f=sceneFacts();
-  const count=['L3','L4'].includes(LEVEL.id)?12:8;
+  const count=8;
   const opened=(defaultOpen=false)=>Array.from({length:count},(_,i)=>i+1).filter(d=>f.doors[d]?.body==='开启'||(!f.doors[d]?.body&&defaultOpen));
   const shared={doorCount:count,protectedArea:f.fence,trainPresent:!f.trainClear};
   if(['door_open','door_confirm','door_closed'].includes(name))return visualStation({...shared,closed:name==='door_closed'||f.doors[4]?.body==='关闭',confirmable:name==='door_confirm'});
   if(['door_stuck','door_stuck_confirm','doors_locked'].includes(name))return visualStation({...shared,closed:true,openDoors:name==='doors_locked'?[]:[1,2,3,5,6,7,8],confirmable:name==='door_stuck_confirm',note:'4A滑动门无法打开，核对门体与门头灯状态'});
-  if(/^l3_/.test(name))return visualStation({...shared,openDoors:name==='l3_pick_all_close'?Array.from({length:12},(_,i)=>i+1):opened(true),faultDoors:Array.from({length:12},(_,i)=>i+1),pick:!!node?.pickDoor,pickOpen:false,note:'整侧门无法关闭 · 逐门处置与整侧防护'});
-  if(/^l4_/.test(name))return visualStation({...shared,openDoors:opened(),faultDoors:Array.from({length:12},(_,i)=>i+1),pick:!!node?.pickDoor,pickOpen:!!node?.pickDoor&&name!=='l4_pick_close',note:name==='l4_stuck4'?'4A门仍卡住，待T型钥匙手动处理':'整侧门无法打开 · 核对每节车辆可用门'});
   if(/^l5_/.test(name))return visualStation({...shared,openDoors:[1,2,3,5,6,7,8,...(f.doors[4]?.body==='关闭'?[]:[4])],obstacle:f.obstacle,detector:true,gapBypass:f.gapBypass,note:f.obstacle?'4A门夹有异物，门体尚未合拢':'异物已移除，继续核对门体、探测器与锁紧状态'});
   if(/^ed_(open|open2|train|closed)$/.test(name))return visualStation({closed:name==='ed_closed',doorCount:6,doorOffset:2,emergency:true,openDoors:f.doors[8]?.body==='开启'?[8]:[],faultDoors:[8],protectedArea:f.fence,trainPresent:name==='ed_train'||branchSettings.train==='present',note:'1A应急门与左侧相邻8A滑动门 · 核对列车位置后处置'});
   if(/^br_(broken|clean|taped|fenced)$/.test(name))return visualStation({...shared,closed:true,broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂，轨面碎片尚未清理':f.tape?'轨面已清理，玻璃已加固':'轨面碎片已清理，玻璃待加固'});
