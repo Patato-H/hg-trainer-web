@@ -10,7 +10,8 @@ function recordSceneAction(id,node,doorIndex){
   if(step==='4.7a')targets=[2];if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[8];
   if(doorIndex!=null)targets=[doorIndex+1];
   const setDoor=patch=>targets.forEach(d=>f.doors[d]={...(f.doors[d]||{}),...patch});
-  if(id==='lcb_manual_open'||id==='t_open')setDoor({body:'开启'});
+  if(id==='lcb_manual_open')setDoor({body:'开启',mode:'手动开'});
+  if(id==='t_open')setDoor({body:'开启'});
   if(id==='lcb_manual_close')setDoor({body:'关闭',mode:'手动关'});
   if(id==='t_close')setDoor({body:'关闭'});
   if(id==='pick_door')setDoor({body:/开|乘降/.test(node.desc)&&!/手动关|拉合/.test(node.desc)?'开启':'关闭'});

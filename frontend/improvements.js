@@ -94,7 +94,6 @@ NODES_L4['4.7c'].desc='4A门经LCB操作仍未打开，使用T型钥匙手动拉
 const tape=NODES_L7['7.7'];
 addMulti(tape,[action('tape_frame','从金属门框处起粘'),action('tape_h','先横向粘满整扇门','tape_frame'),action('tape_v','再竖向粘满并压紧','tape_h')]);
 NODES_L7['7.2'].items.find(i=>i.id==='support').optional=true;
-NODES_L7['7.2'].items.find(i=>i.id==='traffic').label='碎片落在轨面，需停车并申请清理后确认行车安全';
 NODES_L7['7.8'].score=0;NODES_L7['7.8b'].score=1;
 NODES_L4['4.2'].items.find(i=>i.id==='pinch').optional=true;
 

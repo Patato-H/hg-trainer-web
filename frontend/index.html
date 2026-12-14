@@ -2225,14 +2225,13 @@ const NODES_L7 = {
       {id:'wait',label:'等保洁过来看一下',correct:false,feedback:''}
     ]},
   '7.2':{type:'report',title:'车控室通话',scene:'br_broken',score:2,limit:45,
-    desc:'报清上下行、门号、破裂还是破碎、碎片有没有掉进轨行区、是否影响行车。',
+    desc:'报清上下行、门号、破裂还是破碎、碎片掉落及清理需求。',
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'number',label:'4A 站台门',ok:true},
       {id:'body',label:'玻璃破裂，门体还能立住',ok:true},
-      {id:'debris',label:'碎片落在轨面，需要清理',ok:true},
-      {id:'traffic',label:'暂不影响列车进站，但需要处置',ok:true},
+      {id:'debris',category:'traffic',label:'碎片落在轨面，需要清理',ok:true},
       {id:'support',label:'请求派人带封箱胶到场',ok:true},
       {id:'closed',label:'门体已关闭并锁紧',ok:false},
       {id:'lamp',label:'只是门头灯报错，门没坏',ok:false},
@@ -2362,7 +2361,7 @@ const NODES_L7 = {
 
 const MANUAL_L7 = [
   '7.1 判断为 4A 站台门玻璃破裂，立即赶往该门处',
-  '7.2 汇报上下行、门号、破裂还是破碎、碎片是否落轨面、是否影响行车',
+  '7.2 汇报上下行、门号、破裂还是破碎、碎片是否落轨面及清理需求',
   '7.3 立即按压 IBP 盘紧停（列车即将进站时可在站台按压紧停）',
   '7.4 相邻两扇滑动门打至手动开位并经行调同意打至旁路位，再把破裂门打至手动关位',
   '7.5 碎片落在钢轨上：报行调申请下轨行区拾取，10 分钟内清理完毕',
@@ -3896,10 +3895,10 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.15"></script><script src="assessment.js?v=1.23.15"></script><script src="learning.js?v=1.23.15"></script><script src="simulation.js?v=1.23.15"></script><script src="visual.js?v=1.23.15"></script>
-<script src="cinematic.js?v=1.23.15"></script>
-<script src="key-polish.js?v=1.23.15"></script>
-<script src="t-key.js?v=1.23.15"></script><script src="real-equipment.js?v=1.23.15"></script><script src="all-equipment.js?v=1.23.15"></script><script src="training-plus.js?v=1.23.15"></script>
+<script src="improvements.js?v=1.23.15-r3"></script><script src="assessment.js?v=1.23.15"></script><script src="learning.js?v=1.23.15"></script><script src="simulation.js?v=1.23.15-r3b"></script><script src="visual.js?v=1.23.15-r3"></script>
+<script src="cinematic.js?v=1.23.15-r3"></script>
+<script src="key-polish.js?v=1.23.15-r3"></script>
+<script src="t-key.js?v=1.23.15"></script><script src="real-equipment.js?v=1.23.15-r3"></script><script src="all-equipment.js?v=1.23.15-r3"></script><script src="training-plus.js?v=1.23.15"></script>
 <script src="results.js?v=1.23.15"></script>
 <script src="player.js?v=1.23.15"></script>
 </body>
