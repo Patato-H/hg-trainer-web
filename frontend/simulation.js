@@ -5,6 +5,11 @@ function sceneFacts(){
   return state.sceneFacts;
 }
 // 门组操作按步骤记录，切换车厢或恢复进度时不依赖 SVG 中的元素数量。
+function platformOrder(task,f=sceneFacts()){
+  if(state.current==='4.9b')return f.firstTrain || FIRST_TRAIN;
+  if(state.current==='4.12c')return f.nextTrain || ALTERNATE;
+  return task.order;
+}
 function preparePlatformStep(f,step){
   const task=NODES[step]?.pickDoor;
   f.picked=[];
@@ -19,7 +24,8 @@ function preparePlatformStep(f,step){
   }
   if(step==='4.7c'){
     f.doors[1]??={mode:'手动开',body:'开启'};
-    f.doors[5]={mode:'手动开',body:'卡住'};
+    const second=(f.firstTrain || FIRST_TRAIN)[1];
+    f.doors[second]={mode:'手动开',body:'卡住'};
   }
   if(step==='4.12a'){
     f.fence=false;
@@ -33,7 +39,7 @@ function preparePlatformStep(f,step){
     for(const n of FIRST_TRAIN) f.doors[n]??={body:'开启',mode:'手动开'};
   }
   if(remediation && task && task.operation==='手动关' && LEVEL.id==='L4'){
-    for(const n of task.order) f.doors[n]??={body:'开启',mode:'手动开'};
+    for(const n of platformOrder(task,f)) f.doors[n]??={body:'开启',mode:'手动开'};
   }
 }
 function doorProgress(node){
@@ -42,14 +48,18 @@ function doorProgress(node){
 function handleDoorPick(node,el){
   const f=sceneFacts(),task=node.pickDoor,n=Number(el.dataset.door)+1;
   if(state.locked||f.picked.includes(n)) return;
-  const expected=task.order[f.picked.length];
-  if(n!==expected){
+  const order=platformOrder(task,f);
+  const expected=order[f.picked.length];
+  // 首趟每节一道，后续每节两道。门号用于引导，按车辆核对乘降通道。
+  const opening=state.current==='4.7b'||state.current==='4.12b';
+  const inCar=opening && CAR_DOORS.find(car=>car.includes(expected))?.includes(n);
+  if(n!==expected && !inCar){
     const msg=task.operation+'顺序错误，请核对门号';
     AudioFX.err();toast(msg,'err');
     state.errors++;$('errorVal').textContent=state.errors;
     state.errorLog.push({step:state.current,msg,action:n+'A 门'});
     // 选中同组但次序有误时允许纠正，沿用原有的错门否决范围。
-    if(state.mode==='exam'&&node.fatal&&!task.order.includes(n))finishFailed(msg+'：'+node.title);
+    if(state.mode==='exam'&&node.fatal&&!order.includes(n))finishFailed(msg+'：'+node.title);
     else saveProgress();
     return;
   }
@@ -73,10 +83,12 @@ function handleDoorPick(node,el){
     }
   }
   if(focused&&!done){
-    const next=task.order[f.picked.length]-1;
+    const next=order[f.picked.length]-1;
     scene.querySelector('[data-door="'+next+'"]')?.focus({preventScroll:true});
   }
   if(done){
+    if(state.current==='4.7b')f.firstTrain=[...f.picked];
+    if(state.current==='4.12b')f.nextTrain=[...f.picked].sort((a,b)=>a-b);
     state.locked=true;
     addScore(node.score);AudioFX.ok();toast(task.doneMsg,'ok');
     flashScene('greencheck');zoomAndNext(node.next);
@@ -89,14 +101,14 @@ function recordSceneAction(id,node,doorIndex){
   const f=sceneFacts(),step=state.current;
   let targets=[4];
   if(step==='4.7a')targets=[1];
-  if(step==='4.7c')targets=[5];
+  if(step==='4.7c')targets=[(f.firstTrain || FIRST_TRAIN)[1]];
   if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[8];
   if(doorIndex!=null)targets=[doorIndex+1];
   const setDoor=patch=>targets.forEach(d=>f.doors[d]={...(f.doors[d]||{}),...patch});
-  if(id==='lcb_manual_open'||id==='t_open')setDoor({body:'开启'});
-  if(id==='lcb_manual_close')setDoor(f.obstacle&&LEVEL.id==='L8'?{body:'尚未合拢',mode:'手动关'}:{body:'关闭',mode:'手动关'});
+  if(id==='lcb_manual_open')setDoor({body:'开启',mode:'手动开'});
+  if(id==='t_open')setDoor({body:'开启'});
+  if(id==='lcb_manual_close')setDoor({body:'关闭',mode:'手动关'});
   if(id==='t_close')setDoor({body:'关闭'});
-  if(step==='4.7a'&&id==='lcb_manual_open')setDoor({mode:'手动开'});
   if(id==='pick_door'){
     const op=node.pickDoor.operation;
     if(op==='手动拉合')setDoor({body:'关闭',method:op});
@@ -108,7 +120,7 @@ function recordSceneAction(id,node,doorIndex){
   if(id==='pick_debris')f.debris=false;
   if(id==='tape_v')f.tape=true;
   if(id==='bypass_on'){
-    if(step==='8.8')f.gapBypass=true;else setDoor({bypass:true});
+    setDoor({bypass:true});
   }
   if(id==='detector_bypass')f.gapBypass=true;
   if(id==='restore_manual'||id==='restore_bypass')setDoor(id==='restore_manual'?{mode:'自动'}:{bypass:false});
@@ -145,7 +157,12 @@ function paintSceneFacts(){
   if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
   const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode,s.method,s.protected?'已防护':''].filter(Boolean).join(' / '));
   const facts=[...doors];
-  if(['L5','L8'].includes(LEVEL.id))facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'),'间隙探测：'+(f.gapBypass?'旁路位':'报警状态待核对'));
+  if(LEVEL.id==='L5')facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'));
+  if(LEVEL.id==='L8'){
+    if(!f.obstacle)facts.push('间隙异物已移除');
+    else if(f.doors[4]?.body==='开启')facts.push('间隙有异物');
+  }
+  if(['L5','L8'].includes(LEVEL.id))facts.push('4A 门雷达：'+(f.gapBypass?'旁路位':LEVEL.id==='L8'?'报警中':'报警状态待核对'));
   if(LEVEL.id==='L7')facts.push('轨面碎片：'+(f.debris?'尚未清理':'已清理'),'玻璃加固：'+(f.tape?'已完成':'未完成'));
   if(f.fence)facts.push('防护：已设置');if(f.trainClear)facts.push('列车：已出清');
   if(f.interlock!=='自动')facts.push('互锁解除：'+f.interlock);

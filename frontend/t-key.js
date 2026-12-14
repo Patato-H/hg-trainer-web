@@ -11,7 +11,10 @@ function tKeyCanAct(act,node){
 }
 function tKeyTarget(svg){
  if(LEVEL.id==='L6')return svg.querySelector('[aria-label="应急门与左侧相邻8号滑动门"]');
- if(state.current==='4.7c')return svg.querySelector('[data-door="4"]');
+ if(state.current==='4.7c'){
+  const door=(sceneFacts().firstTrain || FIRST_TRAIN)[1];
+  return svg.querySelector('[data-door="'+(door-1)+'"]');
+ }
  return svg.querySelector('[data-door="3"]');
 }
 function tKeyAnimate(act,node,commit){

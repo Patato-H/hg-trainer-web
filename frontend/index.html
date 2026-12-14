@@ -1369,12 +1369,12 @@ const NODES_L3 = {
     desc:'再用 IBP 盘上的「整侧关门」按钮试一次，观察还有哪几扇关不上。',
     brief:'PSL 侧已操作过，门还是关不上。',
     actions:[{id:'ibp_side_close',label:'',correct:true,next:'3.7',feedback:'已操作 IBP 整侧关门，整侧滑动门仍无法关闭'}],
-    wrongActions:[{id:'ibp_side_open',label:'整侧开门',fatal:true,feedback:''}],
+    wrongActions:[{id:'ibp_side_open',label:'整侧开门',feedback:''}],
     next:'3.7'},
   '3.7':{type:'scene',title:'间隙探测器',scene:'gap',score:2,sceneOnly:true,limit:20,
     desc:'锁紧灯不亮，先看间隙探测器有没有报警；报警就按间隙探测装置报警流程处置。',
     brief:'ASD/EED 关闭且锁紧灯不亮。',
-    actions:[{id:'check_gap',label:'',correct:true,next:'3.8',feedback:'间隙探测器报警，已按报警流程处置'}],
+    actions:[{id:'check_gap',label:'检查间隙探测器是否报警',correct:true,next:'3.8',feedback:'已核对间隙探测器，无报警'}],
     next:'3.8'},
   '3.8':{type:'scene',title:'发车条件',scene:'interlock_panel',score:3,sceneOnly:true,limit:45,fatal:true,
     desc:'依次点：与车控室确认现场安全 → 取消紧停 → 插钥匙打到「允许」，配合列车出站。',
@@ -1452,8 +1452,7 @@ function ingressScene(opts = {}) {
     if (isFix && !closed) {
       leafs = `<rect x="${x}" y="${doorY}" width="${doorW / 2 - 4}" height="${doorH}" fill="#c2d0e2"/>
                <rect x="${x + doorW / 2 + 4}" y="${doorY}" width="${doorW / 2 - 4}" height="${doorH}" fill="#c2d0e2"/>
-               <rect x="${x + doorW / 2 - 4}" y="${doorY + 8}" width="8" height="${doorH - 16}" fill="#03060c"/>
-               ${gap ? `<rect x="${x + doorW / 2 - 7}" y="${doorY + 52}" width="14" height="18" rx="4" fill="#ef4444"/>` : ''}`;
+               <rect x="${x + doorW / 2 - 4}" y="${doorY + 8}" width="8" height="${doorH - 16}" fill="#03060c"/>`;
     } else {
       leafs = `<rect x="${x}" y="${doorY}" width="${doorW}" height="${doorH}" fill="#c2d0e2"/>
                <line x1="${cx}" y1="${doorY + 2}" x2="${cx}" y2="${doorY + doorH - 2}" stroke="#16233a" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".55"/>`;
@@ -1620,7 +1619,7 @@ function emergencyDoorScene(opts = {}) {
       <rect x="${ex - 4}" y="${doorY - 4}" width="${ew + 8}" height="${doorH + 8}" rx="5" fill="#2a1a1c" stroke="${mark ? '#f87171' : '#5b2a2a'}" stroke-width="${mark ? 2.6 : 1.8}"/>
       ${leaves}
       <rect x="${ecx - 7}" y="${doorY - 15}" width="14" height="8" rx="4" fill="#fbbf24"/>
-      <text x="${ecx}" y="${doorY + doorH + 12}" text-anchor="middle" fill="${mark ? '#fecaca' : '#8fa3c4'}" font-size="8.5" font-weight="700">应急门 1A</text>
+      <text x="${ecx}" y="${doorY + doorH + 12}" text-anchor="middle" fill="${mark ? '#fecaca' : '#8fa3c4'}" font-size="8.5" font-weight="700">E1 应急门</text>
     </g>
     ${note
       ? `<rect x="140" y="338" width="260" height="22" rx="11" fill="#331a1a" stroke="#f87171" stroke-width="1.5"/>
@@ -1705,7 +1704,11 @@ const NODES_L4 = {
   '4.3':{type:'scene',title:'IBP 盘面板',scene:'ibp',score:2,sceneOnly:true,limit:15,
     desc:'先在 IBP 盘按对应侧「紧急停车」，同时通过 ATS、综合监控确认故障类别并通知站台岗。',
     brief:'站台门没有打开，列车停在站台。',
-    actions:[{id:'ibp_stop',label:'',correct:true,next:'4.4',feedback:'已按下 IBP 紧急停车按钮'}],
+    correctActions:[
+      {id:'ibp_stop',label:'按压 IBP 紧急停车',feedback:'已按下 IBP 紧急停车按钮'},
+      {id:'check_ats',label:'通过 ATS 和综合监控确认故障类别',after:'ibp_stop',feedback:'已确认整侧站台门无法打开'},
+      {id:'notify_platform',label:'通知站台岗',after:'check_ats',feedback:'已通知站台岗'}
+    ],
     next:'4.4'},
   '4.4':{type:'scene',title:'PSL 盘面板',scene:'psl',score:2,sceneOnly:true,limit:25,
     desc:'到 PSL 盘按压一次「联动开门」，看门动不动。',
@@ -1744,17 +1747,17 @@ const NODES_L4 = {
     correctActions:[{id:'lcb_manual_open',label:'',feedback:''}],
     next:'4.7b'},
   '4.7b':{type:'scene',title:'故障站台门',scene:'l4_pick_open',score:2,sceneOnly:true,limit:60,
-    desc:'每节车至少开一道滑动门。1A 已打开，继续将第二节的 5A 打至「手动开」。',
+    desc:'每节车至少开一道滑动门。1A 已打开，按顺序优先选择 5A，也可选择第二节其他滑动门打至「手动开」。',
     brief:'第一节已有乘降通道，第二节乘客仍在等候。',
-    pickDoor:doorTask(FIRST_TRAIN,'手动开','5A 手动开无效，门体仍关闭'),
+    pickDoor:doorTask(FIRST_TRAIN,'手动开','第二节所选门手动开无效，门体仍关闭'),
     next:'4.7c'},
-  '4.7c':{type:'scene',title:'故障门区域',scene:'l4_stuck5',score:1,limit:25,
-    desc:'5A 门叶片卡死，用「T」型钥匙把它手动拉开。',
-    brief:'5A 门的门扇卡住不动。',
-    actions:[{id:'tkey',label:'用「T」型钥匙手动拉开 5A 滑动门',correct:true,next:'4.8',feedback:'5A 门已用 T 型钥匙拉开'}],
+  '4.7c':{type:'scene',title:'故障门区域',scene:'l4_stuck',score:1,limit:25,
+    desc:'第二节所选滑动门卡住，用「T」型钥匙把它手动拉开。',
+    brief:'第二节所选滑动门仍未打开。',
+    actions:[{id:'tkey',label:'用「T」型钥匙手动拉开第二节卡住的滑动门',correct:true,next:'4.8',feedback:'第二节所选门已用 T 型钥匙拉开'}],
     next:'4.8'},
   '4.8':{type:'scene',title:'站台乘客',scene:'guide',score:1,sceneOnly:true,limit:25,
-    desc:'引导乘客从已打开的 1A、5A 上下车，并用扩音器喊话。',
+    desc:'引导乘客从两节车厢已打开的滑动门上下车，并用扩音器喊话。',
     brief:'站台上有乘客在等。',
     correctActions:[
       {id:'gesture',label:'引导乘客从打开的站台门上下车',feedback:'已引导乘客从打开的门乘降'},
@@ -1769,7 +1772,7 @@ const NODES_L4 = {
     wrongActions:[{id:'psl_open',label:'联动开门',fatal:true,feedback:''}],
     next:'4.9b'},
   '4.9b':{type:'scene',title:'手动打开的站台门',scene:'l4_pick_close',score:1,sceneOnly:true,limit:60,
-    desc:'依次将本趟打开的 1A、5A 打至「手动关」。',
+    desc:'按门号依次将本趟打开的两道滑动门打至「手动关」。',
     brief:'车门已关闭，乘降通道仍开着。',
     pickDoor:doorTask(FIRST_TRAIN,'手动关','本趟打开的两道滑动门已关闭'),
     next:'4.9c'},
@@ -1808,12 +1811,12 @@ const NODES_L4 = {
     actions:[{id:'ibp_stop',label:'',correct:true,next:'4.12b',feedback:'已按压 IBP 紧停'}],
     next:'4.12b'},
   '4.12b':{type:'scene',title:'后续列车',scene:'l4_pick_all',score:1,sceneOnly:true,limit:75,
-    desc:'每节车至少开两道滑动门。依次将 1A、3A、5A、7A 打至「手动开」，办理乘降。',
+    desc:'每节车至少开两道滑动门。优先按 1A、3A、5A、7A 的顺序办理乘降。',
     brief:'后续列车已停稳，乘客等待上下车。',
     pickDoor:doorTask(ALTERNATE,'手动开','四道乘降通道已打开'),
     next:'4.12c'},
   '4.12c':{type:'scene',title:'后续列车乘降完毕',scene:'l4_pick_close',score:0,sceneOnly:true,
-    desc:'乘降完毕，依次将本趟打开的 1A、3A、5A、7A 打至「手动关」。',
+    desc:'乘降完毕，按门号依次将本趟打开的四道滑动门打至「手动关」。',
     brief:'后续列车乘降完毕，乘降通道仍开着。',
     pickDoor:doorTask(ALTERNATE,'手动关','后续列车乘降通道已关闭'),next:'END'}
 };
@@ -1908,14 +1911,16 @@ const NODES_L5 = {
     ],
     correctGroups:[['lcb_manual_close'],['report_cancel']],
     next:'5.6a'},
-  '5.6a':{type:'scene',title:'激光雷达探测器',scene:'l5_alarm',score:2,sceneOnly:true,limit:45,fatal:true,
-    desc:'现场已经没有夹人夹物，探测器却还在报警：报行调后把探测器打到「旁路」位（可先操作后汇报）。',
-    brief:'现场没有夹人夹物，探测器仍在报警。',
-    actions:[{id:'detector_bypass',label:'',correct:true,next:'5.6b',feedback:'探测器已打至旁路位'}],
+  '5.6a':{type:'scene',title:'4A 门单门雷达开关',scene:'radar_key',score:2,sceneOnly:true,limit:45,fatal:true,
+    desc:'将 4A 门雷达打至旁路，并向行调汇报。两项操作可先后互换。',brief:'现场无夹人夹物，4A 门雷达仍在报警。',
+    keyFlow:{afterInsertScene:'radar_select',options:[
+      {id:'detector_bypass',label:'雷达旁路',correct:true,feedback:'4A 门雷达已旁路'},
+      {id:'radar_auto',label:'雷达自动',correct:false}]},
+    correctActions:[{id:'report_dispatch',label:'向行调汇报',feedback:'已向行调汇报'},{id:'detector_bypass',label:'4A 门雷达旁路',feedback:'4A 门雷达已旁路'}],
     next:'5.6b'},
   '5.6b':{type:'scene',title:'LCB 盘钥匙孔',scene:'lcb_key',score:1,sceneOnly:true,limit:45,
     desc:'配套动作：把这扇滑动门的 LCB 打到「手动关」，后续列车这一道门不参与联动。',
-    brief:'探测器已经不响了，这道门还开着。',
+    brief:'4A 门雷达已旁路，核对该门 LCB 档位。',
     keyFlow:{
       afterInsertScene:'lcb_select',
       options:[
@@ -2000,7 +2005,7 @@ const NODES_L6 = {
     desc:'站台末端应急门敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
     brief:'列车还没进站，站台末端那道应急门敞着，关不上。',
     actions:[
-      {id:'judge_ed',label:'判断为 1A 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
+      {id:'judge_ed',label:'判断为 E1 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
       {id:'judge_sd',label:'判断为滑动门故障，去 PSL 盘',correct:false,feedback:''},
       {id:'ignore',label:'等列车进站再说',correct:false,feedback:''}
     ]},
@@ -2009,7 +2014,7 @@ const NODES_L6 = {
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
-      {id:'number',label:'1A 应急门',ok:true},
+      {id:'number',label:'E1 应急门',ok:true},
       {id:'body',label:'门体敞开、无法关闭',ok:true},
       {id:'lamp',label:'门头灯黄色',ok:true},
       {id:'safe',label:'门洞外侧无人员、无杂物',ok:true},
@@ -2115,14 +2120,13 @@ const NODES_L7 = {
       {id:'wait',label:'等保洁过来看一下',correct:false,feedback:''}
     ]},
   '7.2':{type:'report',title:'车控室通话',scene:'br_broken',score:2,limit:45,
-    desc:'报清上下行、门号、破裂还是破碎、碎片有没有掉进轨行区、是否影响行车。',
+    desc:'报清上下行、门号、破裂还是破碎、碎片掉落及清理需求。',
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'number',label:'4A 站台门',ok:true},
       {id:'body',label:'玻璃破裂，门体还能立住',ok:true},
-      {id:'debris',label:'碎片落在轨面，需要清理',ok:true},
-      {id:'traffic',label:'暂不影响列车进站，但需要处置',ok:true},
+      {id:'debris',category:'traffic',label:'碎片落在轨面，需要清理',ok:true},
       {id:'support',label:'请求派人带封箱胶到场',ok:true},
       {id:'closed',label:'门体已关闭并锁紧',ok:false},
       {id:'lamp',label:'只是门头灯报错，门没坏',ok:false},
@@ -2252,7 +2256,7 @@ const NODES_L7 = {
 
 const MANUAL_L7 = [
   '7.1 判断为 4A 站台门玻璃破裂，立即赶往该门处',
-  '7.2 汇报上下行、门号、破裂还是破碎、碎片是否落轨面、是否影响行车',
+  '7.2 汇报上下行、门号、破裂还是破碎、碎片是否落轨面及清理需求',
   '7.3 立即按压 IBP 盘紧停（列车即将进站时可在站台按压紧停）',
   '7.4 相邻两扇滑动门打至手动开位并经行调同意打至旁路位，再把破裂门打至手动关位',
   '7.5 碎片落在钢轨上：报行调申请下轨行区拾取，10 分钟内清理完毕',
@@ -2268,7 +2272,7 @@ const MANUAL_L7 = [
    考核模式只给现象：标题用中性名词，brief 只写看到的画面。 */
 const NODES_L8 = {
   '8.1':{type:'scene',title:'列车状态',scene:'in_stopped',score:1,limit:25,
-    desc:'列车在站台中部紧急制动停车，4A 门半开、门缝里好像夹着东西。先判断再汇报。',
+    desc:'列车在站台中部紧急制动停车，4A 门半开，间隙探测器报警。先判断再汇报。',
     brief:'列车停在站台中间不动了，4A 门半开。',
     actions:[
       {id:'judge_ingress',label:'判断为进出站过程中站台门故障，立即汇报行车值班员',correct:true,next:'8.2',feedback:'判断正确，已汇报'},
@@ -2283,7 +2287,7 @@ const NODES_L8 = {
       {id:'pos',label:'列车停在站台中部，未出清',ok:true},
       {id:'number',label:'4A 站台门',ok:true},
       {id:'lamp',label:'门头灯黄色',ok:true},
-      {id:'detector',label:'间隙探测器报警，门缝有异物',ok:true},
+      {id:'detector',label:'4A 门间隙探测器报警',ok:true},
       {id:'support',label:'请求派人到场协助',ok:true},
       {id:'closed',label:'4A 门已关闭并锁紧',ok:false},
       {id:'normal',label:'一切正常，可以直接发车',ok:false},
@@ -2308,48 +2312,44 @@ const NODES_L8 = {
     correctGroups:[['clear_people'],['confirm_safe']],
     next:'8.5'},
   '8.5':{type:'scene',title:'LCB 盘钥匙孔',scene:'lcb_key',score:2,sceneOnly:true,limit:45,
-    desc:'把这扇门打至「手动关」位，先把门体控制在关闭状态。',
-    brief:'4A 门还半开着，门缝夹着东西。',
+    desc:'现场确认安全后，立即将 4A 门 LCB 打至「手动关」。',
+    brief:'已确认现场安全，4A 门半开。',
     keyFlow:{
+      requireCorrectPosition:true,
       afterInsertScene:'lcb_select',
       options:[
-        {id:'lcb_manual_close',label:'手动关',correct:true,feedback:'4A 已打至手动关位'},
+        {id:'lcb_manual_close',label:'手动关',correct:true,feedback:'4A 门已关闭，间隙探测器仍在报警'},
         {id:'lcb_manual_open',label:'手动开',correct:false,feedback:''},
         {id:'lcb_auto',label:'自动',correct:false,feedback:''},
         {id:'lcb_isolate',label:'隔离',correct:false,feedback:''}
       ]
     },
-    correctActions:[{id:'lcb_manual_close',label:'',feedback:''}],
+    correctActions:[{id:'lcb_manual_close',label:'LCB 手动关',feedback:'4A 门已关闭，间隙探测器仍在报警'}],
     next:'8.6'},
   '8.6':{type:'scene',title:'间隙探测器',scene:'gap',score:2,limit:30,
     desc:'到 PSL 盘确认间隙探测监控：报警灯亮在哪里、报的是哪一段。',
-    brief:'PSL 盘上的间隙探测监控还没看过。',
+    brief:'4A 门已关闭，间隙探测器仍在报警。',
     actions:[
       {id:'check_gap',label:'确认间隙探测器报警段位',correct:true,next:'8.7',feedback:'3A—4A 门之间报警'},
       {id:'reset_gap',label:'先复位再看',correct:false,feedback:''}
     ],
     next:'8.7'},
-  '8.7':{type:'scene',title:'门缝异物',scene:'in_stopped',score:3,limit:70,fatal:true,
+  '8.7':{type:'scene',title:'4A 门间隙异物处置',scene:'in_stopped',score:3,limit:70,fatal:true,
     desc:'用「T」型钥匙把门手动拉开一条缝，取出异物，再把门拉合。',
-    brief:'门缝里卡着一块异物，门关不严。',
+    brief:'检查列车与 4A 站台门之间的间隙。',
     correctActions:[
-      {id:'t_open',label:'用「T」型钥匙把门手动拉开',feedback:'门已拉开一条缝'},
-      {id:'t_remove',label:'取出夹住的异物',after:'t_open',feedback:'异物已取出'},
-      {id:'t_close',label:'把门重新拉合到位',after:'t_remove',feedback:'门已拉合到位'}
+      {id:'t_open',label:'用「T」型钥匙把门手动拉开',feedback:'4A 门已拉开，列车与站台门之间有异物'},
+      {id:'t_remove',label:'移除间隙异物',after:'t_open',feedback:'异物已取出'},
+      {id:'t_close',label:'把门重新拉合到位',after:'t_remove',feedback:'4A 门已拉合，间隙报警仍未消失'}
     ],
     correctGroups:[['t_open'],['t_remove'],['t_close']],
     next:'8.8'},
-  '8.8':{type:'scene',title:'间隙探测监控',scene:'br_bypass_key',score:1,sceneOnly:true,limit:40,
-    desc:'报行调后把这个间隙探测打到「旁路」位，不然联锁一直不满足。',
-    brief:'门已关好，间隙探测还在报警。',
-    keyFlow:{
-      afterInsertScene:'br_bypass_select',
-      options:[
-        {id:'bypass_on',label:'旁路',correct:true,feedback:'间隙探测已打至旁路位'},
-        {id:'bypass_auto',label:'自动',correct:false,feedback:''}
-      ]
-    },
-    correctActions:[{id:'bypass_on',label:'',feedback:''}],
+  '8.8':{type:'scene',title:'4A 门单门雷达开关',scene:'radar_key',score:1,sceneOnly:true,limit:40,
+    desc:'将 4A 门雷达打至旁路。',brief:'现场无夹人夹物，4A 门雷达仍在报警。',
+    keyFlow:{afterInsertScene:'radar_select',options:[
+      {id:'detector_bypass',label:'雷达旁路',correct:true,feedback:'4A 门雷达已旁路'},
+      {id:'radar_auto',label:'雷达自动',correct:false}]},
+    correctActions:[{id:'detector_bypass',label:'4A 门雷达旁路',feedback:'4A 门雷达已旁路'}],
     next:'8.9'},
   '8.9':{type:'scene',title:'门体指示灯',scene:'locklight',score:1,limit:20,
     desc:'看「ASD/EED 关闭且锁紧」灯有没有亮。',
@@ -2396,7 +2396,7 @@ const MANUAL_L8 = [
   '8.5 将该门 LCB 打至「手动关」',
   '8.6 到 PSL 盘确认间隙探测器报警段位',
   '8.7 用「T」型钥匙把门手动拉开，取出间隙异物，再拉合到位',
-  '8.8 报行调后把间隙探测打至「旁路」位',
+  '8.8 把 4A 门雷达打至「旁路」位',
   '8.9 观察「ASD/EED 关闭且锁紧」灯',
   '8.10 报行调申请授权旁路放行',
   '8.11 确认现场安全后操作互锁解除，配合列车出站',
@@ -3206,6 +3206,8 @@ function handleMulti(act, el){
   if(isMultiComplete(node)){
     addScore(node.score); state.locked=true;
     scheduleStep(()=>{state.completed=[];goTo(node.next);},900);
+  }else if(node.scene==='radar_key' && state.keyInserted && !state.completed.includes('detector_bypass')){
+    renderKeyOptions(node);
   }else{
     renderActions(node);
   }
@@ -3231,6 +3233,7 @@ function spawnFloat(text,color){
 function addScore(v){
   const n=Number(v);
   if(!Number.isFinite(n) || n<=0) return;
+  if(state.mode==='exam' && NODES[state.current]?.keyFlow?.requireCorrectPosition && state.errorLog.some(e=>e.step===state.current)) return;
   if(state.timeUp) return;                                     // 本步已超时，不得分
   if(state.scoreLog.some(r=>r.step===state.current)) return;   // 同一步只记一次分
   state.score=Math.min(TOTAL_SCORE, Math.round((state.score+n)*10)/10);
@@ -3377,6 +3380,10 @@ function veto(act){
   // 考核模式：关键步骤一票否决，其余步骤扣分后继续，不给重试
   if(state.mode==='exam'){
     if(node.fatal || (act && act.fatal)){ finishFailed('关键步骤操作错误：'+node.title); return; }
+    if(node.keyFlow?.requireCorrectPosition){
+      toast('档位错误，本步不得分，请重新选择档位','err');
+      return;
+    }
     state.locked=true;
     toast('操作错误，本步不得分','err');
     scheduleStep(()=>goTo(nextIdOf(node)),900);
@@ -3764,12 +3771,12 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.16-two-car"></script><script src="assessment.js?v=1.23.16"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-two-car"></script><script src="visual.js?v=1.23.16-two-car"></script>
-<script src="cinematic.js?v=1.23.16-two-car"></script>
-<script src="key-polish.js?v=1.23.16"></script>
-<script src="t-key.js?v=1.23.16-two-car"></script><script src="real-equipment.js?v=1.23.16-two-car"></script><script src="all-equipment.js?v=1.23.16-two-car"></script><script src="training-plus.js?v=1.23.16-two-car"></script>
+<script src="improvements.js?v=1.23.16-integrated"></script><script src="assessment.js?v=1.23.16"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-integrated"></script><script src="visual.js?v=1.23.16-integrated"></script>
+<script src="cinematic.js?v=1.23.16-integrated"></script>
+<script src="key-polish.js?v=1.23.16-integrated"></script>
+<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-integrated"></script><script src="all-equipment.js?v=1.23.16-integrated"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
 <script src="results.js?v=1.23.16"></script>
-<script src="player.js?v=1.23.16-two-car"></script>
+<script src="player.js?v=1.23.16-integrated"></script>
 </body>
 </html>
 
