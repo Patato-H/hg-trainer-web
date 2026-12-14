@@ -47,7 +47,7 @@ sceneFor=function(name,node=NODES[state.current]){
  if(/^l5_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',obstacle:f.obstacle,note:f.obstacle?'4A门夹有异物，门体未合拢':'异物已移除，继续核对锁紧与探测状态'});
  if(/^ed_(open|open2|train|closed)$/.test(name))return rfStation({closed:true,faultOpen:false,emergencyFault:name!=='ed_closed',openDoors:f.doors[8]?.body==='开启'?[8]:[],protectedArea:f.fence,trainPresent:name==='ed_train'||branchSettings.train==='present',note:'E1应急门与左侧8A滑动门 · 核对列车位置后处置'});
  if(/^br_(broken|clean|taped|fenced)$/.test(name))return rfStation({...common,closed:true,faultOpen:f.doors[4]?.body==='开启',broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂 · 轨面碎片尚未清理':f.tape?'轨面已清理 · 门体已加固':'轨面已清理 · 门体待加固'}).replace('</svg>',rfAction('glass_push','推碰破裂玻璃',`<rect x="394" y="164" width="170" height="225" fill="transparent" pointer-events="all"/>`)+'</svg>');
- if(/^in_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',obstacle:f.obstacle,note:f.trainClear?'列车已出清站台':f.obstacle?'列车在站台中部紧急制动停车 · 4A门夹有异物':'异物已移除，继续核对发车条件'});
+ if(/^in_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',note:f.trainClear?'列车已出清站台':f.obstacle?'列车在站台中部紧急制动停车 · 4A门间隙报警':'异物已移除，继续核对发车条件'});
  if(name==='guide')return rfGuideActions(rfStation({...common,closed:true,openDoors:LEVEL.id==='L4'?opened():[],guiding:state.completed.includes('gesture')}));
  if(name==='train_depart')return rfStation({...common,closed:true,openDoors:LEVEL.id==='L3'?opened(true):[],departed:true});
  if(name==='protect')return rfBaseScene(name,node).replaceAll('fill="#0a1120"','fill="#3c4c3e"').replaceAll('fill="#1a2438"','fill="#a4ad9c"').replaceAll('fill="#dbe7f8"','fill="#243c37"').replaceAll('fill="#05080f"','fill="#172b27"');
