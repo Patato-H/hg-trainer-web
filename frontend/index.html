@@ -1732,7 +1732,7 @@ function emergencyDoorScene(opts = {}) {
       <rect x="${ex - 4}" y="${doorY - 4}" width="${ew + 8}" height="${doorH + 8}" rx="5" fill="#2a1a1c" stroke="${mark ? '#f87171' : '#5b2a2a'}" stroke-width="${mark ? 2.6 : 1.8}"/>
       ${leaves}
       <rect x="${ecx - 7}" y="${doorY - 15}" width="14" height="8" rx="4" fill="#fbbf24"/>
-      <text x="${ecx}" y="${doorY + doorH + 12}" text-anchor="middle" fill="${mark ? '#fecaca' : '#8fa3c4'}" font-size="8.5" font-weight="700">应急门 1A</text>
+      <text x="${ecx}" y="${doorY + doorH + 12}" text-anchor="middle" fill="${mark ? '#fecaca' : '#8fa3c4'}" font-size="8.5" font-weight="700">E1 应急门</text>
     </g>
     ${note
       ? `<rect x="140" y="338" width="260" height="22" rx="11" fill="#331a1a" stroke="#f87171" stroke-width="1.5"/>
@@ -2110,7 +2110,7 @@ const NODES_L6 = {
     desc:'站台末端应急门敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
     brief:'列车还没进站，站台末端那道应急门敞着，关不上。',
     actions:[
-      {id:'judge_ed',label:'判断为 1A 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
+      {id:'judge_ed',label:'判断为 E1 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
       {id:'judge_sd',label:'判断为滑动门故障，去 PSL 盘',correct:false,feedback:''},
       {id:'ignore',label:'等列车进站再说',correct:false,feedback:''}
     ]},
@@ -2119,7 +2119,7 @@ const NODES_L6 = {
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
-      {id:'number',label:'1A 应急门',ok:true},
+      {id:'number',label:'E1 应急门',ok:true},
       {id:'body',label:'门体敞开、无法关闭',ok:true},
       {id:'lamp',label:'门头灯黄色',ok:true},
       {id:'safe',label:'门洞外侧无人员、无杂物',ok:true},
