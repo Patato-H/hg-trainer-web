@@ -2,13 +2,13 @@
 function rfRadarBypass(name){
  const select=/_select$/.test(name),x=480,y=277;
  const label=(id,text,a,b)=>select?rfDialChoice(id,text,a,b,19,'#20271f'):rfText(a,b,text,23,'#20271f');
- return rfSvg('4号门间隙探测器独立雷达开关，雷达自动与雷达旁路',`
+ return rfSvg('4A门间隙探测器独立雷达开关，雷达自动与雷达旁路',`
  <rect width="960" height="540" fill="#25372d"/>
  <rect x="26" y="27" width="908" height="74" fill="#d5d3bd"/><circle cx="188" cy="60" r="24" fill="url(#rfSteel)" stroke="#566056" stroke-width="4"/><path d="M177 51h22l-11 18z" fill="#62695b"/>
  <path d="M26 106h908" stroke="#1b2520" stroke-width="12"/>
  <rect x="26" y="117" width="908" height="301" fill="url(#rfSteel)" stroke="#647063" stroke-width="3"/><rect x="26" y="117" width="908" height="301" fill="url(#rfGrain)"/>
  <path d="M344 328a145 145 0 1 1 272 0l-44-16a98 98 0 1 0-184 0z" fill="#eeeee2"/>
- ${label('bypass_auto','雷达自动',480,177)}${label('bypass_on','雷达旁路',615,230)}${rfLock(x,y,true)}
+ ${label('radar_auto','雷达自动',480,177)}${label('detector_bypass','雷达旁路',615,230)}${rfLock(x,y,true)}
  ${select?`<g id="bypassKey" class="rf-key-anchor" data-x="${x}" data-y="${y}"></g>`:rfTray('bypassKey')}
  ${rfText(447,453,'4A门 · 间隙探测器旁路开关',20,'#e0e6d4')}
  ${rfText(407,489,select?'点击档位标签转动钥匙':'点击或拖动钥匙，插入雷达开关锁孔',15,'#cbd6bf')}`);
@@ -36,7 +36,8 @@ sceneFor=function(name,node=NODES[state.current]){
   return svg;
  }
  if(name==='psl_key'||name==='psl_select'||/^interlock_(panel|key|select)$/.test(name)||name==='train')return rfPSL(name);
- if(/^(lcb|bypass|ed_bypass|br_bypass)_(key|select)$/.test(name))return LEVEL.id==='L8'&&/^br_bypass/.test(name)?rfRadarBypass(name):rfLCB(name);
+ if(/^(lcb|bypass|ed_bypass|br_bypass)_(key|select)$/.test(name))return rfLCB(name);
+ if(name==='radar_key'||name==='radar_select')return rfRadarBypass(name);
  if(name==='gap')return rfGap(name);
  if(name==='l5_alarm')return rfGap(name,'detector_bypass');
  if(name==='ibp2')return cPanelView(rfBaseScene(name,node),name); // 未提供站台门模块全貌，保留原整侧操作布局。

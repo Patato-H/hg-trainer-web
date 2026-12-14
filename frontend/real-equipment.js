@@ -182,7 +182,7 @@ bindSceneClicks=function(node){
 };
 // 实物档位角度只影响动画；正确/错误仍由原选项判断。
 const rfAngle=keyUXAngle;
-keyUXAngle=function(id){if(LEVEL.id==='L8'&&state.current==='8.8'&&id==='bypass_on')return 45;return ({lcb_auto:0,lcb_isolate:-55,lcb_manual_close:45,lcb_manual_open:105,bypass_auto:0,bypass_on:70,interlock_auto:0,interlock_permit:55})[id]??rfAngle(id);};
+keyUXAngle=function(id){if(id==='detector_bypass')return 45;return ({lcb_auto:0,lcb_isolate:-55,lcb_manual_close:45,lcb_manual_open:105,bypass_auto:0,bypass_on:70,interlock_auto:0,interlock_permit:55})[id]??rfAngle(id);};
 const rfGeometry=keyUXGeometry;
 keyUXGeometry=function(svg,node){const anchor=svg.querySelector('.rf-key-anchor');return anchor?{x:+anchor.dataset.x,y:+anchor.dataset.y}:rfGeometry(svg,node);};
 const rfPaint=keyUXPaint;

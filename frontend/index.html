@@ -2017,14 +2017,16 @@ const NODES_L5 = {
     ],
     correctGroups:[['lcb_manual_close'],['report_cancel']],
     next:'5.6a'},
-  '5.6a':{type:'scene',title:'激光雷达探测器',scene:'l5_alarm',score:2,sceneOnly:true,limit:45,fatal:true,
-    desc:'现场已经没有夹人夹物，探测器却还在报警：报行调后把探测器打到「旁路」位（可先操作后汇报）。',
-    brief:'现场没有夹人夹物，探测器仍在报警。',
-    actions:[{id:'detector_bypass',label:'',correct:true,next:'5.6b',feedback:'探测器已打至旁路位'}],
+  '5.6a':{type:'scene',title:'4A 门单门雷达开关',scene:'radar_key',score:2,sceneOnly:true,limit:45,fatal:true,
+    desc:'将 4A 门雷达打至旁路，并向行调汇报。两项操作可先后互换。',brief:'现场无夹人夹物，4A 门雷达仍在报警。',
+    keyFlow:{afterInsertScene:'radar_select',options:[
+      {id:'detector_bypass',label:'雷达旁路',correct:true,feedback:'4A 门雷达已旁路'},
+      {id:'radar_auto',label:'雷达自动',correct:false}]},
+    correctActions:[{id:'report_dispatch',label:'向行调汇报',feedback:'已向行调汇报'},{id:'detector_bypass',label:'4A 门雷达旁路',feedback:'4A 门雷达已旁路'}],
     next:'5.6b'},
   '5.6b':{type:'scene',title:'LCB 盘钥匙孔',scene:'lcb_key',score:1,sceneOnly:true,limit:45,
     desc:'配套动作：把这扇滑动门的 LCB 打到「手动关」，后续列车这一道门不参与联动。',
-    brief:'探测器已经不响了，这道门还开着。',
+    brief:'4A 门雷达已旁路，核对该门 LCB 档位。',
     keyFlow:{
       afterInsertScene:'lcb_select',
       options:[
@@ -2448,17 +2450,12 @@ const NODES_L8 = {
     ],
     correctGroups:[['t_open'],['t_remove'],['t_close']],
     next:'8.8'},
-  '8.8':{type:'scene',title:'间隙探测监控',scene:'br_bypass_key',score:1,sceneOnly:true,limit:40,
-    desc:'报行调后把这个间隙探测打到「旁路」位，不然联锁一直不满足。',
-    brief:'门已关好，间隙探测还在报警。',
-    keyFlow:{
-      afterInsertScene:'br_bypass_select',
-      options:[
-        {id:'bypass_on',label:'旁路',correct:true,feedback:'间隙探测已打至旁路位'},
-        {id:'bypass_auto',label:'自动',correct:false,feedback:''}
-      ]
-    },
-    correctActions:[{id:'bypass_on',label:'',feedback:''}],
+  '8.8':{type:'scene',title:'4A 门单门雷达开关',scene:'radar_key',score:1,sceneOnly:true,limit:40,
+    desc:'将 4A 门雷达打至旁路。',brief:'现场无夹人夹物，4A 门雷达仍在报警。',
+    keyFlow:{afterInsertScene:'radar_select',options:[
+      {id:'detector_bypass',label:'雷达旁路',correct:true,feedback:'4A 门雷达已旁路'},
+      {id:'radar_auto',label:'雷达自动',correct:false}]},
+    correctActions:[{id:'detector_bypass',label:'4A 门雷达旁路',feedback:'4A 门雷达已旁路'}],
     next:'8.9'},
   '8.9':{type:'scene',title:'门体指示灯',scene:'locklight',score:1,limit:20,
     desc:'看「ASD/EED 关闭且锁紧」灯有没有亮。',
@@ -2505,7 +2502,7 @@ const MANUAL_L8 = [
   '8.5 将该门 LCB 打至「手动关」',
   '8.6 到 PSL 盘确认间隙探测器报警段位',
   '8.7 用「T」型钥匙把门手动拉开，取出间隙异物，再拉合到位',
-  '8.8 报行调后把间隙探测打至「旁路」位',
+  '8.8 把 4A 门雷达打至「旁路」位',
   '8.9 观察「ASD/EED 关闭且锁紧」灯',
   '8.10 报行调申请授权旁路放行',
   '8.11 确认现场安全后操作互锁解除，配合列车出站',
@@ -3335,6 +3332,8 @@ function handleMulti(act, el){
   if(isMultiComplete(node)){
     addScore(node.score); state.locked=true;
     scheduleStep(()=>{state.completed=[];goTo(node.next);},900);
+  }else if(node.scene==='radar_key' && state.keyInserted && !state.completed.includes('detector_bypass')){
+    renderKeyOptions(node);
   }else{
     renderActions(node);
   }
