@@ -40,7 +40,7 @@ function configureCase(){
     NODES['8.9'].actions[0].next=lit?'8.11':'8.10';
     if(lit) excludedSteps=['8.10'];
     NODES['8.4'].correctActions[1].label='确认门体未脱出、无人夹伤，核实异物是否影响行车及人身安全';
-    NODES['8.4'].correctActions[1].feedback='无人夹伤、门体未脱出；门缝异物已定位，尚未移除，后续继续处置';
+    NODES['8.4'].correctActions[1].feedback='无人夹伤，门体未脱出，已确认现场安全';
     NODES['8.4'].desc='按门头灯定位现场，核实门体、伤情及异物影响。发现影响安全的情况必须继续处置，不能确认成“无人无物”。';
     const n=NODES['8.10']; n.title='站台门旁路';n.scene='bypass_key';n.sceneOnly=true;
     n.desc='锁紧灯仍不亮，先报行调取得授权，再将 4A 站台门打至旁路位。间隙旁路与站台门旁路是不同操作。';
@@ -172,10 +172,6 @@ render=function(){stepEpoch++;originalRender();addLearningStatus();};
 const originalHandleMulti=handleMulti;
 handleMulti=function(act,el){
   if(state.failed||state.locked||state.finished)return;
-  if(act.id==='t_remove'){
-    $('scene').innerHTML=ingressScene({gap:false,note:'异物已移除，待手动拉合；探测报警仍需确认'});
-    bindSceneClicks(NODES[state.current]);
-  }
   originalHandleMulti(act,el);
   if(state.completed.includes(act.id)){
     const st=$('learningStatus');if(st)st.textContent=act.feedback+' · '+scenarioSummary();

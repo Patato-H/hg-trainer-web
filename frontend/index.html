@@ -2378,7 +2378,7 @@ const MANUAL_L7 = [
    考核模式只给现象：标题用中性名词，brief 只写看到的画面。 */
 const NODES_L8 = {
   '8.1':{type:'scene',title:'列车状态',scene:'in_stopped',score:1,limit:25,
-    desc:'列车在站台中部紧急制动停车，4A 门半开、门缝里好像夹着东西。先判断再汇报。',
+    desc:'列车在站台中部紧急制动停车，4A 门半开，间隙探测器报警。先判断再汇报。',
     brief:'列车停在站台中间不动了，4A 门半开。',
     actions:[
       {id:'judge_ingress',label:'判断为进出站过程中站台门故障，立即汇报行车值班员',correct:true,next:'8.2',feedback:'判断正确，已汇报'},
@@ -2393,7 +2393,7 @@ const NODES_L8 = {
       {id:'pos',label:'列车停在站台中部，未出清',ok:true},
       {id:'number',label:'4A 站台门',ok:true},
       {id:'lamp',label:'门头灯黄色',ok:true},
-      {id:'detector',label:'间隙探测器报警，门缝有异物',ok:true},
+      {id:'detector',label:'4A 门间隙探测器报警',ok:true},
       {id:'support',label:'请求派人到场协助',ok:true},
       {id:'closed',label:'4A 门已关闭并锁紧',ok:false},
       {id:'normal',label:'一切正常，可以直接发车',ok:false},
@@ -2424,29 +2424,29 @@ const NODES_L8 = {
       requireCorrectPosition:true,
       afterInsertScene:'lcb_select',
       options:[
-        {id:'lcb_manual_close',label:'手动关',correct:true,feedback:'4A 已打至手动关位'},
+        {id:'lcb_manual_close',label:'手动关',correct:true,feedback:'4A 门已关闭，间隙探测器仍在报警'},
         {id:'lcb_manual_open',label:'手动开',correct:false,feedback:''},
         {id:'lcb_auto',label:'自动',correct:false,feedback:''},
         {id:'lcb_isolate',label:'隔离',correct:false,feedback:''}
       ]
     },
-    correctActions:[{id:'lcb_manual_close',label:'LCB 手动关',feedback:'4A 已打至手动关位'}],
+    correctActions:[{id:'lcb_manual_close',label:'LCB 手动关',feedback:'4A 门已关闭，间隙探测器仍在报警'}],
     next:'8.6'},
   '8.6':{type:'scene',title:'间隙探测器',scene:'gap',score:2,limit:30,
     desc:'到 PSL 盘确认间隙探测监控：报警灯亮在哪里、报的是哪一段。',
-    brief:'PSL 盘上的间隙探测监控还没看过。',
+    brief:'4A 门已关闭，间隙探测器仍在报警。',
     actions:[
       {id:'check_gap',label:'确认间隙探测器报警段位',correct:true,next:'8.7',feedback:'3A—4A 门之间报警'},
       {id:'reset_gap',label:'先复位再看',correct:false,feedback:''}
     ],
     next:'8.7'},
-  '8.7':{type:'scene',title:'门缝异物',scene:'in_stopped',score:3,limit:70,fatal:true,
+  '8.7':{type:'scene',title:'4A 门间隙异物处置',scene:'in_stopped',score:3,limit:70,fatal:true,
     desc:'用「T」型钥匙把门手动拉开一条缝，取出异物，再把门拉合。',
-    brief:'门缝里卡着一块异物，门关不严。',
+    brief:'检查列车与 4A 站台门之间的间隙。',
     correctActions:[
-      {id:'t_open',label:'用「T」型钥匙把门手动拉开',feedback:'门已拉开一条缝'},
-      {id:'t_remove',label:'取出夹住的异物',after:'t_open',feedback:'异物已取出'},
-      {id:'t_close',label:'把门重新拉合到位',after:'t_remove',feedback:'门已拉合到位'}
+      {id:'t_open',label:'用「T」型钥匙把门手动拉开',feedback:'4A 门已拉开，列车与站台门之间有异物'},
+      {id:'t_remove',label:'移除间隙异物',after:'t_open',feedback:'异物已取出'},
+      {id:'t_close',label:'把门重新拉合到位',after:'t_remove',feedback:'4A 门已拉合，间隙报警仍未消失'}
     ],
     correctGroups:[['t_open'],['t_remove'],['t_close']],
     next:'8.8'},

@@ -11,7 +11,7 @@ function recordSceneAction(id,node,doorIndex){
   if(doorIndex!=null)targets=[doorIndex+1];
   const setDoor=patch=>targets.forEach(d=>f.doors[d]={...(f.doors[d]||{}),...patch});
   if(id==='lcb_manual_open'||id==='t_open')setDoor({body:'开启'});
-  if(id==='lcb_manual_close')setDoor(f.obstacle&&LEVEL.id==='L8'?{body:'尚未合拢',mode:'手动关'}:{body:'关闭',mode:'手动关'});
+  if(id==='lcb_manual_close')setDoor({body:'关闭',mode:'手动关'});
   if(id==='t_close')setDoor({body:'关闭'});
   if(id==='pick_door')setDoor({body:/开|乘降/.test(node.desc)&&!/手动关|拉合/.test(node.desc)?'开启':'关闭'});
   if(step==='4.7b'&&doorIndex===3)setDoor({body:'LCB开启无效，待T型钥匙处理'});
@@ -57,7 +57,12 @@ function paintSceneFacts(){
   if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
   const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode].filter(Boolean).join(' / '));
   const facts=[...doors];
-  if(['L5','L8'].includes(LEVEL.id))facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'),'4A 门雷达：'+(f.gapBypass?'旁路位':'报警状态待核对'));
+  if(LEVEL.id==='L5')facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'));
+  if(LEVEL.id==='L8'){
+    if(!f.obstacle)facts.push('间隙异物已移除');
+    else if(f.doors[4]?.body==='开启')facts.push('间隙有异物');
+  }
+  if(['L5','L8'].includes(LEVEL.id))facts.push('4A 门雷达：'+(f.gapBypass?'旁路位':LEVEL.id==='L8'?'报警中':'报警状态待核对'));
   if(LEVEL.id==='L7')facts.push('轨面碎片：'+(f.debris?'尚未清理':'已清理'),'玻璃加固：'+(f.tape?'已完成':'未完成'));
   if(f.fence)facts.push('防护：已设置');if(f.trainClear)facts.push('列车：已出清');
   if(f.interlock!=='自动')facts.push('互锁解除：'+f.interlock);
