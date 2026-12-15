@@ -154,6 +154,9 @@ sceneFor=function(name,node){
 };
 function paintSceneFacts(){
   const f=sceneFacts();let box=$('sceneFacts');
+  if(state.current==='8.11b'&&state.completed.includes('depart_clear')){
+    $('stepDesc').textContent=state.completed.includes('report_dispatch')?'列车已出清，已汇报行调。':'列车已出清，等待向行调汇报。';
+  }
   if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
   const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode,s.method,s.protected?'已防护':''].filter(Boolean).join(' / '));
   const facts=[...doors];
