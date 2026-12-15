@@ -107,7 +107,7 @@
 <link rel="stylesheet" href="key-polish.css?v=1.23.16">
 <link rel="stylesheet" href="t-key.css?v=1.23.16">
 <link rel="stylesheet" href="real-equipment.css?v=1.23.16"><link rel="stylesheet" href="training-plus.css?v=1.23.16"><link rel="stylesheet" href="results.css?v=1.23.16">
-<link rel="stylesheet" href="player.css?v=1.23.16">
+<link rel="stylesheet" href="player.css?v=1.23.16-mobile1">
 <link rel="stylesheet" href="home.css?v=1.23.16">
 </head>
 <body>
@@ -881,7 +881,7 @@ const SVG = {
     <g class="clickable" data-action="check_gap">
       <circle class="pulse" cx="196" cy="160" r="20" fill="#7f1d1d" stroke="#f87171" stroke-width="4"/>
       <text x="228" y="152" fill="#fecaca" font-size="13" font-weight="700">间隙探测器报警</text>
-      <text x="228" y="174" fill="#fca5a5" font-size="11">3A—4A 门之间检测到障碍物</text>
+      <text x="228" y="174" fill="#fca5a5" font-size="11">4A 门间隙探测报警</text>
       <rect x="150" y="126" width="300" height="70" fill="transparent" pointer-events="all"/>
     </g>
     <rect x="150" y="228" width="240" height="58" rx="10" fill="#1a2337" stroke="#33456b" stroke-width="2"/>
@@ -2333,7 +2333,7 @@ const NODES_L8 = {
     desc:'到 PSL 盘确认间隙探测监控：报警灯亮在哪里、报的是哪一段。',
     brief:'4A 门已关闭，间隙探测器仍在报警。',
     actions:[
-      {id:'check_gap',label:'确认间隙探测器报警段位',correct:true,next:'8.7',feedback:'3A—4A 门之间报警'},
+      {id:'check_gap',label:'确认间隙探测器报警段位',correct:true,next:'8.7',feedback:'4A 门间隙探测报警'},
       {id:'reset_gap',label:'先复位再看',correct:false,feedback:''}
     ],
     next:'8.7'},
@@ -3837,7 +3837,7 @@ $('playerStartForm').addEventListener('submit',event=>{
 <script src="improvements.js?v=1.23.16-qa4"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa2"></script><script src="visual.js?v=1.23.16-integrated"></script>
 <script src="cinematic.js?v=1.23.16-qa4"></script>
 <script src="key-polish.js?v=1.23.16-integrated"></script>
-<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa4"></script><script src="all-equipment.js?v=1.23.16-qa3"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
+<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa5"></script><script src="all-equipment.js?v=1.23.16-qa6"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
 <script src="results.js?v=1.23.16.1"></script>
 <script src="player.js?v=1.23.16-integrated"></script>
 </body>
