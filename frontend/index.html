@@ -1203,7 +1203,10 @@ const NODES_L2 = {
   '2.3':{type:'scene',title:'IBP 盘面板',scene:'ibp',score:2,sceneOnly:true,limit:15,
     desc:'门打不开、乘客上不去，先按 IBP 盘的「紧急停车」，同时报生产调度中心。',
     brief:'4A 门始终没有打开，列车还停在站台。',
-    actions:[{id:'ibp_stop',label:'',correct:true,next:'2.4',feedback:'已按下 IBP 紧急停车按钮'}]},
+    correctActions:[
+      {id:'ibp_stop',label:'',feedback:'已按下 IBP 紧急停车按钮'},
+      {id:'report_dispatch',after:'ibp_stop',label:'报生产调度中心',feedback:'已报生产调度中心'}
+    ],next:'2.4'},
   '2.4':{type:'scene',title:'PSL 盘面板',scene:'psl',score:2,sceneOnly:true,limit:15,
     desc:'在 PSL 盘信号模块上按「联动开门」，试试这扇门能不能跟着打开。',
     brief:'IBP 紧停已生效，列车停在站台。',
@@ -1227,7 +1230,7 @@ const NODES_L2 = {
     },
     correctActions:[
       {id:'lcb_manual_close',label:'把 LCB 打到「手动关」',feedback:'LCB已打至手动关',nextScene:'doors_locked'},
-      {id:'guide',label:'引导乘客从其它车门上下车',feedback:'已引导乘客改走其它车门'}
+      {id:'guide',after:'lcb_manual_close',label:'引导乘客从其它车门上下车',feedback:'已引导乘客改走其它车门'}
     ],
     wrongActions:[{id:'skip',label:'跳过本步',feedback:''}],
     correctGroups:[['lcb_manual_close'],['guide']],
@@ -1867,11 +1870,11 @@ const NODES_L5 = {
     actions:[{id:'ibp_stop',label:'',correct:true,next:'5.4',feedback:'已按压 IBP 紧停'}],
     next:'5.4'},
   '5.4':{type:'scene',title:'PSL 盘面板',scene:'psl',score:2,sceneOnly:true,limit:25,
-    desc:'在 PSL 盘上各按一次「联动开门」「联动关门」，看门动不动。',
+    desc:'在 PSL 盘上先按一次「联动开门」，再按一次「联动关门」，观察是否有效。',
     brief:'PSL 盘在你面前。',
     correctActions:[
       {id:'psl_open',label:'按压「联动开门」',feedback:'联动开门无效'},
-      {id:'psl_close',label:'按压「联动关门」',feedback:'联动关门无效，门仍卡着'}
+      {id:'psl_close',after:'psl_open',label:'按压「联动关门」',feedback:'联动关门无效，门仍卡着'}
     ],
     correctGroups:[['psl_open'],['psl_close']],
     next:'5.5a'},
@@ -1987,7 +1990,7 @@ const MANUAL_L5 = [
   '5.1 发现间隙探测报警或夹人夹物，立即赶往现场',
   '5.2 汇报上下行、站台门编号、报警类型（间隙探测/夹人夹物）、门体状态',
   '5.3 立即按压 IBP 紧停；站台岗未接到回复就地按对应侧紧急停车',
-  '5.4 PSL 盘各按一次「联动开门」「联动关门」，观察是否有效',
+  '5.4 PSL 盘先按「联动开门」再按「联动关门」，各一次，观察是否有效',
   '5.5 有夹人夹物：LCB 打「手动开」→ 取出异物、人员出清 → 打「手动关」→ 报行调取消紧停',
   '5.6 无夹人夹物：报行调把激光雷达探测器打至「旁路」位，并将该门 LCB 打至「手动关」',
   '5.7 观察「ASD/EED 关闭且锁紧」灯是否点亮',
@@ -2380,10 +2383,10 @@ const NODES_L8 = {
     correctGroups:[['confirm'],['cancel_stop'],['interlock_permit']],
     next:'8.12'},
   '8.12':{type:'scene',title:'故障门区域',scene:'in_fenced',score:1,limit:35,
-    desc:'列车出站后对这道门做好防护：铁马围蔽、贴故障告示、安排专人监护。',
+    desc:'列车出站后，对故障门做好现场防护并引导乘客。',
     brief:'仍有乘客往这道门走。',
     actions:[
-      {id:'fence',label:'设置铁马围蔽、贴故障告示并安排专人监护',correct:true,next:'END',feedback:'防护已设置，专人监护到位'},
+      {id:'fence',label:'设置铁马围蔽、贴故障告示并引导乘客',correct:true,next:'END',feedback:'已设置防护并引导乘客'},
       {id:'walk_away',label:'门都关好了，不用管',correct:false,feedback:''}
     ]}
 };
@@ -2400,7 +2403,7 @@ const MANUAL_L8 = [
   '8.9 观察「ASD/EED 关闭且锁紧」灯',
   '8.10 报行调申请授权旁路放行',
   '8.11 确认现场安全后操作互锁解除，配合列车出站',
-  '8.12 列车出站后设置防护、贴告示、安排专人监护'
+  '8.12 列车出站后做好现场防护并引导乘客'
 ];
 
 /* ================= 关卡配置 =================
@@ -3531,7 +3534,10 @@ function resumeGame(){
   let advance=node.pickDoor && p.sceneFacts?.currentStep===state.current &&
     p.sceneFacts.picked?.length===node.pickDoor.need;
   if(node.correctActions && Array.isArray(p.completed)){
-    state.completed=node.correctActions.filter(a=>p.completed.includes(a.id)).map(a=>a.id);
+    for(const id of p.completed){
+      const action=node.correctActions.find(a=>a.id===id);
+      if(action && !state.completed.includes(id) && (!action.after || state.completed.includes(action.after)))state.completed.push(id);
+    }
     if(state.completed.length && isMultiComplete(node))advance=true;
   }
   if(node.scene==='protect'){
