@@ -109,7 +109,7 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
  const defs=[];
  const door=(x,w,num,emergency=false)=>{
   const isFault=num===4,open=emergency?emergencyFault:openDoors?openDoors.includes(num):(isFault?faultOpen:neighborOpen),dy=161,dh=238,half=(w-12)/2;
-  const bypassed=broken && isFault && sceneFacts().doors[num]?.bypass;
+  const bypassed=broken && !emergency && sceneFacts().doors[num]?.bypass;
   const lampOn=(open||faultLamps) && !bypassed;
   const picked=pick&&!emergency&&sceneFacts().picked.includes(num);
   const info=multi&&!emergency?sceneFacts().doors[num]:null;

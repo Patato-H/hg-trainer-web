@@ -47,7 +47,7 @@ sceneFor=function(name,node=NODES[state.current]){
  if(/^l4_/.test(name))return rfStation({...common,openDoors:opened(),faultLamps:state.current==='4.2',pick:!!node.pickDoor,pickOpen:!!node.pickDoor&&name!=='l4_pick_close',note:name==='l4_stuck'?(f.firstTrain || FIRST_TRAIN)[1]+'A 门仍卡住':'两节车厢 · 8 道滑动门'});
  if(/^l5_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',obstacle:f.obstacle,note:f.obstacle?'4A门夹有异物，门体未合拢':'异物已移除，继续核对锁紧与探测状态'});
  if(/^ed_(open|open2|train|closed)$/.test(name))return rfStation({closed:true,faultOpen:false,emergencyFault:name!=='ed_closed',openDoors:f.doors[8]?.body==='开启'?[8]:[],protectedArea:f.fence,trainPresent:name==='ed_train'||branchSettings.train==='present',note:'E1应急门与左侧8A滑动门 · 核对列车位置后处置'});
- if(/^br_(broken|clean|taped|fenced)$/.test(name))return rfStation({...common,closed:true,faultOpen:f.doors[4]?.body==='开启',broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂 · 轨面碎片尚未清理':f.tape?'轨面已清理 · 门体已加固':'轨面已清理 · 门体待加固'}).replace('</svg>',rfAction('glass_push','推碰破裂玻璃',`<rect x="394" y="164" width="170" height="225" fill="transparent" pointer-events="all"/>`)+'</svg>');
+ if(/^br_(broken|clean|taped|fenced)$/.test(name))return rfStation({...common,openDoors:opened(),broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂 · 轨面碎片尚未清理':f.tape?'轨面已清理 · 门体已加固':'轨面已清理 · 门体待加固'}).replace('</svg>',rfAction('glass_push','推碰破裂玻璃',`<rect x="394" y="164" width="170" height="225" fill="transparent" pointer-events="all"/>`)+'</svg>');
  if(state.current==='8.7' && name==='in_stopped'){
   const open=state.completed.includes('t_open') && !state.completed.includes('t_close');
   const note=open?(f.obstacle?'4A 门已拉开 · 间隙内有异物':'异物已移除 · 待拉合'):'4A 门已关闭 · 间隙探测报警';
