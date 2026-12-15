@@ -3463,7 +3463,7 @@ function saveProgress(){
       completedSteps:state.completedSteps||[],mode:state.mode,hintsUsed:state.hintsUsed||0,
       hintedSteps:state.hintedSteps||[],penalty:state.penalty||0,ruleset:RULESET_VERSION,
       scenario:{...branchSettings},levelLeft:state.levelLeft,stepLeft:Math.max(0,(state.stepDeadline-(state.pausedAt||now))/1000),
-      savedAt:now,completed:state.completed,barriers:state.barriers,stickerDone:state.stickerDone,monitorDone:state.monitorDone,
+      savedAt:now,transitionPending:!!state.locked,completed:state.completed,barriers:state.barriers,stickerDone:state.stickerDone,monitorDone:state.monitorDone,
       barrierSlots:state.barrierSlots,
       assessmentCompleted:[...assessmentCompleted],debrisLeft:state.debrisDeadline?Math.max(0,state.debrisDeadline-(state.pausedAt||now)):null,
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
@@ -3550,10 +3550,12 @@ function resumeGame(){
   setMode(state.mode);
   $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+LEVEL.fullTitle;
   state.levelLeft=LEVEL.timeLimit||0; render(); startTimer();
-  if(advance && node.next){
+  // 转场中的考核已判分（含零分）。用当前场景重算去向，避免恢复后重复答题。
+  if(p.transitionPending===true || advance){
     const owner=state;
+    state.locked=true;
     queueMicrotask(()=>{
-      if(state===owner && state.started && !state.finished && state.current===p.current)goTo(node.next);
+      if(state===owner && state.started && !state.finished && state.current===p.current)goTo(nextIdOf(node));
     });
   }
 }
