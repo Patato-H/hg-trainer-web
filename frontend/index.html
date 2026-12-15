@@ -2626,7 +2626,9 @@ function render(){
     $('stepDesc').classList.remove('brief');
   }
   const scene=$('scene');
-  scene.innerHTML=sceneFor(node.scene,node);
+  // 续练时恢复已完成动作所切换的现场，不再显示操作前的钥匙面板。
+  const completedScene=node.correctActions?.find(a=>a.nextScene && state.completed.includes(a.id))?.nextScene;
+  scene.innerHTML=sceneFor(completedScene||node.scene,node);
   if(node.scene==='protect'){
     const slots=Array.isArray(state.barrierSlots) && state.barrierSlots.filter(Boolean).length===state.barriers ? state.barrierSlots : null;
     scene.querySelectorAll('.barrier').forEach((b,i)=>{
@@ -3837,7 +3839,7 @@ $('playerStartForm').addEventListener('submit',event=>{
 <script src="improvements.js?v=1.23.16-qa4"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa2"></script><script src="visual.js?v=1.23.16-integrated"></script>
 <script src="cinematic.js?v=1.23.16-qa4"></script>
 <script src="key-polish.js?v=1.23.16-integrated"></script>
-<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa5"></script><script src="all-equipment.js?v=1.23.16-qa6"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
+<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa7"></script><script src="all-equipment.js?v=1.23.16-qa7"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
 <script src="results.js?v=1.23.16.1"></script>
 <script src="player.js?v=1.23.16-integrated"></script>
 </body>
