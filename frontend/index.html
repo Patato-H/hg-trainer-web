@@ -122,7 +122,7 @@
 
     <section class="home-level">
       <div class="lv-stage">
-      <div class="lv-carousel" id="levelCarousel" role="group" aria-label="选择关卡" tabindex="0" onscroll="clearTimeout(this._t);const s=this;if(Date.now()<(window.__hgScrollUntil||0))return;s._t=setTimeout(()=>{const r=s.getBoundingClientRect(),c=r.left+r.width/2;let best=null,d=1e9;for(const t of s.querySelectorAll('[data-level]')){const b=t.getBoundingClientRect(),e=Math.abs(b.left+b.width/2-c);if(e<d){d=e;best=t}}if(best&&best.getAttribute('aria-pressed')!=='true')setLevel(best.dataset.level)},120)">
+      <div class="lv-carousel" id="levelCarousel" role="group" aria-label="选择关卡" tabindex="0" onscroll="onLevelScroll(this)">
         <button type="button" class="lv-tile lv-carousel-item" data-level="L1" data-name="门无法关闭" data-sub="4A 站台门无法关闭（FAM 模式）" aria-pressed="true" aria-label="第1关 门无法关闭，4A 站台门无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第1关</span><b class="lv-name">门无法关闭</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L2" data-name="门无法打开" data-sub="4A 站台门无法打开（FAM 模式）" aria-pressed="false" aria-label="第2关 门无法打开，4A 站台门无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第2关</span><b class="lv-name">门无法打开</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L3" data-name="多扇门无法关闭" data-sub="三扇及以上（含整侧）无法关闭（FAM 模式）" aria-pressed="false" aria-label="第3关 多扇门无法关闭，三扇及以上（含整侧）无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第3关</span><b class="lv-name">多扇门无法关闭</b><i class="level-complete" hidden></i></button>
@@ -2519,6 +2519,23 @@ let NODES = LEVEL.nodes;
 let TOTAL_SCORE = LEVEL.total;
 
 /* 切换关卡：HUD 徽标、满分、开始页文案、续玩进度 key 一起换 */
+function onLevelScroll(track){
+  clearTimeout(track._t);
+  if(Date.now()<(window.__hgScrollUntil||0) || state.started || trainingConnectionPending)return;
+  track._t=setTimeout(()=>{
+    // 首页隐藏后所有卡片坐标都会归零，不能再据此改动正在训练的关卡。
+    if(state.started || trainingConnectionPending || !track.clientWidth)return;
+    const frame=track.getBoundingClientRect();
+    const center=frame.left+frame.width/2;
+    let best=null,distance=Infinity;
+    for(const tile of track.querySelectorAll('[data-level]')){
+      const rect=tile.getBoundingClientRect();
+      const delta=Math.abs(rect.left+rect.width/2-center);
+      if(delta<distance){distance=delta;best=tile;}
+    }
+    if(best && best.dataset.level!==LEVEL.id)setLevel(best.dataset.level);
+  },120);
+}
 function setLevel(id){
   const lv=LEVELS[id];
   if(!lv || !lv.ready){ toast((lv?lv.name:'这一关')+'的处置内容还在录入，先用第1关练','err'); return; }
@@ -3336,6 +3353,7 @@ function backHome(){
 }
 
 function setTrainingVisible(visible){
+  if(visible)clearTimeout($('levelCarousel')._t);
   $('startScreen').classList.toggle('hide',visible);
   $('hud').hidden=!visible;
   $('trainingMain').hidden=!visible;
@@ -3819,8 +3837,8 @@ $('playerStartForm').addEventListener('submit',event=>{
 <script src="improvements.js?v=1.23.16-qa4"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa2"></script><script src="visual.js?v=1.23.16-integrated"></script>
 <script src="cinematic.js?v=1.23.16-qa4"></script>
 <script src="key-polish.js?v=1.23.16-integrated"></script>
-<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa3"></script><script src="all-equipment.js?v=1.23.16-qa3"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
-<script src="results.js?v=1.23.16"></script>
+<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa4"></script><script src="all-equipment.js?v=1.23.16-qa3"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
+<script src="results.js?v=1.23.16.1"></script>
 <script src="player.js?v=1.23.16-integrated"></script>
 </body>
 </html>
