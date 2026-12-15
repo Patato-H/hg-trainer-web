@@ -138,7 +138,7 @@ function cTransition(shot,kind){
 cameraToggle.onclick=()=>{
  if(cameraToggle.hidden) return;
  if($('scene').querySelector('#rfDoorWorld')){
-  rfPanTo(Cinema.pan===SECOND_CAR_OFFSET?0:SECOND_CAR_OFFSET);
+  rfPanTo(Cinema.pan===SECOND_CAR_OFFSET?0:SECOND_CAR_OFFSET,!!NODES[state.current]?.pickDoor);
   return;
  }
  Cinema.camera= Cinema.camera==='close'?'wide':'close';

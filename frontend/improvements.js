@@ -21,7 +21,7 @@ function configureCase(){
     NODES['5.9'].desc='关闭且锁紧灯仍不亮：确认站台安全，报行调取消紧停，再操作互锁解除配合列车出站。';
     NODES['5.10'].next=lit?'END':'5.11';
     excludedSteps=lit?['5.9','5.11']:['5.8'];
-    NODES['5.2'].items.find(i=>i.id==='pinch').label='门体半开、门缝夹物';
+    Object.assign(NODES['5.2'].items.find(i=>i.id==='pinch'),{label:'门体半开、门缝夹物',category:'body'});
     ['5.5b','5.6b'].forEach(id=>NODES[id].fatal=true);
   }
   if(lv==='L6'){
@@ -187,7 +187,7 @@ resumeGame=function(){let p;try{p=JSON.parse(localStorage.getItem(PROG_KEY)||'nu
   if(!NODES[p.current]){$('loginTip').textContent='无法定位存档步骤，请选择新一局。';return;}
   originalResume();
   state.levelLeft=p.levelLeft??LEVEL.timeLimit;state.stepDeadline=state.mode==='exam'?Date.now()+(p.stepLeft??25)*1000:0;
-  // 当前步骤从该步起点恢复，计时不重置，得分由scoreLog防重。
+  // 多动作步骤保留已确认的动作，计时不重置，得分由scoreLog防重。
   updateLeft();tickLevelDisplay();
 };
 function tickLevelDisplay(){if(state.mode==='exam')$('chipTime').textContent='剩余 '+mmss(state.levelLeft);}

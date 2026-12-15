@@ -2129,7 +2129,7 @@ const NODES_L7 = {
       {id:'debris',category:'traffic',label:'碎片落在轨面，需要清理',ok:true},
       {id:'support',label:'请求派人带封箱胶到场',ok:true},
       {id:'closed',label:'门体已关闭并锁紧',ok:false},
-      {id:'lamp',label:'只是门头灯报错，门没坏',ok:false},
+      {id:'lamp',label:'只是门头灯报错，门没坏',category:'body',ok:false},
       {id:'nobody',label:'碎片不影响行车，不用管',ok:false}
     ],
     next:'7.3'},
@@ -3512,6 +3512,12 @@ function resumeGame(){
   state.mode = p.mode==='exam' ? 'exam' : 'practice';
   state.hintsUsed=p.hintsUsed||0; state.hintedSteps=p.hintedSteps||[]; state.penalty=p.penalty||0;
   state.started=true; state.failed=false; state.completed=[]; state.locked=false;
+  // 只恢复本步已确认的动作，避免转场中的完整存档恢复成无按钮的页面。
+  const node=NODES[state.current];
+  if(node.correctActions && Array.isArray(p.completed)){
+    state.completed=node.correctActions.filter(a=>p.completed.includes(a.id)).map(a=>a.id);
+    if(isMultiComplete(node))state.completed=[];
+  }
   setTrainingVisible(true);
   setMode(state.mode);
   $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+LEVEL.fullTitle;
@@ -3774,8 +3780,8 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.16-qa2"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa2"></script><script src="visual.js?v=1.23.16-integrated"></script>
-<script src="cinematic.js?v=1.23.16-integrated"></script>
+<script src="improvements.js?v=1.23.16-qa4"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa2"></script><script src="visual.js?v=1.23.16-integrated"></script>
+<script src="cinematic.js?v=1.23.16-qa4"></script>
 <script src="key-polish.js?v=1.23.16-integrated"></script>
 <script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa3"></script><script src="all-equipment.js?v=1.23.16-qa3"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
 <script src="results.js?v=1.23.16"></script>
