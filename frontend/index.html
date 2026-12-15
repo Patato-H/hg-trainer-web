@@ -2607,6 +2607,18 @@ function render(){
   }
   const scene=$('scene');
   scene.innerHTML=sceneFor(node.scene,node);
+  if(node.scene==='protect'){
+    const slots=Array.isArray(state.barrierSlots) && state.barrierSlots.filter(Boolean).length===state.barriers ? state.barrierSlots : null;
+    scene.querySelectorAll('.barrier').forEach((b,i)=>{
+      if(slots ? slots[i] : i<state.barriers)b.classList.add('placed');
+    });
+    if(state.barriers===3)settleBarrier(scene);
+    const sticker=scene.querySelector('.sticker');
+    if(sticker && state.stickerDone){
+      sticker.classList.add('placed');
+      sticker.style.transform='translate(190px,-142px)';
+    }
+  }
   bindSceneClicks(node);
   bindKeyDrag(node);
   renderActions(node);
@@ -3252,7 +3264,7 @@ function goTo(id){
     (state.completedSteps||=[]).push(state.current);
   }
   if(id==='END'){finish();return;}
-  state.current=id;state.completed=[];state.barriers=0;state.stickerDone=false;state.protectDone=false;
+  state.current=id;state.completed=[];state.barrierSlots=null;state.barriers=0;state.stickerDone=false;state.protectDone=false;
   state.locked=false;
   saveProgress(); reportProgress(); render();
 }
@@ -3265,6 +3277,7 @@ function settleBarrier(scene){
 
 function checkProtect(){
   const node=NODES[state.current];
+  state.barrierSlots=[...$('scene').querySelectorAll('.barrier')].map(b=>b.classList.contains('placed'));
   if(state.barriers>=3 && state.stickerDone && (!node.requiresMonitor || state.monitorDone) && !state.protectDone){
     state.protectDone=true;
     addScore(node.score);
@@ -3448,6 +3461,7 @@ function saveProgress(){
       hintedSteps:state.hintedSteps||[],penalty:state.penalty||0,ruleset:RULESET_VERSION,
       scenario:{...branchSettings},levelLeft:state.levelLeft,stepLeft:Math.max(0,(state.stepDeadline-(state.pausedAt||now))/1000),
       savedAt:now,completed:state.completed,barriers:state.barriers,stickerDone:state.stickerDone,monitorDone:state.monitorDone,
+      barrierSlots:state.barrierSlots,
       assessmentCompleted:[...assessmentCompleted],debrisLeft:state.debrisDeadline?Math.max(0,state.debrisDeadline-(state.pausedAt||now)):null,
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
       sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
@@ -3512,16 +3526,30 @@ function resumeGame(){
   state.mode = p.mode==='exam' ? 'exam' : 'practice';
   state.hintsUsed=p.hintsUsed||0; state.hintedSteps=p.hintedSteps||[]; state.penalty=p.penalty||0;
   state.started=true; state.failed=false; state.completed=[]; state.locked=false;
-  // 只恢复本步已确认的动作，避免转场中的完整存档恢复成无按钮的页面。
+  // 动画期间刷新时，本步已结算，只需在续练初始化完成后转场。
   const node=NODES[state.current];
+  let advance=node.pickDoor && p.sceneFacts?.currentStep===state.current &&
+    p.sceneFacts.picked?.length===node.pickDoor.need;
   if(node.correctActions && Array.isArray(p.completed)){
     state.completed=node.correctActions.filter(a=>p.completed.includes(a.id)).map(a=>a.id);
-    if(isMultiComplete(node))state.completed=[];
+    if(state.completed.length && isMultiComplete(node))advance=true;
+  }
+  if(node.scene==='protect'){
+    state.barrierSlots=p.barrierSlots; state.barriers=Math.max(0,Math.min(3,Number(p.barriers)||0));
+    state.stickerDone=!!p.stickerDone;
+    state.monitorDone=!!p.monitorDone;
+    advance=state.barriers===3 && state.stickerDone && (!node.requiresMonitor || state.monitorDone);
   }
   setTrainingVisible(true);
   setMode(state.mode);
   $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+LEVEL.fullTitle;
   state.levelLeft=LEVEL.timeLimit||0; render(); startTimer();
+  if(advance && node.next){
+    const owner=state;
+    queueMicrotask(()=>{
+      if(state===owner && state.started && !state.finished && state.current===p.current)goTo(node.next);
+    });
+  }
 }
 /* 整关倒计时：只考核模式生效，练习模式不设限 */
 function mmss(s){ s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
