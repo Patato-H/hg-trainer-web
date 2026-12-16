@@ -245,7 +245,7 @@
   font-size: 12px;
   line-height: 1.6;
 }.review .mini{ padding: 8px 12px; cursor: pointer; }#panel #operationFeedback b, #keyHelp, .action-hint{ color: var(--muted); }.kp-state-icon, .multi-hint b, .review b{ color: var(--accent); }#insertKeyButton:disabled{ opacity: 1; color: var(--muted); border-color: var(--line); }#toast{ background: var(--panel); color: var(--text); border-color: var(--control-line); }#toast.ok{ color: var(--ok); }#toast.err{ color: var(--danger); }.rf-control text{ font-weight: 650; }@media (max-width: 600px){#panel .ptt svg{ width: 84px; height: 128px; }
-}@media (min-width: 790px), (min-width: 640px) and (orientation: landscape) and (max-height: 520px){.cinema-playing #trainingMain{
+}@media (min-width: 790px), (min-width: 560px) and (orientation: landscape) and (max-height: 520px){.cinema-playing #trainingMain{
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(245px, 1fr);
     grid-template-rows: minmax(0, 1fr);

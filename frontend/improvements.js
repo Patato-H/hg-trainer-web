@@ -21,12 +21,16 @@ function configureCase(){
     NODES['5.9'].desc='关闭且锁紧灯仍不亮：确认站台安全，报行调取消紧停，再操作互锁解除配合列车出站。';
     NODES['5.10'].next=lit?'END':'5.11';
     excludedSteps=lit?['5.9','5.11']:['5.8'];
-    NODES['5.2'].items.find(i=>i.id==='pinch').label='门体半开、门缝夹物';
+    Object.assign(NODES['5.2'].items.find(i=>i.id==='pinch'),{label:'门体半开、门缝夹物',category:'body'});
     ['5.5b','5.6b'].forEach(id=>NODES[id].fatal=true);
   }
   if(lv==='L6'){
     const has=branchSettings.train==='present';
     const n=NODES['6.3']; n.desc='根据画面判断站台有无列车，选择对应处置。';
+    if(has){
+      NODES['6.1'].brief='列车已停在站台，E1 应急门左扇敞开，无法关闭。';
+      n.brief='站台有列车停靠。';
+    }
     n.actions.forEach(a=>{a.correct=has?a.id==='has_train':a.id==='no_train';});
     const a=n.actions.find(a=>a.id==='has_train'); a.next='6.5a'; a.label='判断站台有列车，按有车流程处置'; a.feedback='站台有车，转相邻滑动门旁路';
     if(has) excludedSteps=['6.4'];
@@ -40,7 +44,7 @@ function configureCase(){
     NODES['8.9'].actions[0].next=lit?'8.11':'8.10';
     if(lit) excludedSteps=['8.10'];
     NODES['8.4'].correctActions[1].label='确认门体未脱出、无人夹伤，核实异物是否影响行车及人身安全';
-    NODES['8.4'].correctActions[1].feedback='无人夹伤、门体未脱出；门缝异物已定位，尚未移除，后续继续处置';
+    NODES['8.4'].correctActions[1].feedback='无人夹伤，门体未脱出，已确认现场安全';
     NODES['8.4'].desc='按门头灯定位现场，核实门体、伤情及异物影响。发现影响安全的情况必须继续处置，不能确认成“无人无物”。';
     const n=NODES['8.10']; n.title='站台门旁路';n.scene='bypass_key';n.sceneOnly=true;
     n.desc='锁紧灯仍不亮，先报行调取得授权，再将 4A 站台门打至旁路位。间隙旁路与站台门旁路是不同操作。';
@@ -76,14 +80,10 @@ for(const node of [NODES_L1['1.6'],NODES_L2['2.7']]){
 }
 NODES_L2['2.7'].desc='锁紧灯不亮，报行调并将4A站台门旁路；按评估表允许先操作后汇报，本步两项都要完成。';
 
-NODES_L3['3.7'].actions[0].feedback='已确认间隙探测报警。第5关可练习完整处置。';
-NODES_L3['3.7'].desc+='本关将关联报警处置作摘要演示；完整操作可在第5关练习。';
-
 // 第七关从门框起粘，不再把门框作为最后才做的工序。
 const tape=NODES_L7['7.7'];
 addMulti(tape,[action('tape_frame','从金属门框处起粘'),action('tape_h','先横向粘满整扇门','tape_frame'),action('tape_v','再竖向粘满并压紧','tape_h')]);
 NODES_L7['7.2'].items.find(i=>i.id==='support').optional=true;
-NODES_L7['7.2'].items.find(i=>i.id==='traffic').label='碎片落在轨面，需停车并申请清理后确认行车安全';
 NODES_L7['7.8'].score=0;NODES_L7['7.8b'].score=1;
 NODES_L4['4.2'].items.find(i=>i.id==='pinch').optional=true;
 
@@ -161,10 +161,6 @@ render=function(){stepEpoch++;originalRender();addLearningStatus();};
 const originalHandleMulti=handleMulti;
 handleMulti=function(act,el){
   if(state.failed||state.locked||state.finished)return;
-  if(act.id==='t_remove'){
-    $('scene').innerHTML=ingressScene({gap:false,note:'异物已移除，待手动拉合；探测报警仍需确认'});
-    bindSceneClicks(NODES[state.current]);
-  }
   originalHandleMulti(act,el);
   if(state.completed.includes(act.id)){
     const st=$('learningStatus');if(st)st.textContent=act.feedback+' · '+scenarioSummary();
@@ -191,7 +187,7 @@ resumeGame=function(){let p;try{p=JSON.parse(localStorage.getItem(PROG_KEY)||'nu
   if(!NODES[p.current]){$('loginTip').textContent='无法定位存档步骤，请选择新一局。';return;}
   originalResume();
   state.levelLeft=p.levelLeft??LEVEL.timeLimit;state.stepDeadline=state.mode==='exam'?Date.now()+(p.stepLeft??25)*1000:0;
-  // 当前步骤从该步起点恢复，计时不重置，得分由scoreLog防重。
+  // 多动作步骤保留已确认的动作，计时不重置，得分由scoreLog防重。
   updateLeft();tickLevelDisplay();
 };
 function tickLevelDisplay(){if(state.mode==='exam')$('chipTime').textContent='剩余 '+mmss(state.levelLeft);}

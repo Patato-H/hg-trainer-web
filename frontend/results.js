@@ -2,6 +2,36 @@ function practiceResultKey(level,employee){
   return 'hg_player_practice_result_'+level+'_'+employee;
 }
 
+// 每局单独存放，下一次练习不会覆盖尚未确认的成绩。补传时重新登录。
+function pendingKey(result){
+  return practiceResultKey(result.level,result.payload.emp_no)+'_pending_'+result.payload.submission_id;
+}
+
+function keepPending(result){
+  const {token,...payload}=result.payload;
+  try{
+    localStorage.setItem(pendingKey(result),JSON.stringify({payload,lastStep:result.lastStep}));
+    return true;
+  }catch(e){return false;}
+}
+
+function pendingResults(level,employee){
+  const prefix=practiceResultKey(level,employee)+'_pending_';
+  const records=[];
+  try{
+    for(const key of Object.keys(localStorage)){
+      if(!key.startsWith(prefix))continue;
+      try{
+        const {payload,lastStep}=JSON.parse(localStorage.getItem(key));
+        if(payload.emp_no===employee && key===prefix+payload.submission_id && lastStep){
+          records.push({level,lastStep,payload,upload:{state:'retry'},archived:true,score:payload.score,total:payload.total});
+        }
+      }catch(e){ /* 单条损坏不影响其他局 */ }
+    }
+  }catch(e){}
+  return records;
+}
+
 function readPracticeHistory(level,employee){
   if(!/^\d{6}$/.test(employee)) return null;
   try{
@@ -28,11 +58,40 @@ function refreshPracticeHistory(){
   const title=document.createElement('b');
   title.textContent='查看最近成绩';
   const detail=document.createElement('span');
-  detail.textContent='得分 '+fmt(result.score)+' / '+fmt(result.total);
+  const count=pendingResults(result.level,employee).length;
+  detail.textContent='得分 '+fmt(result.score)+' / '+fmt(result.total)+(count?' · '+count+' 局待同步':'');
   button.append(title,detail);
   button.onclick=()=>renderTrainingResult({
     ...result,archived:true,upload:{state:'local',message:'此成绩为本机保存的练习记录。'}
   });
+}
+
+function showPendingResults(result){
+  const anchor=document.querySelector('.result-sheet .result-local');
+  if(!anchor)return;
+  for(const record of pendingResults(result.level,result.empNo)){
+    const box=document.createElement('section');
+    box.className='result-sync';
+    const label=document.createElement('div');
+    const retry=document.createElement('button');
+    retry.className='ghost';
+    retry.textContent='重试上传';
+    box.append(label,retry);
+    anchor.after(box);
+    const paint=()=>{
+      box.dataset.status=record.upload.state;
+      label.textContent=fmt(record.score)+' / '+fmt(record.total)+' 分 · '+mmss(record.payload.duration_s)+' · '+(record.upload.message||'待同步');
+      retry.hidden=record.upload.state!=='retry';
+    };
+    retry.onclick=async()=>{
+      const task=uploadTrainingResult(record);
+      paint();
+      await task;
+      paint();
+      refreshPracticeHistory();
+    };
+    paint();
+  }
 }
 
 /* 结算数据绑定局次，专项重练可临时切换训练状态。 */
@@ -76,6 +135,7 @@ function finalizeTrainingResult(reason=''){
       passed:!owner.failedHard && score/result.total>=0.6,steps:owner.errorLog.map(e=>e.step),
       submission_id:Array.from(nonce,value=>value.toString(16).padStart(2,'0')).join('')
     };
+    result.queued=keepPending(result);
     result.upload={state:'pending',message:'正在提交本局成绩…'};
   }else{
     result.upload={state:'local',message:localSaved?'记录已保存在本机。':'浏览器存储不可用，本次记录仅在当前页面可查看。'};
@@ -147,6 +207,7 @@ function renderTrainingResult(result){
         <button id="resultRestart" onclick="restart()">${result.assessment?'再考一局':'再练一局'}</button>`}
       </footer>
     </div>`);
+  if(result.archived)showPendingResults(result);
   paintResultUpload(result);
   $('resultTitle').focus({preventScroll:true});
 }
@@ -192,6 +253,7 @@ async function uploadTrainingResult(result){
     };
     let data;
     try{
+      if(!payload.token)payload.token=(await postTraining('/enter',{emp_no:payload.emp_no})).token;
       data=await submit();
     }catch(error){
       if(error.status!==401) throw error;
@@ -210,7 +272,7 @@ async function uploadTrainingResult(result){
     }else{
       const retry=!error.status || error.status===200 || error.status===408 || error.status===429 || error.status>=500;
       result.upload={state:retry?'retry':'blocked',message:retry
-        ? '暂时无法确认成绩是否入库，可重试提交本局。'
+        ? (result.queued===false?'本机无法保存补传记录，请留在此页重试。':'暂时无法确认成绩是否入库，可在「查看最近成绩」中重试。')
         : (error.message||'服务器无法接收本局成绩。')};
     }
   }finally{
@@ -218,6 +280,9 @@ async function uploadTrainingResult(result){
     paintResultUpload(result);
   }
   if(result.upload.state!=='synced') return;
+  try{localStorage.removeItem(pendingKey(result));}catch(e){}
+  if(result.archived || !state.started)refreshPracticeHistory();
+  if(result.archived)return;
   try{
     const query=new URLSearchParams({limit:8,level:result.level,total:result.total});
     const {response,data}=await fetchTrainingJson(API+'/leaderboard?'+query,{cache:'no-store'});

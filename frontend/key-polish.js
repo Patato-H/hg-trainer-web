@@ -109,10 +109,14 @@ handleMulti=function(act,el){
  if(!state.keyInserted){toast('请先将钥匙插入锁孔');return;}
  const required=node.correctActions?.find(a=>a.id===act.id),after=act.after||required?.after;
  if((node.keyFlow.requires&&!state.completed.includes(node.keyFlow.requires))||(after&&!state.completed.includes(after)))return keyUXOriginalHandle({...act,after},el);
+ if(node.keyFlow.requireCorrectPosition && !required){
+  veto(opt);
+  return;
+ }
  KeyUX.busy=true;KeyUX.phase='turning';KeyUX.choice={id:act.id,label:opt.label||act.label||act.id};
  keyUXPaint(node);$('scene').classList.add('kp-turning');keyUXSync(node);
  const gen=KeyUX.generation,owner=state,step=state.current;
- scheduleStep(()=>{if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);},320);
+ scheduleStep(()=>{if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);},(opt.nextScene||required?.nextScene)?650:320);
 };
 const keyUXOriginalBind=bindSceneClicks;
 bindSceneClicks=function(node){

@@ -44,13 +44,27 @@ renderReport=function(node,wrap){
 };
 // 表中没有单步/整关失败秒数。考核记录用时；7.5明确要求10min，单独保留。
 function applyAssessmentClock(){
-  if(!isAssessment())return;
+  if(!isAssessment()&&state.current!=='7.5')return;
   if(state.current==='7.5'){
     if(!state.debrisDeadline)state.debrisDeadline=Date.now()+600000;
     state.stepDeadline=state.debrisDeadline;
+    updateLeft();
   }else state.stepDeadline=0;
   $('timeWrap').style.display='';$('leftWrap').style.display=state.current==='7.5'?'':'none';
-  $('chipTime').textContent='记录用时（碎片清理按表限10分钟）';
+  if(isAssessment())$('chipTime').textContent='记录用时（碎片清理按表限10分钟）';
+}
+function checkDebrisTimeout(){
+  if(state.current!=='7.5'||state.paused||state.finished||state.locked||!state.debrisDeadline)return false;
+  if(updateLeft()>0)return false;
+  if(isAssessment()){stepTimeout();return true;}
+  state.errors++;
+  state.errorLog.push({step:state.current,msg:'清理轨面碎片超过10分钟'});
+  state.debrisDeadline=0;
+  state.completed=[];
+  render();
+  saveProgress();
+  toast('清理超时，本次未得分。请重新申请并在 10 分钟内完成清理。','err');
+  return true;
 }
 render=function(){assessmentBaseRender();applyAssessmentClock();if(isAssessment()){
   $('stepTitle').textContent=NODES[state.current]?.title||'处置评估';

@@ -47,7 +47,8 @@ function playerSceneLocation(scene){
   if(/ibp|locklight/.test(scene)) return '车控室 · IBP 盘';
   if(scene==='psl') return '站台端 · 信号系统';
   if(/^(psl_|interlock)|^train$/.test(scene)) return '站台 · PSL 盘';
-  if(scene==='gap'||scene==='l5_alarm'||(LEVEL.id==='L8'&&/^br_bypass/.test(scene))) return '站台 · 间隙探测器盘';
+  if(/^radar_/.test(scene)) return '4A 门 · 滑动门左侧上方';
+  if(scene==='gap'||scene==='l5_alarm') return '站台 · 间隙探测器盘';
   if(/lcb|bypass/.test(scene)) return '故障门现场 · 就地控制';
   return '站台门现场';
 }
@@ -137,7 +138,7 @@ function cTransition(shot,kind){
 cameraToggle.onclick=()=>{
  if(cameraToggle.hidden) return;
  if($('scene').querySelector('#rfDoorWorld')){
-  rfPanTo(Cinema.pan===SECOND_CAR_OFFSET?0:SECOND_CAR_OFFSET);
+  rfPanTo(Cinema.pan===SECOND_CAR_OFFSET?0:SECOND_CAR_OFFSET,!!NODES[state.current]?.pickDoor);
   return;
  }
  Cinema.camera= Cinema.camera==='close'?'wide':'close';

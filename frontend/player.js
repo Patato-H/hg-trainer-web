@@ -117,8 +117,8 @@ $('scene').addEventListener('keydown',event=>{
   control.dispatchEvent(new MouseEvent('click',{bubbles:true}));
 });
 const playerPanTo=rfPanTo;
-rfPanTo=function(offset){
-  playerPanTo(offset);
+rfPanTo=function(offset,instant){
+  playerPanTo(offset,instant);
   const first=offset===0?0:4;
   for(const door of $('scene').querySelectorAll('#rfDoorWorld [data-door][data-action]')){
     const index=Number(door.dataset.door);
