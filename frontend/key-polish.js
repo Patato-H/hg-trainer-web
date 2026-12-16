@@ -116,7 +116,7 @@ handleMulti=function(act,el){
  KeyUX.busy=true;KeyUX.phase='turning';KeyUX.choice={id:act.id,label:opt.label||act.label||act.id};
  keyUXPaint(node);$('scene').classList.add('kp-turning');keyUXSync(node);
  const gen=KeyUX.generation,owner=state,step=state.current;
- scheduleStep(()=>{if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);},320);
+ scheduleStep(()=>{if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);},(opt.nextScene||required?.nextScene)?650:320);
 };
 const keyUXOriginalBind=bindSceneClicks;
 bindSceneClicks=function(node){

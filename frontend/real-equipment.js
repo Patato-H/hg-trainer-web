@@ -235,13 +235,29 @@ bindSceneClicks=function(node){
   if(allowed){$('scene').innerHTML=sceneFor('interlock_key',node);bindSceneClicks(node);bindKeyDrag(node);}
  };
 };
-// 实物档位角度只影响动画；正确/错误仍由原选项判断。
+// 实物盘按标签中心定位。文字和锁孔共用 SVG 坐标，缩放、横竖屏不影响角度。
 const rfAngle=keyUXAngle;
-keyUXAngle=function(id){if(id==='detector_bypass')return 45;return ({lcb_auto:0,lcb_isolate:-55,lcb_manual_close:45,lcb_manual_open:105,bypass_auto:0,bypass_on:70,interlock_auto:0,interlock_permit:55})[id]??rfAngle(id);};
+keyUXAngle=function(id){
+ const svg=$('scene').querySelector('svg.rf-scene');
+ const anchor=svg?.querySelector('.rf-key-anchor');
+ if(!anchor)return rfAngle(id);
+ const choice=id?svg.querySelector('[data-action="'+id+'"]'):svg.querySelector('[data-action="bypass_auto"]');
+ const label=choice?.querySelector('text');
+ if(!label)return 0;
+ const dx=Number(label.getAttribute('x'))-Number(anchor.dataset.x);
+ const dy=Number(label.getAttribute('y'))-Number(label.getAttribute('font-size'))*.35-Number(anchor.dataset.y);
+ return Math.atan2(dx,-dy)*180/Math.PI;
+};
 const rfGeometry=keyUXGeometry;
 keyUXGeometry=function(svg,node){const anchor=svg.querySelector('.rf-key-anchor');return anchor?{x:+anchor.dataset.x,y:+anchor.dataset.y}:rfGeometry(svg,node);};
 const rfPaint=keyUXPaint;
-function rfMountedKey(p){return `<g transform="translate(${p.x} ${p.y})"><ellipse cx="2" cy="22" rx="29" ry="25" fill="#08140d" opacity=".24"/>${rfKeyBody(true)}</g>`;}
+function rfMountedKey(p){
+ // 钥匙柄原图朝下。转为朝上作为零位，箭头与柄共用锁孔旋转中心。
+ return `<g transform="translate(${p.x} ${p.y})">
+  <g transform="rotate(180) scale(.8)"><ellipse cx="2" cy="22" rx="29" ry="25" fill="#08140d" opacity=".24"/>${rfKeyBody(true)}</g>
+  <path d="M0 -45L-11 -30H11Z" fill="#ffca49" stroke="#322510" stroke-width="2" stroke-linejoin="round"/>
+ </g>`;
+}
 keyUXPaint=function(node){
  rfPaint(node);
  const svg=$('scene').querySelector('svg'),key=svg?.querySelector('.kp-seated-key');
@@ -249,7 +265,7 @@ keyUXPaint=function(node){
   const p=keyUXGeometry(svg,node);key.classList.add('rf-key-mounted');
   // 驻留钥匙的图形以锁孔为原点；外层继续绕同一个锁孔转档。
   key.innerHTML=rfMountedKey(p);
-  key.setAttribute('aria-label','已插入锁孔的钥匙');
+  key.setAttribute('aria-label',KeyUX.choice?'钥匙指向'+KeyUX.choice.label:'已插入锁孔的钥匙');
  }
 };
 const rfInsert=doKeyInsert;
@@ -268,8 +284,8 @@ doKeyInsert=function(node){
  KeyUX.busy=true;KeyUX.phase='inserting';keyUXSync(node);svg.querySelector('.lock-hole')?.classList.add('rf-insert-target');
  const valid=()=>owner===state&&step===state.current&&gen===KeyUX.generation&&!state.failed&&!state.finished;
  const later=(fn,ms)=>scheduleStep(()=>{if(!valid()){ghost.remove();return;}fn();},ms);
- void ghost.getBoundingClientRect();ghost.style.transform=`translate(${p.x}px,${p.y+55}px)`;
- later(()=>{ghost.classList.add('rf-key-push');ghost.style.transform=`translate(${p.x}px,${p.y}px)`;$('keyStatus').textContent='钥匙对准锁孔，正在推入';},reduced?0:430);
+ void ghost.getBoundingClientRect();ghost.style.transform=`translate(${p.x}px,${p.y-55}px) rotate(180deg)`;
+ later(()=>{ghost.classList.add('rf-key-push');ghost.style.transform=`translate(${p.x}px,${p.y}px) rotate(180deg)`;$('keyStatus').textContent='钥匙对准锁孔，正在推入';},reduced?0:430);
  later(()=>{ghost.classList.add('rf-key-seated');ghost.innerHTML=rfKeyBody(true);$('keyStatus').textContent='钥匙已插入到位';AudioFX.click();},reduced?0:850);
  // 保留到位钥匙，直至原处理器切换档位盘面，避免中间出现空锁孔。
  later(()=>{keyUXOriginalInsert(node);KeyUX.phase='seated';keyUXSync(node);},reduced?0:1080);
