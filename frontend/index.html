@@ -2687,6 +2687,7 @@ function multiHintText(node){
   return left.length ? head+'　还差：'+left.join('、') : head;
 }
 function renderActions(node){
+  cancelActivePTT?.();
   const wrap=$('actions');wrap.innerHTML='';
   if(node.type==='report') return renderReport(node,wrap);
   if(node.pickDoor){
@@ -3030,6 +3031,11 @@ function pttSvg(){
   </svg>`;
 }
 
+// 页面离开前取消正在进行的通话，防止返回后松手被判为已汇报。
+let cancelActivePTT=null;
+window.addEventListener('blur',()=>cancelActivePTT?.());
+window.addEventListener('pagehide',()=>cancelActivePTT?.());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelActivePTT?.();});
 function renderPTT(node, act, append){
   const wrap=$('actions'); if(!append) wrap.innerHTML='';
   const box=document.createElement('div'); box.className='ptt-box';
@@ -3038,20 +3044,23 @@ function renderPTT(node, act, append){
     <div class="ptt-status">待机</div>`;
   wrap.appendChild(box);
   const btn=box.querySelector('.ptt'), st=box.querySelector('.ptt-status');
-  let talking=false, sent=false, t0=0;
+  let owner=null, sent=false, t0=0;
   const setTalking=pressed=>{
-    talking=pressed;
+    if(!pressed){owner=null;cancelActivePTT=null;}
     btn.classList.toggle('talking',pressed);
     AudioFX.ptt(pressed);
   };
-  const start=()=>{
-    if(talking||sent||state.locked||state.failed||state.finished) return;
+  const start=input=>{
+    if(owner!==null||sent||state.locked||state.failed||state.finished) return;
+    cancelActivePTT?.();
+    owner=input;
+    cancelActivePTT=cancel;
     t0=performance.now();
     setTalking(true);
     st.textContent='正在通话…';
   };
-  const end=()=>{
-    if(!talking) return;
+  const end=input=>{
+    if(owner!==input) return;
     setTalking(false);
     if(performance.now()-t0<350){ st.textContent='按住时间太短，再按住说话'; return; }
     sent=true;
@@ -3061,23 +3070,24 @@ function renderPTT(node, act, append){
   btn.addEventListener('contextmenu',(e)=>{ e.preventDefault(); });
   btn.addEventListener('dragstart',(e)=>{ e.preventDefault(); });
   btn.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary || e.button!==0) return;
+    if(!e.isPrimary || e.button!==0 || owner!==null) return;
     e.preventDefault();
     btn.focus({preventScroll:true});
     try{btn.setPointerCapture(e.pointerId);}catch(error){}
-    start();
+    start(e.pointerId);
   });
-  btn.addEventListener('pointerup',e=>{ if(e.isPrimary){e.preventDefault();end();} });
+  btn.addEventListener('pointerup',e=>{ if(e.isPrimary){e.preventDefault();end(e.pointerId);} });
   const cancel=()=>{
-    if(!talking) return;
+    if(owner===null) return;
     setTalking(false);
     st.textContent='待机';
   };
-  btn.addEventListener('pointercancel',cancel);
-  btn.addEventListener('lostpointercapture',cancel);
+  const cancelPointer=e=>{if(owner===e.pointerId)cancel();};
+  btn.addEventListener('pointercancel',cancelPointer);
+  btn.addEventListener('lostpointercapture',cancelPointer);
   btn.addEventListener('blur',cancel);
-  btn.addEventListener('keydown',(e)=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); start(); }});
-  btn.addEventListener('keyup',(e)=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); end(); }});
+  btn.addEventListener('keydown',(e)=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(!e.repeat)start(e.key); }});
+  btn.addEventListener('keyup',(e)=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); end(e.key); }});
 }
 
 function renderKeyOptions(node){
@@ -3342,6 +3352,7 @@ function finishFailed(reason){
   finalizeTrainingResult(reason);
 }
 function backHome(){
+  cancelActivePTT?.();
   closeModal();
   closeManual();
   clearInterval(window.__hgTimer);
