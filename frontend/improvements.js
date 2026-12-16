@@ -28,7 +28,7 @@ function configureCase(){
     const has=branchSettings.train==='present';
     const n=NODES['6.3']; n.desc='根据画面判断站台有无列车，选择对应处置。';
     if(has){
-      NODES['6.1'].brief='列车已停在站台，站台末端的 E1 应急门敞开，无法关闭。';
+      NODES['6.1'].brief='列车已停在站台，E1 应急门左扇敞开，无法关闭。';
       n.brief='站台有列车停靠。';
     }
     n.actions.forEach(a=>{a.correct=has?a.id==='has_train':a.id==='no_train';});

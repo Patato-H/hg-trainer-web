@@ -10,7 +10,7 @@ function tKeyCanAct(act,node){
  return !after||state.completed.includes(after);
 }
 function tKeyTarget(svg){
- if(LEVEL.id==='L6')return svg.querySelector('[aria-label="应急门与左侧相邻8号滑动门"]');
+ if(LEVEL.id==='L6')return svg.querySelector('[data-emergency="E1"]');
  if(state.current==='4.7c'){
   const door=(sceneFacts().firstTrain || FIRST_TRAIN)[1];
   return svg.querySelector('[data-door="'+(door-1)+'"]');
@@ -38,7 +38,7 @@ function tKeyAnimate(act,node,commit){
   }
   const realistic=!!svg?.classList.contains('rf-scene');
   const leaves=target?[...target.querySelectorAll(realistic?'.rf-leaf':LEVEL.id==='L6'?':scope > g':'.v-leaf')]:[];
-  if(!reduce)leaves.slice(0,2).forEach((leaf,i)=>{
+  if(!reduce)leaves.slice(0,LEVEL.id==='L6'?1:2).forEach((leaf,i)=>{
    if(typeof leaf.animate!=='function')return;
    const direction=i===0?-1:1,open=realistic?leaf.getAttribute('data-open-transform'):`translateX(${direction*(LEVEL.id==='L6'?22:19)}px)`,closed='translateX(0px)';
    const frames=act.id==='t_close'?[{transform:open},{transform:closed}]:LEVEL.id==='L6'?[{transform:open},{transform:closed,offset:.5},{transform:open}]:[{transform:closed},{transform:open}];

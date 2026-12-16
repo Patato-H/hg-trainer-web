@@ -102,7 +102,7 @@ function recordSceneAction(id,node,doorIndex){
   let targets=[4];
   if(step==='4.7a')targets=[1];
   if(step==='4.7c')targets=[(f.firstTrain || FIRST_TRAIN)[1]];
-  if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[8];
+  if(step==='7.4a'||step==='7.4b'||step==='7.9')targets=[3,5];if(step==='6.5b')targets=[1];
   if(doorIndex!=null)targets=[doorIndex+1];
   const setDoor=patch=>targets.forEach(d=>f.doors[d]={...(f.doors[d]||{}),...patch});
   if(id==='lcb_manual_open')setDoor({body:'开启',mode:'手动开'});

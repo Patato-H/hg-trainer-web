@@ -831,8 +831,8 @@ const SVG = {
   ed_open2: emergencyDoorScene({ train: false, doorOpen: true, note: '应急门重新开关后仍然敞开' }),
   ed_train: emergencyDoorScene({ train: true, doorOpen: true, note: '列车已停稳 · 应急门仍敞开' }),
   ed_closed: emergencyDoorScene({ train: true, doorOpen: false, note: '应急门已关闭' }),
-  ed_bypass_key: bypassPanelKeyScene('8A 滑动门', 'bypassKey'),
-  ed_bypass_select: bypassPanelSelectScene('8A 滑动门', 'bypassKey'),
+  ed_bypass_key: bypassPanelKeyScene('1A 滑动门', 'bypassKey'),
+  ed_bypass_select: bypassPanelSelectScene('1A 滑动门', 'bypassKey'),
   br_broken: brokenScene({ state: 'broken', note: '4A 门玻璃破裂，碎片散落在轨面' }),
   br_clean: brokenScene({ state: 'clean', note: '轨面碎片已清理' }),
   br_taped: brokenScene({ state: 'taped', note: '破裂门已用封箱胶粘满加固' }),
@@ -2005,8 +2005,8 @@ const MANUAL_L5 = [
    考核模式只给现象：标题用中性名词，brief 只写看到的状态。 */
 const NODES_L6 = {
   '6.1':{type:'scene',title:'站台门异常',scene:'ed_open',score:1,limit:20,
-    desc:'站台末端应急门敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
-    brief:'列车还没进站，站台末端那道应急门敞着，关不上。',
+    desc:'E1 应急门左扇敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
+    brief:'列车还没进站，E1 应急门左扇敞着，关不上。',
     actions:[
       {id:'judge_ed',label:'判断为 E1 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
       {id:'judge_sd',label:'判断为滑动门故障，去 PSL 盘',correct:false,feedback:''},
@@ -2019,7 +2019,7 @@ const NODES_L6 = {
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'number',label:'E1 应急门',ok:true},
       {id:'body',label:'门体敞开、无法关闭',ok:true},
-      {id:'lamp',label:'门头灯黄色',ok:true},
+      {id:'lamp',label:'1A、2A 门头灯黄色常亮',ok:true},
       {id:'safe',label:'门洞外侧无人员、无杂物',ok:true},
       {id:'support',label:'请求派人到场支援',ok:true},
       {id:'sd',label:'是滑动门故障',ok:false},
@@ -2043,20 +2043,20 @@ const NODES_L6 = {
     ],
     next:'6.5a'},
   '6.5a':{type:'scene',title:'列车进站',scene:'ed_train',score:1,limit:25,fatal:true,
-    desc:'列车已进站停稳，应急门关不上就得旁路相邻的滑动门。左边扇门故障打左边滑动门旁路。',
-    brief:'列车已停稳，应急门还敞着，车门与站台门已联动开启。',
+    desc:'列车已进站停稳，应急门关不上就得旁路相邻的滑动门。E1 应急门左扇故障，请判断应操作哪一侧。',
+    brief:'列车已停稳，E1 应急门左扇还敞着，车门与站台门已联动开启。',
     actions:[
-      {id:'left',label:'旁路应急门左侧的 8A 滑动门',correct:true,next:'6.5b',feedback:'方向判断正确：旁路左侧 8A 滑动门'},
-      {id:'right',label:'旁路右侧的端门',correct:false,feedback:''},
+      {id:'left',label:'旁路应急门左侧的 1A 滑动门',correct:true,next:'6.5b',feedback:'方向判断正确：旁路左侧 1A 滑动门'},
+      {id:'right',label:'旁路应急门右侧的 2A 滑动门',correct:false,feedback:''},
       {id:'none',label:'不旁路，直接发车',correct:false,feedback:''}
     ]},
   '6.5b':{type:'scene',title:'旁路开关',scene:'ed_bypass_key',score:2,sceneOnly:true,limit:45,fatal:true,
-    desc:'把钥匙插进 8A 滑动门的旁路开关锁孔，打到「旁路」位。',
+    desc:'把钥匙插进 1A 滑动门的旁路开关锁孔，打到「旁路」位。',
     brief:'旁路开关停在自动位。',
     keyFlow:{
       afterInsertScene:'ed_bypass_select',
       options:[
-        {id:'bypass_on',label:'旁路',correct:true,feedback:'8A 滑动门已打至旁路位'},
+        {id:'bypass_on',label:'旁路',correct:true,feedback:'1A 滑动门已打至旁路位'},
         {id:'bypass_auto',label:'自动',correct:false,feedback:''}
       ]
     },
@@ -3847,10 +3847,10 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.16-qa4"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa2"></script><script src="visual.js?v=1.23.16-integrated"></script>
+<script src="improvements.js?v=1.23.16-qa9"></script><script src="assessment.js?v=1.23.16-qa2"></script><script src="learning.js?v=1.23.16"></script><script src="simulation.js?v=1.23.16-qa9"></script><script src="visual.js?v=1.23.16-integrated"></script>
 <script src="cinematic.js?v=1.23.16-qa4"></script>
 <script src="key-polish.js?v=1.23.16-qa8"></script>
-<script src="t-key.js?v=1.23.16-integrated"></script><script src="real-equipment.js?v=1.23.16-qa8"></script><script src="all-equipment.js?v=1.23.16-qa7"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
+<script src="t-key.js?v=1.23.16-qa9"></script><script src="real-equipment.js?v=1.23.16-qa9"></script><script src="all-equipment.js?v=1.23.16-qa9"></script><script src="training-plus.js?v=1.23.16-integrated"></script>
 <script src="results.js?v=1.23.16.1"></script>
 <script src="player.js?v=1.23.16-integrated"></script>
 </body>
