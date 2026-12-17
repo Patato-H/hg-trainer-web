@@ -38,6 +38,15 @@ function tKeyAnimate(act,node,commit){
   }
   const realistic=!!svg?.classList.contains('rf-scene');
   const leaves=target?[...target.querySelectorAll(realistic?'.rf-leaf':LEVEL.id==='L6'?':scope > g':'.v-leaf')]:[];
+  if(target?.hasAttribute('data-door')&&act.id!=='t_remove'){
+    // T 型钥匙直接移动当前门扇，先设置到位后的灯态，再覆盖运动黄闪。
+    const lamp=target.querySelector('[data-lamp]');
+    if(lamp){
+      const cx=Number(lamp.querySelector('.rf-glow').getAttribute('cx'));
+      lamp.outerHTML=rfHeadLamp(cx,Number(target.dataset.door)+1,act.id==='t_close'?'off':'open');
+      if(!reduce)showMovingLamp(target,680);
+    }
+  }
   if(!reduce)leaves.slice(0,LEVEL.id==='L6'?1:2).forEach((leaf,i)=>{
    if(typeof leaf.animate!=='function')return;
    const direction=i===0?-1:1,open=realistic?leaf.getAttribute('data-open-transform'):`translateX(${direction*(LEVEL.id==='L6'?22:19)}px)`,closed='translateX(0px)';

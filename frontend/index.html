@@ -85,7 +85,7 @@
     #sceneWrap{ flex: 0 0 auto; aspect-ratio: 540 / 380; max-height: 42vh; }/* 手机端旁路盘钥匙托盘移出面板右下角，放到左下空位 */
     .key-tray.tray-bypass{ transform: translate(60px, 296px); }
   }@media (max-width: 430px){.report-grid{ grid-template-columns: 1fr 1fr; gap: 6px; }.report-item{ padding: 7px 6px; font-size: 13px; min-height: 44px; justify-content: flex-start; }.report-item input{ width: 15px; height: 15px; }#stepDesc{ font-size: 12px; }
-  }/* 第2关：故障门门头灯黄闪，正常关闭的门灯熄灭。 */
+  }/* 第2关：故障门门头灯红闪，正常关闭的门灯熄灭。 */
   /* 第3关：隔一开一，点中的门显示已手动关 */
   .door-pick{ cursor: pointer; }.pick-cover{ opacity: 0; transition: opacity .35s ease; pointer-events: none; }.door-pick[data-picked="1"] .pick-cover{ opacity: 1; }/* ===== 手感：轻量动效（不引入图片/字体） ===== */
   .float-score{position:fixed;z-index:70;transform:translate(-50%,0);font:800 14px/1 ui-sans-serif,system-ui;pointer-events:none;
@@ -106,7 +106,7 @@
 <link rel="stylesheet" href="cinematic.css?v=1.23.18">
 <link rel="stylesheet" href="key-polish.css?v=1.23.18">
 <link rel="stylesheet" href="t-key.css?v=1.23.18">
-<link rel="stylesheet" href="real-equipment.css?v=1.23.18"><link rel="stylesheet" href="training-plus.css?v=1.23.18"><link rel="stylesheet" href="results.css?v=1.23.18">
+<link rel="stylesheet" href="real-equipment.css?v=1.23.18-qa10"><link rel="stylesheet" href="training-plus.css?v=1.23.18"><link rel="stylesheet" href="results.css?v=1.23.18">
 <link rel="stylesheet" href="player.css?v=1.23.18-mobile1">
 <link rel="stylesheet" href="home.css?v=1.23.18">
 </head>
@@ -1065,7 +1065,7 @@ const NODES_L1 = {
     brief:'站台监控：站台门有异常，列车即将进站。',
     items:[
       {id:'direction',label:'上下行',ok:true},
-      {id:'doorHead',label:'门头灯 黄色',ok:true},
+      {id:'doorHead',label:'门头灯红色闪烁',ok:true},
       {id:'pinch',label:'无夹人夹物',ok:true},
       {id:'door1Open',label:'1A 门常开',ok:false},
       {id:'door2Open',label:'2A 门常开',ok:false},
@@ -1193,7 +1193,7 @@ const NODES_L2 = {
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'doorNo',label:'4A 站台门',ok:true},
       {id:'body',label:'门体保持关闭、未开启',ok:true},
-      {id:'lamp',label:'门头灯黄色',ok:true},
+      {id:'lamp',label:'门头灯红色闪烁',ok:true},
       {id:'open',label:'4A 门常开',ok:false},
       {id:'pinch',label:'有夹人夹物',ok:false},
       {id:'lampOff',label:'门头灯不亮',ok:false},
@@ -1295,7 +1295,7 @@ const NODES_L2 = {
 
 const MANUAL_L2=[
   '2.1 发现故障并立即赶往 PSL 盘处',
-  '2.2 向车控室汇报上下行、门号、门体与门头灯（黄闪）状态',
+  '2.2 向车控室汇报上下行、门号、门体与门头灯（红闪）状态',
   '2.3 按压 IBP 盘紧停并报生产调度中心',
   '2.4 按压 PSL 盘「联动开门」观察是否恢复',
   '2.5 操作 LCB 手动关，引导乘客从其它车门上下车',
@@ -1334,7 +1334,7 @@ const NODES_L3 = {
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'scope',label:'1A–8A 站台门',ok:true},
       {id:'body',label:'门体保持开启、无法关闭',ok:true},
-      {id:'lamp',label:'门头灯黄色',ok:true},
+      {id:'lamp',label:'门头灯红色闪烁',ok:true},
       {id:'pinch',label:'无夹人夹物',ok:true},
       {id:'backup',label:'请求支援',ok:true},
       {id:'one',label:'只有 4A 一扇门故障',ok:false},
@@ -1343,13 +1343,12 @@ const NODES_L3 = {
     ],
     next:'3.3'},
   '3.3':{type:'scene',title:'PSL 盘面板',scene:'psl',score:2,sceneOnly:true,limit:25,
-    desc:'在 PSL 盘依次按一次「联动开门」和「联动关门」，观察是否有效。',
+    desc:'在 PSL 盘按一次「联动关门」，观察站台门是否关闭。',
     brief:'站台门保持开启，列车待发。',
     correctActions:[
-      {id:'psl_open',label:'按压「联动开门」',feedback:'已按联动开门，门没有动作'},
-      {id:'psl_close',label:'按压「联动关门」',after:'psl_open',feedback:'已按联动关门，门仍然关不上'}
+      {id:'psl_close',label:'按压「联动关门」',feedback:'已按联动关门，门仍然关不上'}
     ],
-    correctGroups:[['psl_open'],['psl_close']],
+    correctGroups:[['psl_close']],
     next:'3.4'},
   '3.4':{type:'scene',title:'IBP 盘面板',scene:'ibp',score:2,sceneOnly:true,limit:15,
     desc:'整侧门关不上，列车不能出站。先按 IBP 盘对应侧的「紧急停车」。',
@@ -1431,7 +1430,7 @@ const NODES_L3 = {
 const MANUAL_L3 = [
   '3.1 发现整侧站台门无法关闭，立即赶往最近 PSL 盘并报行值',
   '3.2 汇报上下行、故障范围（整侧/三扇及以上）、门体、门头灯、夹人夹物，并请求支援',
-  '3.3 PSL 盘按压「联动开门」再「联动关门」，各试一次',
+  '3.3 PSL 盘按一次「联动关门」，观察关门效果',
   '3.4 按压 IBP 盘对应侧「紧急停车」',
   '3.5 PSL 钥匙操作整侧关门一次，观察所有门是否关闭',
   '3.6 IBP 盘操作整侧关门，观察是否有关不上的门',
@@ -1696,7 +1695,7 @@ const NODES_L4 = {
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'scope',label:'1A–8A 站台门',ok:true},
       {id:'body',label:'门体保持关闭、无法打开',ok:true},
-      {id:'lamp',label:'门头灯黄色',ok:true},
+      {id:'lamp',label:'门头灯红色闪烁',ok:true},
       {id:'pinch',label:'无夹人夹物',ok:true},
       {id:'backup',label:'请求支援',ok:true},
       {id:'one',label:'只有 4A 一扇门故障',ok:false},
@@ -2244,7 +2243,7 @@ const NODES_L7 = {
     brief:'相邻两道门的状态和自动位不一样。',
     correctActions:[
       {id:'restore_manual',label:'相邻门手动开位恢复自动',feedback:'手动开位已恢复'},
-      {id:'restore_bypass',label:'相邻门旁路恢复自动',after:'restore_manual',feedback:'旁路已恢复自动位'}
+      {id:'restore_bypass',label:'相邻门旁路恢复自动',after:'restore_manual',feedback:'旁路已恢复自动位，3A、5A 正在关闭'}
     ],
     correctGroups:[['restore_manual'],['restore_bypass']],
     next:'7.10'},
@@ -2289,7 +2288,7 @@ const NODES_L8 = {
       {id:'direction',label:'上行（或下行）',ok:true},
       {id:'pos',label:'列车停在站台中部，未出清',ok:true},
       {id:'number',label:'4A 站台门',ok:true},
-      {id:'lamp',label:'门头灯黄色',ok:true},
+      {id:'lamp',label:'门头灯红色闪烁',ok:true},
       {id:'detector',label:'4A 门间隙探测器报警',ok:true},
       {id:'support',label:'请求派人到场协助',ok:true},
       {id:'closed',label:'4A 门已关闭并锁紧',ok:false},
@@ -3847,10 +3846,10 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.18-qa9"></script><script src="assessment.js?v=1.23.18-qa2"></script><script src="learning.js?v=1.23.18"></script><script src="simulation.js?v=1.23.18-qa9"></script><script src="visual.js?v=1.23.18-integrated"></script>
+<script src="improvements.js?v=1.23.18-qa9"></script><script src="assessment.js?v=1.23.18-qa2"></script><script src="learning.js?v=1.23.18"></script><script src="simulation.js?v=1.23.18-qa10"></script><script src="visual.js?v=1.23.18-integrated"></script>
 <script src="cinematic.js?v=1.23.18-qa4"></script>
 <script src="key-polish.js?v=1.23.18-qa8"></script>
-<script src="t-key.js?v=1.23.18-qa9"></script><script src="real-equipment.js?v=1.23.18-qa9"></script><script src="all-equipment.js?v=1.23.18-qa9"></script><script src="training-plus.js?v=1.23.18-integrated"></script>
+<script src="t-key.js?v=1.23.18-qa10"></script><script src="real-equipment.js?v=1.23.18-qa10"></script><script src="all-equipment.js?v=1.23.18-qa10"></script><script src="training-plus.js?v=1.23.18-integrated"></script>
 <script src="results.js?v=1.23.18.1"></script>
 <script src="player.js?v=1.23.18-integrated"></script>
 </body>
