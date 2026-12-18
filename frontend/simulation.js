@@ -75,12 +75,8 @@ function handleDoorPick(node,el){
   scene.innerHTML=sceneFor(node.scene,node);
   bindSceneClicks(node);
   const door=scene.querySelector('[data-door="'+(n-1)+'"]');
-  if(f.doors[n].body!=='卡住'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    for(const leaf of door.querySelectorAll('.rf-leaf')){
-      const from=task.operation==='手动开'?'translateX(0px)':leaf.dataset.openTransform;
-      leaf.animate?.([{transform:from},{transform:leaf.style.transform}],
-        {duration:task.operation==='手动拉合'?440:280,easing:'ease-out'});
-    }
+  if(f.doors[n].body!=='卡住'){
+    animateSlidingDoor(door,task.operation==='手动开',task.operation==='手动拉合'?440:320);
   }
   if(focused&&!done){
     const next=order[f.picked.length]-1;
@@ -95,6 +91,26 @@ function handleDoorPick(node,el){
   }else{
     saveProgress();
     toast(doorProgress(node),'ok');
+  }
+}
+// 黄闪仅在门体运动期间覆盖静态灯态。切换场景后只清理原节点。
+function showMovingLamp(door,duration){
+  const lamp=door?.querySelector('[data-lamp]');
+  if(!lamp)return;
+  const label=lamp.getAttribute('aria-label');
+  lamp.setAttribute('aria-label',(Number(door.dataset.door)+1)+'A 门头灯黄色闪烁');
+  lamp.classList.add('rf-moving');
+  setTimeout(()=>{
+    lamp.classList.remove('rf-moving');
+    lamp.setAttribute('aria-label',label);
+  },duration);
+}
+function animateSlidingDoor(door,opening,duration){
+  if(!door||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  showMovingLamp(door,duration);
+  for(const leaf of door.querySelectorAll('.rf-leaf')){
+    const from=opening?'translateX(0px)':leaf.dataset.openTransform;
+    leaf.animate?.([{transform:from},{transform:leaf.style.transform}],{duration,easing:'ease-in-out'});
   }
 }
 function recordSceneAction(id,node,doorIndex){
@@ -123,7 +139,8 @@ function recordSceneAction(id,node,doorIndex){
     setDoor({bypass:true});
   }
   if(id==='detector_bypass')f.gapBypass=true;
-  if(id==='restore_manual'||id==='restore_bypass')setDoor(id==='restore_manual'?{mode:'自动'}:{bypass:false});
+  if(id==='restore_manual')setDoor({mode:'自动'});
+  if(id==='restore_bypass')setDoor(step==='7.9'?{bypass:false,body:'关闭'}:{bypass:false});
   if(id==='interlock_permit'||id==='set_permit')f.interlock='允许';
   if(id==='reset_auto')f.interlock='自动';
   if(id==='train_depart'||id==='depart_clear'||id==='report_clear')f.trainClear=true;
@@ -182,7 +199,16 @@ const simulationHandle=handleMulti;
 handleMulti=function(act,el){
   const step=state.current,node=NODES[step],before=state.completed.includes(act.id);
   const out=simulationHandle(act,el);
-  if(state.current===step&&!before&&state.completed.includes(act.id)){recordSceneAction(act.id,node);refreshObservableScene();}
+  if(state.current===step&&!before&&state.completed.includes(act.id)){
+    recordSceneAction(act.id,node);
+    refreshObservableScene();
+    if(step==='7.9'&&act.id==='restore_bypass'){
+      AudioFX.door();
+      for(const n of [3,5])animateSlidingDoor($('scene').querySelector('[data-door="'+(n-1)+'"]'),false,680);
+    }else if(step==='1.4'&&act.id==='lcb_manual_close'){
+      animateSlidingDoor($('scene').querySelector('[data-door="3"]'),false,680);
+    }
+  }
   return out;
 };
 // 单动作与逐门场景仍走原处理器，仅在原处理器确认成功后更新可观察状态。
