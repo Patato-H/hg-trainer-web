@@ -105,7 +105,16 @@ function rfTrainGap(cx,hasItem){
   ${hasItem?bag:''}
  </g>`;
 }
-function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera==='close',confirmable=false,protectedArea=false,faultSticker=false,guiding=false,departed=false,faultOpen=!closed,neighborOpen=false,multi=false,openDoors=null,pick=false,pickOpen=false,obstacle=false,broken=false,taped=false,debris=false,emergencyFault=false,trainPresent=false,boarding=false,faultLamps=false,note=''}={}){
+function rfHeadLamp(cx,num,mode){
+ const label={fault:'红色闪烁',open:'黄色常亮',off:'熄灭'}[mode];
+ const color={fault:'#ff3030',open:'#ffdf32',off:'#423b2b'}[mode];
+ return `<g role="img" aria-label="${num}A 门头灯${label}" data-lamp="${mode}" class="${mode==='fault'?'rf-door-lamp-flash':''}">
+   <rect x="${cx-18}" y="146" width="36" height="12" rx="4" fill="#252e2a"/>
+   <rect class="rf-bulb" x="${cx-15}" y="148" width="30" height="8" rx="3" fill="${color}"/>
+   <ellipse class="rf-glow" cx="${cx}" cy="152" rx="24" ry="9" fill="${color}" opacity="${mode==='off'?0:.22}"/>
+ </g>`;
+}
+function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera==='close',confirmable=false,protectedArea=false,faultSticker=false,guiding=false,departed=false,faultOpen=!closed,neighborOpen=false,multi=false,openDoors=null,pick=false,pickOpen=false,obstacle=false,broken=false,taped=false,debris=false,emergencyFault=false,trainPresent=false,boarding=false,faultDoors=[],note=''}={}){
  const defs=[];
  const emergencyBay=LEVEL.id==='L6';
  const cabins=[],passages=[],lanes=[];
@@ -115,7 +124,7 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
   const bypassed=broken && !emergency && sceneFacts().doors[num]?.bypass;
   // E1 故障时相邻滑动门只显示关联黄灯，不触发滑动门闪烁或改变门体状态。
   const steadyYellow=emergencyBay && emergencyFault && (num===1||num===2);
-  const lampOn=(open||faultLamps) && !bypassed;
+  const lamp=bypassed?'off':steadyYellow?'open':faultDoors.includes(num)?'fault':open?'open':'off';
   const picked=pick&&!emergency&&sceneFacts().picked.includes(num);
   const info=multi&&!emergency?sceneFacts().doors[num]:null;
   const status=info?.body==='卡住'?'仍卡住':info?.method==='手动拉合'?'已拉合':info?.body==='开启'?'已开启':info?.mode||'';
@@ -145,11 +154,7 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
   ${emergency&&LEVEL.id==='L1'?`<g data-emergency-lamp="${num}" role="img" aria-label="${num} 应急门门头灯熄灭">
     <rect x="${x+w/2-13}" y="148" width="26" height="9" rx="3" fill="#252e2a" stroke="#b2b5a2"/>
     <rect x="${x+w/2-9}" y="150" width="18" height="4" rx="1.5" fill="#424b45"/>
-  </g>`:steadyYellow?`<g role="img" aria-label="${num}A 门头灯黄色常亮">
-    <rect x="${x+w/2-18}" y="146" width="36" height="12" rx="4" fill="#252e2a"/>
-    <rect x="${x+w/2-15}" y="148" width="30" height="8" rx="3" fill="#ffdf32"/>
-    <ellipse cx="${x+w/2}" cy="152" rx="24" ry="9" fill="#ffdf32" opacity=".22"/>
-  </g>`:!emergency?`<g class="${lampOn?'rf-door-lamp-flash':''}"><rect x="${x+w/2-11}" y="149" width="22" height="6" rx="2" fill="${lampOn?'#ffc443':'#423b2b'}"/>${lampOn?`<ellipse cx="${x+w/2}" cy="152" rx="17" ry="5" fill="#ffcb41" opacity=".18"/>`:''}</g>`:''}
+  </g>`:!emergency?rfHeadLamp(x+w/2,num,lamp):''}
   ${obstacle&&isFault?`<g><rect x="${x+w/2-12}" y="319" width="24" height="29" rx="3" fill="#be7845" stroke="#684c2f"/>${rfText(x+w/2,338,'异物',9,'#f1e3cd')}</g>`:''}
   ${faultSticker&&isFault&&!emergency?`<g data-fault-sticker="4A" role="img" aria-label="4A 门已贴此门故障标识" transform="translate(${x+w/2} ${dy+dh/2})">
     <rect x="-32" y="-22.5" width="64" height="45" rx="4" fill="#a7252f" stroke="#ffe4d4" stroke-width="2"/>
@@ -279,7 +284,7 @@ sceneFor=function(name,node){
  if(LEVEL.id==='L2'&&['door_stuck','door_stuck_confirm','doors_locked'].includes(name))return rfStation({closed:true,faultOpen:false,neighborOpen:name!=='doors_locked',confirmable:name==='door_stuck_confirm'});
  if(LEVEL.id!=='L1')return rfBaseScene(name,node);
  Cinema.scene=name;
- if(['door_open','door_confirm','door_closed'].includes(name))return rfStation({closed:name==='door_closed'||sceneFacts().doors[4]?.body==='关闭',near:Cinema.camera==='close',confirmable:name==='door_confirm'});
+ if(['door_open','door_confirm','door_closed'].includes(name))return rfStation({closed:name==='door_closed'||sceneFacts().doors[4]?.body==='关闭',faultDoors:name==='door_closed'||sceneFacts().doors[4]?.body==='关闭'?[]:[4],near:Cinema.camera==='close',confirmable:name==='door_confirm'});
  if(name==='psl')return rfSignal();
  if(name==='ibp'||name==='locklight')return rfIBP(name);
  if(/^(lcb|bypass)_(key|select)$/.test(name))return rfLCB(name);

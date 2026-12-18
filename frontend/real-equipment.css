@@ -30,3 +30,11 @@
   fill: #d6ad57;
   stroke: #fff3c8;
 }
+
+/* 门体运动黄闪独立于故障红闪及报警音。 */
+.rf-moving .rf-bulb,.rf-moving .rf-glow { fill:#ffdf32; }
+.rf-moving .rf-glow { opacity:.22; }
+@media (prefers-reduced-motion: no-preference) {
+  .rf-moving { animation:rfMovingLamp .28s steps(1,end) infinite; }
+  @keyframes rfMovingLamp { 0% { opacity:1 } 50% { opacity:.2 } }
+}
