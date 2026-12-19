@@ -47,7 +47,7 @@ function playerSceneLocation(scene){
   if(/ibp|locklight/.test(scene)) return '车控室 · IBP 盘';
   if(scene==='psl') return '站台端 · 信号系统';
   if(/^(psl_|interlock)|^train$/.test(scene)) return '站台 · PSL 盘';
-  if(/^radar_/.test(scene)) return '4A 门 · 滑动门左侧上方';
+  if(/^radar_/.test(scene)) return doorLabel(4)+' 门 · 滑动门左侧上方';
   if(scene==='gap'||scene==='l5_alarm') return '站台 · 间隙探测器盘';
   if(/lcb|bypass/.test(scene)) return '故障门现场 · 就地控制';
   return '站台门现场';
@@ -107,14 +107,15 @@ function cUpdateCamera(){
   const canZoom=station&&!wholeSide&&!['guide','train_depart'].includes(Cinema.scene);
   const near=canZoom&&Cinema.camera==='close';
   const second=wholeSide&&Cinema.pan===SECOND_CAR_OFFSET;
-  const framing=wholeSide?(second?'第 2 节 · 5A–8A':'第 1 节 · 1A–4A'):
+  const carRange=start=>doorLabel(start)+'–'+doorLabel(start+3);
+  const car=wholeSide?1+((activeDoors?.first??1)-1)/4+(second?1:0):0;
+  const framing=wholeSide?'第 '+car+' 节 · '+carRange(second?5:1):
     near?'门体近景':station?'站台全景':Cinema.scene==='protect'?'防护现场':'操作特写';
-  const car=wholeSide?1+(activeDoors?.first-1||0)/4+(second?1:0):0;
-  const text=doorTextForCase(playerSceneLocation(Cinema.scene)+' · '+framing.replace(/第 [12] 节/,'第 '+car+' 节'));
+  const text=playerSceneLocation(Cinema.scene)+' · '+framing;
   if(cameraLocation.textContent!==text) cameraLocation.textContent=text;
   cameraToggle.hidden=!(canZoom||wholeSide);
   cameraToggle.querySelector('span').textContent=wholeSide?
-    doorTextForCase(second?'查看 1A–4A':'查看 5A–8A'):(near?'切到全景':'切到近景');
+    '查看 '+carRange(second?1:5):(near?'切到全景':'切到近景');
   cTransition(wholeSide?'站台门现场 · 整侧':text,near?'near':station?'wide':'control');
   syncDoorAlarm();
 }

@@ -1184,7 +1184,7 @@ const NODES_L2 = {
     desc:'列车停稳、车门已开，看清哪几扇站台门没有跟着打开，再在下方选你的第一步。',
     brief:'列车到站停稳，车门与站台门联动开启。',
     actions:[
-      {id:'judge_and_go',label:'判断为 4A 站台门无法打开，立即赶往 PSL 盘',correct:true,next:'2.2',feedback:'判断正确，已赶往 PSL 盘'}
+      {id:'judge_and_go',label:'判断为单扇站台门无法打开，立即赶往 PSL 盘',correct:true,next:'2.2',feedback:'判断正确，已赶往 PSL 盘'}
     ]},
   '2.2':{type:'report',title:'车控室通话',scene:'door_stuck',score:2,limit:40,
     desc:'把现象说清楚：运行方向、哪几扇门、门体什么状态、门头灯亮不亮。勾选后提交。',
@@ -1323,7 +1323,7 @@ const NODES_L3 = {
     desc:'看现场：8 道滑动门全部停在开启位置，关不上。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车停站，站台门本该关闭，门体却都停在开启位置。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–8A 站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为多扇站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只是个别门没关好，处理那一扇就行',correct:false,feedback:''},
       {id:'wait',label:'先在原地等下一趟车自己恢复',correct:false,feedback:''}
     ]},
@@ -1684,7 +1684,7 @@ const NODES_L4 = {
     desc:'看现场：8 道滑动门全停在关闭位，车门开着却出不去。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车已停站，车门开着，站台门仍全部关闭。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–8A 站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为多扇站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只处理其中一扇门',correct:false,feedback:''},
       {id:'wait',label:'等站务通知再说',correct:false,feedback:''}
     ]},
@@ -1844,9 +1844,9 @@ const MANUAL_L4 = [
 const NODES_L5 = {
   '5.1':{type:'scene',title:'站台门异常',scene:'l5_stuck',score:1,limit:20,
     desc:'间隙探测器报警、4A 门缝卡着东西：判断位置后立即赶往现场。',
-    brief:'4A 站台门门缝里卡着东西，乘客还站在门边。',
+    brief:'一扇站台门的门缝里卡着东西，乘客还站在门边。',
     actions:[
-      {id:'go_scene',label:'判断为 4A 站台门间隙探测报警、有夹人夹物，立即赶往现场',correct:true,next:'5.2',feedback:'判断正确，已赶往现场'},
+      {id:'go_scene',label:'判断为站台门间隙探测报警、有夹人夹物，立即赶往现场',correct:true,next:'5.2',feedback:'判断正确，已赶往现场'},
       {id:'wait',label:'先在车控室看看情况',correct:false,feedback:''},
       {id:'close',label:'直接按联动关门试试',correct:false,feedback:''}
     ]},
@@ -2005,9 +2005,9 @@ const MANUAL_L5 = [
 const NODES_L6 = {
   '6.1':{type:'scene',title:'站台门异常',scene:'ed_open',score:1,limit:20,
     desc:'E1 应急门左扇敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
-    brief:'列车还没进站，E1 应急门左扇敞着，关不上。',
+    brief:'列车还没进站，应急门左扇敞着，关不上。',
     actions:[
-      {id:'judge_ed',label:'判断为 E1 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
+      {id:'judge_ed',label:'判断为应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
       {id:'judge_sd',label:'判断为滑动门故障，去 PSL 盘',correct:false,feedback:''},
       {id:'ignore',label:'等列车进站再说',correct:false,feedback:''}
     ]},
@@ -2115,9 +2115,9 @@ const MANUAL_L6 = [
 const NODES_L7 = {
   '7.1':{type:'scene',title:'站台门状态',scene:'br_broken',score:1,limit:20,
     desc:'4A 站台门玻璃裂了，碎片掉在轨面上。先判断是什么故障，再赶往这道门。',
-    brief:'4A 站台门的玻璃裂开了，下面的轨面上有碎渣。',
+    brief:'一扇站台门的玻璃裂开了，下面的轨面上有碎渣。',
     actions:[
-      {id:'judge_break',label:'判断为 4A 站台门玻璃破裂，立即赶往该门处',correct:true,next:'7.2',feedback:'判断正确，已赶往故障门'},
+      {id:'judge_break',label:'判断为站台门玻璃破裂，立即赶往该门处',correct:true,next:'7.2',feedback:'判断正确，已赶往故障门'},
       {id:'judge_lamp',label:'判断为门头灯故障，先记下来',correct:false,feedback:''},
       {id:'wait',label:'等保洁过来看一下',correct:false,feedback:''}
     ]},
@@ -2275,7 +2275,7 @@ const MANUAL_L7 = [
 const NODES_L8 = {
   '8.1':{type:'scene',title:'列车状态',scene:'in_stopped',score:1,limit:25,
     desc:'列车在站台中部紧急制动停车，4A 门半开，间隙探测器报警。先判断再汇报。',
-    brief:'列车停在站台中间不动了，4A 门半开。',
+    brief:'列车停在站台中间不动了，一扇站台门半开。',
     actions:[
       {id:'judge_ingress',label:'判断为进出站过程中站台门故障，立即汇报行车值班员',correct:true,next:'8.2',feedback:'判断正确，已汇报'},
       {id:'judge_normal',label:'判断为正常停车，等列车自己走',correct:false,feedback:''},

@@ -28,7 +28,7 @@ function configureCase(){
     const has=branchSettings.train==='present';
     const n=NODES['6.3']; n.desc='根据画面判断站台有无列车，选择对应处置。';
     if(has){
-      NODES['6.1'].brief='列车已停在站台，E1 应急门左扇敞开，无法关闭。';
+      NODES['6.1'].brief='列车已停在站台，应急门左扇敞开，无法关闭。';
       n.brief='站台有列车停靠。';
     }
     n.actions.forEach(a=>{a.correct=has?a.id==='has_train':a.id==='no_train';});
@@ -94,7 +94,7 @@ startGame=async function(btn){configureCase();return originalStart(btn);};
 
 function scenarioSummary(){
   const excluded=excludedSteps.length?' · 不适用：'+excludedSteps.join('、'):'';
-  return (activeDoors?activeDoors.direction+' · '+activeDoors.location+' · ':'')+'评估表总配分 '+rubricTotals[LEVEL.id]+' · 本场景满分 '+TOTAL_SCORE+excluded;
+  return (activeDoors&&showCaseLocation()?activeDoors.direction+' · '+activeDoors.location+' · ':'')+'评估表总配分 '+rubricTotals[LEVEL.id]+' · 本场景满分 '+TOTAL_SCORE+excluded;
 }
 function sceneFor(name,node=NODES[state.current]){
   let svg=SVG[name]||'';
@@ -122,7 +122,7 @@ function addLearningStatus(){
   let box=$('learningStatus');
   if(!box){box=document.createElement('div');box.id='learningStatus';$('stepDesc').after(box);}
   const n=NODES[state.current];
-  const location=doorTextForCase(playerSceneLocation(n.scene));
+  const location=playerSceneLocation(n.scene);
   box.textContent=location+' · '+scenarioSummary()+(state.token==='local'?' · 本地演练，成绩不上传':'');
 }
 

@@ -1,10 +1,16 @@
-// 每局只保存方向和起始编号。交互、判分和动作动画沿用模板槽位。
+// 每局存方向和起始编号。滑动门动画、判分用原模板槽位，设备铭牌用实际门号。
 function drawDoorCase(level, random=Math.random) {
   const side=random()<.5?'A':'B';
   const pick=count=>Math.floor(random()*count);
   if(level==='L3'||level==='L4') return {side,number:1+4*pick(5)};
   if(level==='L6') return {side,number:1+pick(6)};
   return {side,number:level==='L7'?2+pick(22):1+pick(24)};
+}
+
+// 只给前六对应急门编号。偶数门和下一道奇数门之间是固定门。
+function platformGap(left) {
+  if(left%2===0)return '固定门';
+  return left<=11?'E'+((left+1)/2):'应急门';
 }
 
 function doorLayout(level, saved) {
@@ -15,60 +21,67 @@ function doorLayout(level, saved) {
     (multi?n<=17&&n%4===1:emergency?n<=6:level!=='L7'||(n>=2&&n<=23));
   // 旧存档继续使用原题，不在续练时换题。
   const number=valid?n:multi||emergency?1:4;
-  const first=multi?number:emergency?number*2-1:Math.max(1,Math.min(17,number-3));
-  const slots=Array.from({length:8},(_,i)=>first+i);
-  if(!multi&&!emergency){
-    // 首尾门也要让八个汇报选项互异，且相邻门始终在界内。
-    function place(index,value){
-      const other=slots.indexOf(value);
-      [slots[index],slots[other]]=[slots[other],slots[index]];
-    }
-    place(3,number);
-    place(2,number===1?2:number-1);
-    if(number<24&&number>1)place(4,number+1);
-  }
+  const first=multi?number:emergency?number*2-1:1+8*Math.floor((number-1)/8);
   const direction=side==='A'?'上行':'下行';
-  const label=slot=>slots[slot-1]+side;
+  const faultLeft=!multi&&!emergency&&level!=='L7'&&number%2===1;
+  const pair=faultLeft?[4,3]:[3,4];
+  function physical(slot){
+    if(multi||emergency)return first+Number(slot)-1;
+    if(level==='L7')return number+Number(slot)-4;
+    return Number(slot)===3?(faultLeft?number+1:number-1):number;
+  }
+  const label=slot=>physical(slot)+side;
   const location=multi?label(1)+'–'+label(8):emergency?'E'+number:label(4);
+  // 仅解析评估节点和手册中的旧文案，不扫描 SVG、属性、动作 ID 或评分配置。
   function format(text){
-    if(typeof text!=='string')return text;
     if(multi)text=text.replace(/第(一|二)节/g,(_,k)=>'第'+((first-1)/4+(k==='一'?1:2))+'节');
-    return text.replace(/上行（或下行）|上下行|E[1-4](?!\d)|(?<![\d.])[1-8](?:A|号门|#)(?!\d)/g,token=>{
+    return text.replace(/上行（或下行）|上下行|E1(?!\d)|(?<![\d.])[1-8](?:A|号门|#)(?!\d)/g,token=>{
       if(token.startsWith('上'))return direction;
-      if(token.startsWith('E'))return emergency?'E'+number:token;
+      if(token==='E1')return emergency?location:token;
       return label(Number(token[0]))+(token.endsWith('门')?'门':'');
     });
   }
-  return {side,number,direction,location,first,multi,label,format};
+  return {side,number,direction,location,first,multi,physical,label,format,faultLeft,pair};
 }
 
 let activeDoors=null;
 function doorLabel(slot){return activeDoors?activeDoors.label(slot):slot+'A';}
 function doorTextForCase(text){return activeDoors?activeDoors.format(text):text;}
+function showCaseLocation(){
+  return state.finished||(!isAssessment()&&!independentPractice());
+}
 function caseTitle(){
-  return activeDoors.direction+' · '+doorTextForCase(LEVEL.fullTitle);
+  const title=showCaseLocation()?doorTextForCase(LEVEL.fullTitle):LEVEL.subtitle;
+  return activeDoors.direction+' · '+title;
+}
+
+// 汇报的八项按整组自然排列，判分绑定实际编号，不依赖第四个勾选框。
+function singleDoorReport(items,layout){
+  const common=items.filter(item=>!/^door\d+Open$/.test(item.id));
+  const choices=Array.from({length:8},(_,index)=>{
+    const number=layout.first+index;
+    const name=number+layout.side;
+    return {id:'door'+name+'Open',label:name+' 门常开',ok:number===layout.number,category:'body'};
+  });
+  return common.concat(choices);
 }
 
 function applyDoorCase(saved){
   activeDoors=doorLayout(LEVEL.id,saved);
   const {side,number,format}=activeDoors;
   state.doorCase={side,number};
-  // 深拷贝仅替换文案，保留 ID、出题分支、函数及配分。
-  function localize(value){
-    if(Array.isArray(value))return value.map(localize);
-    if(value&&typeof value==='object')
-      return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,localize(v)]));
-    return format(value);
+  function localize(item){
+    const copy={...item};
+    for(const key of ['title','desc','brief','label','feedback','doneMsg']){
+      if(typeof item[key]==='string')copy[key]=format(item[key]);
+    }
+    for(const key of ['items','actions','correctActions','options']){
+      if(Array.isArray(item[key]))copy[key]=item[key].map(localize);
+    }
+    if(item.keyFlow)copy.keyFlow=localize(item.keyFlow);
+    if(item.pickDoor)copy.pickDoor=localize(item.pickDoor);
+    return copy;
   }
-  NODES=localize(LEVEL.nodes);
+  NODES=Object.fromEntries(Object.entries(LEVEL.nodes).map(([id,node])=>[id,localize(node)]));
+  if(LEVEL.id==='L1')NODES['1.1'].items=singleDoorReport(NODES['1.1'].items,activeDoors);
 }
-
-// 只处理 SVG 的可读文字，不改路径、颜色、控件 ID 及用于选择门体的属性。
-const templateScene=sceneFor;
-sceneFor=function(...args){
-  const svg=templateScene(...args);
-  if(!activeDoors||!svg)return svg;
-  return svg.replace(/(aria-label="|data-fault-sticker=")([^"]*)"/g,
-    (_,prefix,value)=>prefix+doorTextForCase(value)+'"')
-    .replace(/>([^<>]+)</g,(_,text)=>'>'+doorTextForCase(text)+'<');
-};
