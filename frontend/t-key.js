@@ -10,7 +10,7 @@ function tKeyCanAct(act,node){
  return !after||state.completed.includes(after);
 }
 function tKeyTarget(svg){
- if(LEVEL.id==='L6')return svg.querySelector('[data-emergency="E1"]');
+ if(LEVEL.id==='L6')return svg.querySelector('[data-emergency]');
  if(state.current==='4.7c'){
   const door=(sceneFacts().firstTrain || FIRST_TRAIN)[1];
   return svg.querySelector('[data-door="'+(door-1)+'"]');

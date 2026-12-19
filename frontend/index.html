@@ -123,8 +123,8 @@
     <section class="home-level">
       <div class="lv-stage">
       <div class="lv-carousel" id="levelCarousel" role="group" aria-label="选择关卡" tabindex="0" onscroll="onLevelScroll(this)">
-        <button type="button" class="lv-tile lv-carousel-item" data-level="L1" data-name="门无法关闭" data-sub="4A 站台门无法关闭（FAM 模式）" aria-pressed="true" aria-label="第1关 门无法关闭，4A 站台门无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第1关</span><b class="lv-name">门无法关闭</b><i class="level-complete" hidden></i></button>
-        <button type="button" class="lv-tile lv-carousel-item" data-level="L2" data-name="门无法打开" data-sub="4A 站台门无法打开（FAM 模式）" aria-pressed="false" aria-label="第2关 门无法打开，4A 站台门无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第2关</span><b class="lv-name">门无法打开</b><i class="level-complete" hidden></i></button>
+        <button type="button" class="lv-tile lv-carousel-item" data-level="L1" data-name="门无法关闭" data-sub="单扇站台门无法关闭（FAM 模式）" aria-pressed="true" aria-label="第1关 门无法关闭，单扇站台门无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第1关</span><b class="lv-name">门无法关闭</b><i class="level-complete" hidden></i></button>
+        <button type="button" class="lv-tile lv-carousel-item" data-level="L2" data-name="门无法打开" data-sub="单扇站台门无法打开（FAM 模式）" aria-pressed="false" aria-label="第2关 门无法打开，单扇站台门无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第2关</span><b class="lv-name">门无法打开</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L3" data-name="多扇门无法关闭" data-sub="三扇及以上（含整侧）无法关闭（FAM 模式）" aria-pressed="false" aria-label="第3关 多扇门无法关闭，三扇及以上（含整侧）无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第3关</span><b class="lv-name">多扇门无法关闭</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L4" data-name="多扇门无法打开" data-sub="三扇及以上（含整侧）无法打开（FAM 模式）" aria-pressed="false" aria-label="第4关 多扇门无法打开，三扇及以上（含整侧）无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第4关</span><b class="lv-name">多扇门无法打开</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L5" data-name="间隙探测报警" data-sub="间隙探测装置报警及夹人夹物（FAM 模式）" aria-pressed="false" aria-label="第5关 间隙探测报警，间隙探测装置报警及夹人夹物（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 4 3 17a2 2 0 0 0 1.7 3h14.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0ZM12 9v4m0 3h.01"/></svg></span><span class="lv-no">第5关</span><b class="lv-name">间隙探测报警</b><i class="level-complete" hidden></i></button>
@@ -136,7 +136,7 @@
       <button type="button" class="lv-arrow" data-step="1" aria-label="下一关" onclick="stepLevel(1)">›</button>
       </div>
       <div class="lv-dots"><button type="button" class="lv-dot" data-goto="L1" aria-label="第1关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L2" aria-label="第2关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L3" aria-label="第3关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L4" aria-label="第4关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L5" aria-label="第5关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L6" aria-label="第6关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L7" aria-label="第7关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L8" aria-label="第8关" onclick="setLevel(this.dataset.goto)"><i></i></button></div>
-      <p id="startSub" class="sr-only">4A 站台门无法关闭（FAM 模式）</p>
+      <p id="startSub" class="sr-only">单扇站台门无法关闭（FAM 模式）</p>
       <div class="home-pills">
         <span class="tag" id="chipTotal">满分 17</span>
         <span class="tag" id="chipTime">3–4 分钟</span>
@@ -1184,10 +1184,10 @@ const NODES_L2 = {
     desc:'列车停稳、车门已开，看清哪几扇站台门没有跟着打开，再在下方选你的第一步。',
     brief:'列车到站停稳，车门与站台门联动开启。',
     actions:[
-      {id:'judge_and_go',label:'判断为 4A 站台门无法打开，立即赶往 PSL 盘',correct:true,next:'2.2',feedback:'判断正确，已赶往 PSL 盘'}
+      {id:'judge_and_go',label:'判断为单扇站台门无法打开，立即赶往 PSL 盘',correct:true,next:'2.2',feedback:'判断正确，已赶往 PSL 盘'}
     ]},
   '2.2':{type:'report',title:'车控室通话',scene:'door_stuck',score:2,limit:40,
-    desc:'把现象说清楚：上行还是下行、哪几扇门、门体什么状态、门头灯亮不亮。勾选后提交。',
+    desc:'把现象说清楚：运行方向、哪几扇门、门体什么状态、门头灯亮不亮。勾选后提交。',
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
@@ -1323,7 +1323,7 @@ const NODES_L3 = {
     desc:'看现场：8 道滑动门全部停在开启位置，关不上。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车停站，站台门本该关闭，门体却都停在开启位置。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–8A 站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为多扇站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只是个别门没关好，处理那一扇就行',correct:false,feedback:''},
       {id:'wait',label:'先在原地等下一趟车自己恢复',correct:false,feedback:''}
     ]},
@@ -1684,7 +1684,7 @@ const NODES_L4 = {
     desc:'看现场：8 道滑动门全停在关闭位，车门开着却出不去。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车已停站，车门开着，站台门仍全部关闭。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–8A 站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为多扇站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只处理其中一扇门',correct:false,feedback:''},
       {id:'wait',label:'等站务通知再说',correct:false,feedback:''}
     ]},
@@ -1844,9 +1844,9 @@ const MANUAL_L4 = [
 const NODES_L5 = {
   '5.1':{type:'scene',title:'站台门异常',scene:'l5_stuck',score:1,limit:20,
     desc:'间隙探测器报警、4A 门缝卡着东西：判断位置后立即赶往现场。',
-    brief:'4A 站台门门缝里卡着东西，乘客还站在门边。',
+    brief:'一扇站台门的门缝里卡着东西，乘客还站在门边。',
     actions:[
-      {id:'go_scene',label:'判断为 4A 站台门间隙探测报警、有夹人夹物，立即赶往现场',correct:true,next:'5.2',feedback:'判断正确，已赶往现场'},
+      {id:'go_scene',label:'判断为站台门间隙探测报警、有夹人夹物，立即赶往现场',correct:true,next:'5.2',feedback:'判断正确，已赶往现场'},
       {id:'wait',label:'先在车控室看看情况',correct:false,feedback:''},
       {id:'close',label:'直接按联动关门试试',correct:false,feedback:''}
     ]},
@@ -1858,7 +1858,7 @@ const NODES_L5 = {
       {id:'door',label:'4A 站台门',ok:true},
       {id:'type',label:'报警类型：间隙探测报警',ok:true},
       {id:'pinch',label:'有夹人夹物',ok:true},
-      {id:'other',label:'只有 12A 门异常',ok:false},
+      {id:'other',label:'只有 3A 门异常',ok:false},
       {id:'none',label:'无夹人夹物，只是误报',ok:false},
       {id:'closed',label:'门体已经关闭',ok:false}
     ],
@@ -2005,9 +2005,9 @@ const MANUAL_L5 = [
 const NODES_L6 = {
   '6.1':{type:'scene',title:'站台门异常',scene:'ed_open',score:1,limit:20,
     desc:'E1 应急门左扇敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
-    brief:'列车还没进站，E1 应急门左扇敞着，关不上。',
+    brief:'列车还没进站，应急门左扇敞着，关不上。',
     actions:[
-      {id:'judge_ed',label:'判断为 E1 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
+      {id:'judge_ed',label:'判断为应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
       {id:'judge_sd',label:'判断为滑动门故障，去 PSL 盘',correct:false,feedback:''},
       {id:'ignore',label:'等列车进站再说',correct:false,feedback:''}
     ]},
@@ -2115,9 +2115,9 @@ const MANUAL_L6 = [
 const NODES_L7 = {
   '7.1':{type:'scene',title:'站台门状态',scene:'br_broken',score:1,limit:20,
     desc:'4A 站台门玻璃裂了，碎片掉在轨面上。先判断是什么故障，再赶往这道门。',
-    brief:'4A 站台门的玻璃裂开了，下面的轨面上有碎渣。',
+    brief:'一扇站台门的玻璃裂开了，下面的轨面上有碎渣。',
     actions:[
-      {id:'judge_break',label:'判断为 4A 站台门玻璃破裂，立即赶往该门处',correct:true,next:'7.2',feedback:'判断正确，已赶往故障门'},
+      {id:'judge_break',label:'判断为站台门玻璃破裂，立即赶往该门处',correct:true,next:'7.2',feedback:'判断正确，已赶往故障门'},
       {id:'judge_lamp',label:'判断为门头灯故障，先记下来',correct:false,feedback:''},
       {id:'wait',label:'等保洁过来看一下',correct:false,feedback:''}
     ]},
@@ -2275,7 +2275,7 @@ const MANUAL_L7 = [
 const NODES_L8 = {
   '8.1':{type:'scene',title:'列车状态',scene:'in_stopped',score:1,limit:25,
     desc:'列车在站台中部紧急制动停车，4A 门半开，间隙探测器报警。先判断再汇报。',
-    brief:'列车停在站台中间不动了，4A 门半开。',
+    brief:'列车停在站台中间不动了，一扇站台门半开。',
     actions:[
       {id:'judge_ingress',label:'判断为进出站过程中站台门故障，立即汇报行车值班员',correct:true,next:'8.2',feedback:'判断正确，已汇报'},
       {id:'judge_normal',label:'判断为正常停车，等列车自己走',correct:false,feedback:''},
@@ -2412,7 +2412,7 @@ const LEVELS = {
   L1:{
     id:'L1', no:1, name:'第1关', ready:true,
     title:'明珠广场区域站站台门处置流程',
-    subtitle:'4A 站台门无法关闭（FAM 模式）',
+    subtitle:'单扇站台门无法关闭（FAM 模式）',
     fullTitle:'4A 站台门无法关闭（FAM）',
     start:'1.1', total:17, steps:10, range:'3–4 分钟',
     timeLimit:210,
@@ -2425,7 +2425,7 @@ const LEVELS = {
   L2:{
     id:'L2', no:2, name:'第2关', ready:true,
     title:'明珠广场区域站站台门处置流程',
-    subtitle:'4A 站台门无法打开（FAM 模式）',
+    subtitle:'单扇站台门无法打开（FAM 模式）',
     fullTitle:'4A 站台门无法打开（FAM）',
     start:'2.1', total:17, steps:10, range:'3–4 分钟',
     timeLimit:210,
@@ -3357,6 +3357,7 @@ function backHome(){
   clearInterval(window.__hgTimer);
   clearToast();
   stepEpoch++;
+  activeDoors=null; NODES=LEVEL.nodes;
   state=freshState(state.mode);
   setTrainingVisible(false);
   setMode(state.mode);
@@ -3497,7 +3498,7 @@ function saveProgress(){
       barrierSlots:state.barrierSlots,
       assessmentCompleted:[...assessmentCompleted],debrisLeft:state.debrisDeadline?Math.max(0,state.debrisDeadline-(state.pausedAt||now)):null,
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
-      sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
+      doorCase:state.doorCase,sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
     }));
     return true;
   }catch(e){return false;}
@@ -3552,6 +3553,7 @@ function resumeGame(){
     return;
   }
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
+  applyDoorCase(p.doorCase);
   state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();
@@ -3578,7 +3580,7 @@ function resumeGame(){
   }
   setTrainingVisible(true);
   setMode(state.mode);
-  $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+LEVEL.fullTitle;
+  $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+caseTitle();
   state.levelLeft=LEVEL.timeLimit||0; render(); startTimer();
   // 转场中的考核已判分（含零分）。用当前场景重算去向，避免恢复后重复答题。
   if(p.transitionPending===true || advance){
@@ -3719,7 +3721,7 @@ function showManual(){
   layer.innerHTML=`
     <div class="manual" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
       <h3 id="manualTitle" tabindex="-1">${LEVEL.manualTitle}</h3>
-      ${(LEVEL.manual||MANUAL).map(t=>`<div class="item">${t.replace(/^(\d+\.\d+)/,'<b>$1</b>')}</div>`).join('')}
+      ${(LEVEL.manual||MANUAL).map(doorTextForCase).map(t=>`<div class="item">${t.replace(/^(\d+\.\d+)/,'<b>$1</b>')}</div>`).join('')}
       <div class="close"><button class="ghost-btn" onclick="closeManual()">关闭</button></div>
     </div>`;
   layer.classList.add('show');
@@ -3775,10 +3777,11 @@ function activateTraining(mode, emp, name, token, attemptId, practiceStyle){
   closeModal();
   state=freshState(mode, emp, name, token, true);
   state.attemptId=attemptId;
+  applyDoorCase(drawDoorCase(LEVEL.id));
   if(practiceStyle) state.practiceStyle=practiceStyle;
   setTrainingVisible(true);
   setMode(mode);
-  $('whoami').textContent=emp+(name?' · '+name:'')+' · '+LEVEL.fullTitle;
+  $('whoami').textContent=emp+(name?' · '+name:'')+' · '+caseTitle();
   state.levelLeft=LEVEL.timeLimit||0;
   reportProgress(); render(); startTimer(); saveProgress();
 }
@@ -3852,6 +3855,7 @@ $('playerStartForm').addEventListener('submit',event=>{
 <script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-qa9"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
 <script src="results.js?v=1.23.20.1"></script>
 <script src="player.js?v=1.23.20-integrated"></script>
+<script src="door-case.js?v=1.23.20"></script>
 </body>
 </html>
 

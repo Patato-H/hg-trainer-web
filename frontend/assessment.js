@@ -96,7 +96,7 @@ gradeText=function(g){return g==='VETO'?'触发一票否决':g==='RECORDED'?'考
 // 无后端新版评估协议，考核记录本地保存，避免旧服务用60%阈值判合格。
 function saveAssessmentResult(reason, duration){
   if(!isAssessment())return;
-  const result={version:ASSESSMENT_VERSION,level:LEVEL.id,empNo:state.empNo,at:new Date().toISOString(),reason,veto:!!state.failedHard,score:effScore(),total:TOTAL_SCORE,rubricTotal:rubricTotals[LEVEL.id],excluded:[...excludedSteps],duration,scores:state.scoreLog,errors:state.errorLog,completed:[...assessmentCompleted]};
+  const result={version:ASSESSMENT_VERSION,level:LEVEL.id,doorCase:state.doorCase,empNo:state.empNo,at:new Date().toISOString(),reason,veto:!!state.failedHard,score:effScore(),total:TOTAL_SCORE,rubricTotal:rubricTotals[LEVEL.id],excluded:[...excludedSteps],duration,scores:state.scoreLog,errors:state.errorLog,completed:[...assessmentCompleted]};
   try{
     localStorage.setItem('hg_assessment_result_'+LEVEL.id,JSON.stringify(result));
     return true;

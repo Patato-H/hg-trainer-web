@@ -57,7 +57,7 @@ function handleDoorPick(node,el){
     const msg=task.operation+'顺序错误，请核对门号';
     AudioFX.err();toast(msg,'err');
     state.errors++;$('errorVal').textContent=state.errors;
-    state.errorLog.push({step:state.current,msg,action:n+'A 门'});
+    state.errorLog.push({step:state.current,msg,action:doorLabel(n)+' 门'});
     // 选中同组但次序有误时允许纠正，沿用原有的错门否决范围。
     if(state.mode==='exam'&&node.fatal&&!order.includes(n))finishFailed(msg+'：'+node.title);
     else saveProgress();
@@ -98,7 +98,7 @@ function showMovingLamp(door,duration){
   const lamp=door?.querySelector('[data-lamp]');
   if(!lamp)return;
   const label=lamp.getAttribute('aria-label');
-  lamp.setAttribute('aria-label',(Number(door.dataset.door)+1)+'A 门头灯黄色闪烁');
+  lamp.setAttribute('aria-label',doorLabel(Number(door.dataset.door)+1)+' 门头灯黄色闪烁');
   lamp.classList.add('rf-moving');
   setTimeout(()=>{
     lamp.classList.remove('rf-moving');
@@ -175,14 +175,14 @@ function paintSceneFacts(){
     $('stepDesc').textContent=state.completed.includes('report_dispatch')?'列车已出清，已汇报行调。':'列车已出清，等待向行调汇报。';
   }
   if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
-  const doors=Object.entries(f.doors).map(([door,s])=>door+'A：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode,s.method,s.protected?'已防护':''].filter(Boolean).join(' / '));
+  const doors=Object.entries(f.doors).map(([door,s])=>doorLabel(door)+'：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode,s.method,s.protected?'已防护':''].filter(Boolean).join(' / '));
   const facts=[...doors];
   if(LEVEL.id==='L5')facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'));
   if(LEVEL.id==='L8'){
     if(!f.obstacle)facts.push('间隙异物已移除');
     else if(f.doors[4]?.body==='开启')facts.push('间隙有异物');
   }
-  if(['L5','L8'].includes(LEVEL.id))facts.push('4A 门雷达：'+(f.gapBypass?'旁路位':LEVEL.id==='L8'?'报警中':'报警状态待核对'));
+  if(['L5','L8'].includes(LEVEL.id))facts.push(doorLabel(4)+' 门雷达：'+(f.gapBypass?'旁路位':LEVEL.id==='L8'?'报警中':'报警状态待核对'));
   if(LEVEL.id==='L7')facts.push('轨面碎片：'+(f.debris?'尚未清理':'已清理'),'玻璃加固：'+(f.tape?'已完成':'未完成'));
   if(f.fence)facts.push('防护：已设置');if(f.trainClear)facts.push('列车：已出清');
   if(f.interlock!=='自动')facts.push('互锁解除：'+f.interlock);
