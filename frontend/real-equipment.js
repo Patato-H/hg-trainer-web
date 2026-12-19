@@ -185,7 +185,7 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
  <defs>${defs.join('')}</defs><rect width="960" height="540" fill="#1a2623"/>
  <g><path d="M0 0h960v74H0z" fill="#172420"/>${[35,155,275,395,515,635,755,875].map(x=>`<path d="m${x} 0 30 53 17-4-22-49" fill="#8bafad"/><path d="m${x+37} 0 25 48" stroke="#e9eedb" stroke-width="3"/>`).join('')}<path d="M0 65h960" stroke="#dbe0d4" stroke-width="4"/>
  <rect y="75" width="960" height="77" fill="url(#rfWhite)"/><path d="M0 146h960" stroke="#c7ab32" stroke-width="12"/>
- ${rfText(135,emergencyBay?96:105,'← 开往翡翠公园',19,'#293329')}${rfText(135,emergencyBay?111:126,'下一站  徽园',10,'#505d4c')}${rfText(804,emergencyBay?96:108,'7号线 · 明珠广场',21,'#253226')}${rfText(804,emergencyBay?111:129,'MINGZHU GUANGCHANG',8,'#4f5c49')}
+ ${rfText(135,emergencyBay?96:105,activeDoors?activeDoors.direction+'站台':'← 开往翡翠公园',19,'#293329')}${rfText(135,emergencyBay?111:126,activeDoors?'7 号线':'下一站  徽园',10,'#505d4c')}${rfText(804,emergencyBay?96:108,'7号线 · 明珠广场',21,'#253226')}${rfText(804,emergencyBay?111:129,'MINGZHU GUANGCHANG',8,'#4f5c49')}
  <path d="M340 107h286" stroke="#baaa4a" stroke-width="3"/>${[350,388,426,464,502,540,578,616].map((x,i)=>`<circle cx="${x}" cy="107" r="4" fill="${i===2?'#bda22f':'#d9dcd1'}" stroke="#aea960"/>`).join('')}${rfText(426,emergencyBay?118:126,'明珠广场',8,'#4b5239')}
  <rect y="157" width="960" height="246" fill="#091317"/>
  <rect y="400" width="960" height="170" fill="url(#rfFloor)"/>${[432,476,532].map(y=>`<path d="M0 ${y}h960" stroke="#687b6b" stroke-width=".7" opacity=".5"/>`).join('')}${[0,120,240,360,480,600,720,840,960].map(x=>`<path d="M${480+(x-480)*.7} 400 ${x} 540" stroke="#687b6b" stroke-width=".7" opacity=".5"/>`).join('')}

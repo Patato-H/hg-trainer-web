@@ -57,7 +57,7 @@ function handleDoorPick(node,el){
     const msg=task.operation+'顺序错误，请核对门号';
     AudioFX.err();toast(msg,'err');
     state.errors++;$('errorVal').textContent=state.errors;
-    state.errorLog.push({step:state.current,msg,action:n+'A 门'});
+    state.errorLog.push({step:state.current,msg,action:doorLabel(n)+' 门'});
     // 选中同组但次序有误时允许纠正，沿用原有的错门否决范围。
     if(state.mode==='exam'&&node.fatal&&!order.includes(n))finishFailed(msg+'：'+node.title);
     else saveProgress();
@@ -98,7 +98,7 @@ function showMovingLamp(door,duration){
   const lamp=door?.querySelector('[data-lamp]');
   if(!lamp)return;
   const label=lamp.getAttribute('aria-label');
-  lamp.setAttribute('aria-label',(Number(door.dataset.door)+1)+'A 门头灯黄色闪烁');
+  lamp.setAttribute('aria-label',doorLabel(Number(door.dataset.door)+1)+' 门头灯黄色闪烁');
   lamp.classList.add('rf-moving');
   setTimeout(()=>{
     lamp.classList.remove('rf-moving');
@@ -186,7 +186,7 @@ function paintSceneFacts(){
   if(LEVEL.id==='L7')facts.push('轨面碎片：'+(f.debris?'尚未清理':'已清理'),'玻璃加固：'+(f.tape?'已完成':'未完成'));
   if(f.fence)facts.push('防护：已设置');if(f.trainClear)facts.push('列车：已出清');
   if(f.interlock!=='自动')facts.push('互锁解除：'+f.interlock);
-  box.hidden=facts.length===0;box.textContent='现场记录 · '+facts.join(' · ');
+  box.hidden=facts.length===0;box.textContent='现场记录 · '+facts.map(doorTextForCase).join(' · ');
 }
 function refreshObservableScene(restoring=false){
   const node=NODES[state.current];if(!node)return;

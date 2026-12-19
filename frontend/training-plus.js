@@ -11,17 +11,17 @@ function plusShowFeedback(){
 function plusRecord(id,node,doorIndex){
  const step=state.current,journal=state.operationJournal||(state.operationJournal=[]);
  const act=[...(node.correctActions||[]),...(node.actions||[]),...(node.keyFlow?.options||[])].find(a=>a.id===id);
- const label=act?.label||({bypass_on:step==='8.8'?'间隙探测旁路':'站台门旁路',lcb_manual_close:'LCB手动关',lcb_manual_open:'LCB手动开',pick_door:(doorIndex+1)+'A门逐门操作'}[id])||simulationActionLabel({id})||'现场操作';
+ const label=act?.label||({bypass_on:step==='8.8'?'间隙探测旁路':'站台门旁路',lcb_manual_close:'LCB手动关',lcb_manual_open:'LCB手动开',pick_door:doorLabel(doorIndex+1)+'门逐门操作'}[id])||simulationActionLabel({id})||'现场操作';
  let result=act?.feedback||'本次操作已记录。';
  if(id==='bypass_on')result=step==='8.8'?'雷达开关已转至旁路位；本次操作对象为间隙探测器。':'LCB旁路开关已转至旁路位。';
  if(id==='lcb_manual_close'||id==='lcb_manual_open'){
   const f=sceneFacts(),targets=Object.entries(f.doors).filter(([,d])=>d.body);
-  result='钥匙已转至'+(id==='lcb_manual_close'?'手动关':'手动开')+'位。'+targets.map(([n,d])=>n+'A门：'+d.body).join('；');
+  result='钥匙已转至'+(id==='lcb_manual_close'?'手动关':'手动开')+'位。'+targets.map(([n,d])=>doorLabel(n)+'门：'+d.body).join('；');
  }
  if(id==='t_open')result='T型钥匙已手动拉开门体，异物仍待移除。';
  if(id==='t_remove')result='异物已移除；门体仍须按当前步骤拉合。';
  if(id==='t_close')result='门体已手动拉合，继续核对原流程要求的状态。';
- if(id==='pick_door')result=(doorIndex+1)+'A 门 · '+node.pickDoor.operation+' · '+sceneFacts().doors[doorIndex+1].body;
+ if(id==='pick_door')result=doorLabel(doorIndex+1)+' 门 · '+node.pickDoor.operation+' · '+sceneFacts().doors[doorIndex+1].body;
  if(!journal.some(e=>e.step===step&&e.id===id&&e.doorIndex===doorIndex))journal.push({step,id,doorIndex,label,result});
  plusShowFeedback();
 }

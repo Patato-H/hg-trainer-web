@@ -105,7 +105,7 @@ bindSceneClicks=function(node){
     const door=control.dataset.door;
     if(!control.hasAttribute('tabindex')) control.setAttribute('tabindex','0');
     if(!control.hasAttribute('aria-label')){
-      const label=door===undefined?simulationActionLabel({id:control.dataset.action},control):(Number(door)+1)+'A 门';
+      const label=door===undefined?simulationActionLabel({id:control.dataset.action},control):doorLabel(Number(door)+1)+' 门';
       control.setAttribute('aria-label',label||'现场控件');
     }
   }

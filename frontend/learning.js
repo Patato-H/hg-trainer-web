@@ -88,6 +88,7 @@ function startLearningSegment(id){
   else {remediation.plan=plan;remediation.index=0;}
   stepEpoch++;closeModal();clearInterval(window.__hgTimer);
   state=freshState('practice',remediation.state.empNo,remediation.state.name,'local',true);
+  state.doorCase=remediation.state.doorCase;
   state.practiceStyle='guided';state.current=plan[0];
   render();startTimer();toast('专项重练：'+plan.join(' → ')+'；本段不改原成绩或考核记录');
 }

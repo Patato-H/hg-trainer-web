@@ -109,11 +109,12 @@ function cUpdateCamera(){
   const second=wholeSide&&Cinema.pan===SECOND_CAR_OFFSET;
   const framing=wholeSide?(second?'第 2 节 · 5A–8A':'第 1 节 · 1A–4A'):
     near?'门体近景':station?'站台全景':Cinema.scene==='protect'?'防护现场':'操作特写';
-  const text=playerSceneLocation(Cinema.scene)+' · '+framing;
+  const car=wholeSide?1+(activeDoors?.first-1||0)/4+(second?1:0):0;
+  const text=doorTextForCase(playerSceneLocation(Cinema.scene)+' · '+framing.replace(/第 [12] 节/,'第 '+car+' 节'));
   if(cameraLocation.textContent!==text) cameraLocation.textContent=text;
   cameraToggle.hidden=!(canZoom||wholeSide);
   cameraToggle.querySelector('span').textContent=wholeSide?
-    (second?'查看 1A–4A':'查看 5A–8A'):(near?'切到全景':'切到近景');
+    doorTextForCase(second?'查看 1A–4A':'查看 5A–8A'):(near?'切到全景':'切到近景');
   cTransition(wholeSide?'站台门现场 · 整侧':text,near?'near':station?'wide':'control');
   syncDoorAlarm();
 }
