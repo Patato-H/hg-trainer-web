@@ -205,3 +205,86 @@ test('档位触区覆盖文字中心且相邻档位不重叠',()=>{
     }
   }
 });
+
+test('汇报顺序和草稿跨续练保留，不沿用到下一局',()=>{
+  const order=()=>all('#actions input').map(el=>[el.value,el.checked]);
+  for(const mode of ['guided','independent','exam']){
+    start(5,24,'B',mode);
+    run("goTo('5.2')");
+    const ids=all('#actions input').map(el=>el.value);
+    assert.deepEqual(ids.slice().sort(),Array.from(run("NODES['5.2'].items"),i=>i.id).sort());
+    const input=doc.querySelector('#actions input');
+    input.click();
+    const saved=order();
+    run('backHome();resumeGame()');
+    assert.deepEqual(order(),saved);
+    assert.equal(run('activeDoors.location'),'24B');
+    start(5,1,'A',mode);
+    run("goTo('5.2')");
+    assert.equal(all('#actions input:checked').length,0);
+  }
+  const random=w.Math.random;
+  try{
+    w.Math.random=()=>0;
+    assert.deepEqual(Array.from(run("reportOrder([{id:'a'},{id:'b'},{id:'c'}])")),['b','c','a']);
+  }finally{w.Math.random=random;}
+});
+
+test('现场记录在汇报前隐藏，汇报后恢复，引导练习不受影响',()=>{
+  for(const level of [5,7,8])for(const mode of ['independent','exam','guided']){
+    start(level,19,'B',mode);
+    for(const step of [1,2,3]){
+      if(step!==1)run("goTo('"+level+'.'+step+"')");
+      const facts=byId('sceneFacts'),hidden=step<3&&mode!=='guided';
+      assert.equal(facts.hidden,hidden);
+      if(hidden)assert.equal(facts.textContent,'');
+      else if(level!==7)assert.match(facts.textContent,/19B/);
+    }
+  }
+});
+
+test('连续提交及转场时恢复只结算一次，旧按钮不能改新局',async()=>{
+  start(1,17);
+  for(const input of all('#actions input')){
+    if(['direction','doorHead','pinch','door17BOpen'].includes(input.value))input.click();
+  }
+  const submit=doc.querySelector('#actions button');
+  for(let i=0;i<10;i++)submit.onclick();
+  assert.equal(run('state.score'),2);
+  assert.equal(run('state.scoreLog.length'),1);
+  assert.equal(all('#actions input:enabled').length,0);
+  run('backHome();resumeGame()');
+  await Promise.resolve();
+  assert.equal(run('state.current'),'1.2');
+  assert.equal(run('state.score'),2);
+  start(1,8);
+  submit.onclick();
+  await new Promise(resolve=>setTimeout(resolve,710));
+  assert.equal(run('state.current'),'1.1');
+  assert.equal(run('state.score'),0);
+  assert.equal(run('state.errors'),0);
+});
+
+test('断网后保留补传记录，恢复并发重试只提交一次',async()=>{
+  start(1,8,'B','guided');
+  const oldFetch=w.fetch;
+  try{
+    w.fetch=async()=>{throw new TypeError('offline')};
+    run("state.token='test';state.attemptId=31;finalizeTrainingResult()");
+    await new Promise(resolve=>setTimeout(resolve,20));
+    assert.equal(run('state.result.upload.state'),'retry');
+    const pending=run("pendingResults('L1','100001')");
+    assert.equal(pending.length,1);
+    assert.equal(pending[0].payload.token,undefined);
+    let submits=0;
+    w.fetch=async url=>{
+      if(url.endsWith('/finish'))submits++;
+      return {ok:true,status:200,headers:{get:()=> 'application/json'},json:async()=>({ok:true,token:'test',items:[]})};
+    };
+    const send=run('uploadTrainingResult');
+    await Promise.all([send(pending[0]),send(pending[0])]);
+    assert.equal(submits,1);
+    assert.equal(pending[0].upload.state,'synced');
+    assert.equal(run("pendingResults('L1','100001').length"),0);
+  }finally{w.fetch=oldFetch;}
+});
