@@ -23,10 +23,13 @@ function rfSvg(label,body,cls='rf-panel'){return `<svg viewBox="0 0 960 540" cla
 function rfScrews(x,y,w,h){return [[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="4" fill="url(#rfSteel)" stroke="#4d5551"/><path d="M${a-2} ${b}h4" stroke="#454d49"/>`).join('');}
 function rfAction(id,label,body){return `<g class="clickable rf-control" data-action="${id}" role="button" aria-label="${cEsc(label)}">${body}</g>`;}
 function rfDialChoice(id,label,x,y,size=20,ink='#eef0e9'){
+ // 仅扩大透明触区，保持文字中心和钥匙角度不变。相邻档位向外让开。
+ const dx=id==='interlock_auto'?-22:id==='interlock_permit'?22:0;
+ const dy=({lcb_auto:-27,lcb_manual_close:-2,lcb_manual_open:-4})[id]??-8;
  return rfAction(id,label,
   '<circle class="rf-dial-mark" cx="'+x+'" cy="'+(y-size-4)+'" r="4"/>'+
   rfText(x,y,label,size,ink)+
-  '<rect x="'+(x-54)+'" y="'+(y-31)+'" width="108" height="49" rx="9" fill="transparent" pointer-events="all"/>');
+  '<rect x="'+(x+dx-54)+'" y="'+(y+dy-36)+'" width="108" height="72" rx="9" fill="transparent" pointer-events="all"/>');
 }
 function rfLock(x,y,active=false){return `<g ${active?'class="lock-hole"':''}><circle cx="${x}" cy="${y}" r="33" fill="url(#rfSteel)" stroke="#515750" stroke-width="3"/><circle cx="${x}" cy="${y}" r="26" fill="url(#rfSteel)" stroke="#e4e4d6" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="18" fill="#a2a89b" stroke="#626b60"/><path d="M${x-3} ${y-13}h6v26h-6z" fill="#17201b"/>${active?`<circle cx="${x}" cy="${y}" r="39" fill="transparent" pointer-events="all"/>`:''}</g>`;}
 function rfLamp(x,y,label,color='red',lit=false,size=26){

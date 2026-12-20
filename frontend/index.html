@@ -3040,7 +3040,7 @@ function renderPTT(node, act, append){
   const box=document.createElement('div'); box.className='ptt-box';
   box.innerHTML = `<button class="ptt" type="button" aria-label="按住说话">${pttSvg()}</button>
     <div class="ptt-hint">按住机身左侧 PTT 键说话，松手发送</div>
-    <div class="ptt-status">待机</div>`;
+    <div class="ptt-status" role="status" aria-live="polite">待机</div>`;
   wrap.appendChild(box);
   const btn=box.querySelector('.ptt'), st=box.querySelector('.ptt-status');
   let owner=null, sent=false, t0=0;
@@ -3050,7 +3050,7 @@ function renderPTT(node, act, append){
     AudioFX.ptt(pressed);
   };
   const start=input=>{
-    if(owner!==null||sent||state.locked||state.failed||state.finished) return;
+    if(owner!==null||sent||state.locked||state.failed||state.finished||document.hidden||!btn.isConnected) return;
     cancelActivePTT?.();
     owner=input;
     cancelActivePTT=cancel;
@@ -3078,8 +3078,10 @@ function renderPTT(node, act, append){
   btn.addEventListener('pointerup',e=>{ if(e.isPrimary){e.preventDefault();end(e.pointerId);} });
   const cancel=()=>{
     if(owner===null) return;
+    const pointer=owner;
     setTalking(false);
-    st.textContent='待机';
+    if(typeof pointer==='number'&&btn.hasPointerCapture?.(pointer))btn.releasePointerCapture(pointer);
+    st.textContent='通话中断，未发送，请重新按住说话';
   };
   const cancelPointer=e=>{if(owner===e.pointerId)cancel();};
   btn.addEventListener('pointercancel',cancelPointer);

@@ -34,17 +34,18 @@ function updateLearningHintCount(){
   $('learningStatus').textContent='独立练习 · '+scenarioSummary()+' · 引导使用 '+steps+' 步';
 }
 function showLearningGuide(){
-  if(!independentPractice())return;
+  if(!independentPractice()||state.locked||state.protectDone||state.finished)return;
   state.learningHints=state.learningHints||[];
   if(!state.learningHints.includes(state.current))state.learningHints.push(state.current);
   const n=NODES[state.current];
   updateLearningHintCount();
-  showModal('<div class="modal"><h2>本步引导</h2><p>'+esc(n.desc||n.title)+'</p><p>本次已记为使用引导，不影响练习配分。</p><button onclick="closeModal()">返回独立练习</button></div>');
+  showModal('<div class="modal" data-step-guide><h2>本步引导</h2><p>'+esc(n.desc||n.title)+'</p><p>本次已记为使用引导，不影响练习配分。</p><button onclick="closeModal()">返回独立练习</button></div>');
 }
 const learningBaseActions=renderActions;
 renderActions=function(node){learningBaseActions(node);if(!independentPractice())return;
   const hint=$('actions').querySelector('.multi-hint');
   if(hint){const g=multiGroups(node);if(g)hint.textContent='本步任务：已完成 '+g.filter(x=>x.some(id=>state.completed.includes(id))).length+' / '+g.length;}
+  if(state.protectDone||state.locked)return;
   const b=document.createElement('button');b.className='action-btn hint';b.textContent='查看本步引导';b.onclick=showLearningGuide;$('actions').append(b);
 };
 
@@ -105,6 +106,7 @@ function returnLearningSession(){
 }
 const learningBaseGoTo=goTo;
 goTo=function(id){
+  if(id!==state.current&&$('modalLayer').querySelector('[data-step-guide]'))closeModal();
   if(!remediation)return learningBaseGoTo(id);
   stepEpoch++;
   if(remediation.index+1<remediation.plan.length){remediation.index++;state.current=remediation.plan[remediation.index];state.completed=[];state.barriers=0;state.stickerDone=false;state.monitorDone=false;state.protectDone=false;state.locked=false;render();return;}
