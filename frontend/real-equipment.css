@@ -9,8 +9,8 @@
 @media (prefers-reduced-motion:no-preference) {
   .rf-commuter .rf-head {transform-origin:0 -58px;animation:rfLook var(--pace) var(--phase) ease-in-out infinite}
   .rf-step {animation:rfStep 2.6s ease-in-out forwards}
-  .rf-exit {animation:rfExit 2.1s .36s ease-in-out both}
-  .rf-enter {animation:rfExit 2.1s 2.55s ease-in-out reverse both}
+  .rf-exit {animation:rfExit 2.1s calc(.36s + var(--stagger)) ease-in-out both}
+  .rf-enter {animation:rfExit 2.1s calc(2.55s + var(--stagger)) ease-in-out reverse both}
   .rf-flow .rf-stride {transform-origin:0 -30px;animation:rfStride .34s ease-in-out alternate 14}
   .rf-flow .rf-right {animation-direction:alternate-reverse}
 }
@@ -37,4 +37,15 @@
 @media (prefers-reduced-motion: no-preference) {
   .rf-moving { animation:rfMovingLamp .28s steps(1,end) infinite; }
   @keyframes rfMovingLamp { 0% { opacity:1 } 50% { opacity:.2 } }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .rf-detour {animation:rfDetour 3s ease-in-out both}
+  .rf-detour .rf-stride {transform-origin:0 -30px;animation:rfStride .32s ease-in-out alternate 9}
+  .rf-detour .rf-right {animation-direction:alternate-reverse}
+}
+@keyframes rfDetour {
+  from {transform:translate(var(--from),20px)}
+  35% {transform:translate(var(--bend),21px)}
+  to {transform:translate(0,0)}
 }

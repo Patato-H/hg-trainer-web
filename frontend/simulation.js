@@ -106,6 +106,7 @@ function showMovingLamp(door,duration){
   },duration);
 }
 function animateSlidingDoor(door,opening,duration){
+  if(door&&!opening)AudioFX.closing();
   if(!door||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   showMovingLamp(door,duration);
   for(const leaf of door.querySelectorAll('.rf-leaf')){

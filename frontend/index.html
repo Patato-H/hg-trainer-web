@@ -106,7 +106,7 @@
 <link rel="stylesheet" href="cinematic.css?v=1.23.20">
 <link rel="stylesheet" href="key-polish.css?v=1.23.20">
 <link rel="stylesheet" href="t-key.css?v=1.23.20">
-<link rel="stylesheet" href="real-equipment.css?v=1.23.20"><link rel="stylesheet" href="training-plus.css?v=1.23.20"><link rel="stylesheet" href="results.css?v=1.23.20">
+<link rel="stylesheet" href="real-equipment.css?v=1.23.20-qa10"><link rel="stylesheet" href="training-plus.css?v=1.23.20"><link rel="stylesheet" href="results.css?v=1.23.20">
 <link rel="stylesheet" href="player.css?v=1.23.20-mobile1">
 <link rel="stylesheet" href="home.css?v=1.23.20">
 </head>
@@ -228,9 +228,43 @@
 
 <script>
 const AudioFX = (() => {
-  let ctx = null;
+  let ctx = null, air = null, lastClose = -1;
+  // 仅站台镜头播放低频通风底声。切走时淡出并释放音源。
+  function syncAir(){
+    const visible = !document.hidden && !$('trainingMain').hidden && !$('modalLayer').childElementCount &&
+      !state.failed && !state.finished && $('scene').querySelector('.rf-station');
+    if(!visible){
+      if(air){
+        air.gain.gain.setTargetAtTime(0,ctx.currentTime,.035);
+        air.source.stop(ctx.currentTime+.18);
+        air=null;
+      }
+      return;
+    }
+    if(air || ctx?.state!=='running' || !ctx.createBiquadFilter) return;
+    const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
+    const samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+    source.buffer=buffer;
+    source.loop=true;
+    filter.type='lowpass';
+    filter.frequency.value=460;
+    gain.gain.value=0;
+    gain.gain.setTargetAtTime(.012,ctx.currentTime,.18);
+    source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    source.start();
+    air={source,gain};
+  }
+  const observer=new MutationObserver(syncAir);
+  observer.observe(document.getElementById('scene'),{childList:true});
+  observer.observe(document.getElementById('modalLayer'),{childList:true});
+  observer.observe(document.getElementById('trainingMain'),{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',syncAir);
+  window.addEventListener('pageshow',syncAir);
   function ensure(){
     if(!ctx){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ ctx = null; } }
+    if(ctx && !ctx.onstatechange) ctx.onstatechange=syncAir;
     if(ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) ctx.resume()?.catch(()=>{});
     return ctx;
   }
@@ -245,6 +279,11 @@ const AudioFX = (() => {
   }
   return {
     unlock: ensure,
+    closing(){
+      if(document.hidden || ctx?.state!=='running' || ctx.currentTime-lastClose<.25) return;
+      lastClose=ctx.currentTime;
+      tone(1046,.24,'sine',.032);
+    },
     doorAlarm(){
       if(!ctx || ctx.state!=='running') return null;
       const oscillator=ctx.createOscillator();
@@ -3853,10 +3892,10 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa2"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa9"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa2"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa10"></script><script src="visual.js?v=1.23.20-integrated"></script>
 <script src="cinematic.js?v=1.23.20-qa4"></script>
-<script src="key-polish.js?v=1.23.20-qa8"></script>
-<script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-qa9"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
+<script src="key-polish.js?v=1.23.20-qa10"></script>
+<script src="t-key.js?v=1.23.20-qa10"></script><script src="real-equipment.js?v=1.23.20-qa10"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
 <script src="results.js?v=1.23.20.1"></script>
 <script src="player.js?v=1.23.20-integrated"></script>
 <script src="door-case.js?v=1.23.20"></script>

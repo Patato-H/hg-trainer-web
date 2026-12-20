@@ -39,6 +39,7 @@ function tKeyAnimate(act,node,commit){
   const realistic=!!svg?.classList.contains('rf-scene');
   const leaves=target?[...target.querySelectorAll(realistic?'.rf-leaf':LEVEL.id==='L6'?':scope > g':'.v-leaf')]:[];
   if(target?.hasAttribute('data-door')&&act.id!=='t_remove'){
+    if(act.id==='t_close')AudioFX.closing();
     // T 型钥匙直接移动当前门扇，先设置到位后的灯态，再覆盖运动黄闪。
     const lamp=target.querySelector('[data-lamp]');
     if(lamp){

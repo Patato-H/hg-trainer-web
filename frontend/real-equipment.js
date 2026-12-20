@@ -124,7 +124,7 @@ function rfHeadLamp(cx,num,mode){
 function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera==='close',confirmable=false,protectedArea=false,faultSticker=false,guiding=false,departed=false,faultOpen=!closed,neighborOpen=false,multi=false,openDoors=null,pick=false,pickOpen=false,obstacle=false,broken=false,taped=false,debris=false,emergencyFault=false,trainPresent=false,boarding=false,faultDoors=[],note=''}={}){
  const defs=[];
  const emergencyBay=LEVEL.id==='L6';
- const cabins=[],passages=[],lanes=[];
+ const cabins=[],passages=[],lanes=[],queues=[];
  const door=(x,w,num,emergency=false)=>{
   const sign=emergency?num:doorLabel(num);
   const isFault=num===4,open=emergency?emergencyFault:openDoors?openDoors.includes(num):(isFault?faultOpen:neighborOpen),dy=161,dh=238,half=(w-12)/2;
@@ -145,14 +145,21 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
     <path d="M-5 6h10v17h8L0 36l-13 -13h8Z" fill="#256960"/>
     <path d="M-61 29V13m-6 7 6-7 6 7M61 29V13m-6 7 6-7 6 7" stroke="#975239" stroke-width="3" fill="none"/>
    </g>`);
-   if(carDoor&&open&&!departed&&!protectedArea&&['4.8','4.12b','2.1'].includes(state.current))passages.push(rfExchange(cx,num));
+   const blocked=faultDoors.includes(num)||bypassed||info?.protected;
+   if(carDoor&&!departed&&faultDoors.includes(num)&&!protectedArea)queues.push(cx);
+   if(carDoor&&open&&!blocked&&!departed&&!protectedArea&&['4.8','4.12b','2.1'].includes(state.current))passages.push(rfExchange(cx,num));
   }
   const clip='rfDoor'+x;defs.push(`<clipPath id="${clip}"><rect x="${x+5}" y="${dy}" width="${w-10}" height="${dh}"/></clipPath>`);
-  const leaf=(left)=>{const lx=x+6+(left?0:half),move=open?(left?-half*.62:half*.62):0;
+  const opening=obstacle&&isFault&&lamp==='fault'?26:half*.62;
+  const leaf=(left)=>{const lx=x+6+(left?0:half),move=open?(left?-opening:opening):0;
    const transform=emergency&&emergencyBay&&!left?'translateX(0px)':emergency&&open?`translateX(${left?-8:8}px) scaleX(.82)`:`translateX(${move}px)`;
    return `<g class="rf-leaf v-leaf" data-open-transform="${emergency?`translateX(${left?-8:8}px) scaleX(.82)`:`translateX(${left?-half*.62:half*.62}px)`}" style="transform-origin:${left?lx:lx+half}px 161px;transform:${transform}"><rect x="${lx}" y="${dy}" width="${half}" height="${dh}" fill="url(#rfGlass)" fill-opacity="${trainPresent||departed ? .43 : 1}" stroke="#0c1414" stroke-width="3"/><path d="M${lx+8} 172h10l-10 174h-6z" fill="#e4ece2" opacity=".08"/><path d="M${lx+2} 379h${half-3}" stroke="url(#rfSteel)" stroke-width="17"/>
     ${emergency?`<rect x="${lx+1}" y="276" width="${half-2}" height="18" fill="url(#rfHazard)"/><circle cx="${left?lx+half-5:lx+5}" cy="270" r="2.4" fill="#d9ddcd"/>`:`<rect x="${lx+2}" y="277" width="${half-4}" height="17" fill="#d1aa29"/>${rfText(lx+half/2,288,left?'请勿阻止关门':'灯闪请勿上下车',4.4,'#202516')}<path d="m${lx+half/2} 209-9 17h18z" fill="#d0aa35" stroke="#b4b695" stroke-width=".6"/><path d="M${lx+half/2} 214v6m0 2v1" stroke="#303b2a"/><circle cx="${lx+half/2}" cy="252" r="8" fill="none" stroke="#a9b8a5" stroke-width="1"/><path d="m${lx+half/2-2} 247-5 5 5 5m4-10 5 5-5 5" stroke="#a9b8a5" fill="none"/><rect x="${lx+half/2-7}" y="331" width="14" height="37" rx="1" fill="#b62730"/>${rfText(lx+half/2,343,left?'先下':'排队',6)}${rfText(lx+half/2,355,left?'后上':'候车',6)}`}
-    ${broken&&isFault?`<path d="M${lx+half*.12} 181l${half*.52} 35-${half*.42} 45m${half*.42}-45 ${half*.32}-48m-${half*.32} 48 ${half*.25} 112" fill="none" stroke="#d6e5d9" stroke-width="2"/>`:''}
+    ${broken&&isFault?`<g transform="translate(${left?lx:lx+half} ${left?165:203}) scale(${(left?1:-1)*half/100} ${left?1:.92})" fill="none" stroke-linejoin="round">
+      <path d="M4 17L24 37 42 40 58 61 74 42 96 11M58 61L45 85 26 94 9 137M58 61L76 92 72 126 89 173M58 61L92 72" stroke="#263d40" stroke-width="3" opacity=".66"/>
+      <path d="M4 16L24 36 42 39 58 60 74 41 96 10M58 60L45 84 26 93 9 136M58 60L76 91 72 125 89 172M58 60L92 71M24 36L14 64 2 69M74 41L88 44 98 54M45 84L53 113 43 129 46 195M72 125L60 166M42 39L49 19M76 91L93 103" stroke="#e0f5f7" stroke-width="1.45"/>
+      <path d="M48 47L61 39 74 52 70 73 54 78 42 62Z M58 60L61 39M58 60L42 62M58 60L54 78" stroke="#fff" fill="#e1f8ff" fill-opacity=".22"/>
+    </g>`:''}
     ${taped&&isFault?`<g stroke="#d9cf9e" stroke-width="5" opacity=".88">${[192,235,278,321,364].map(y=>`<path d="M${lx} ${y}h${half}"/>`).join('')}<path d="M${lx+half/2} 162v225"/></g>`:''}
    </g>`;
   };
@@ -163,7 +170,14 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
     <rect x="${x+w/2-13}" y="148" width="26" height="9" rx="3" fill="#252e2a" stroke="#b2b5a2"/>
     <rect x="${x+w/2-9}" y="150" width="18" height="4" rx="1.5" fill="#424b45"/>
   </g>`:!emergency?rfHeadLamp(x+w/2,num,lamp):''}
-  ${obstacle&&isFault?`<g><rect x="${x+w/2-12}" y="319" width="24" height="29" rx="3" fill="#be7845" stroke="#684c2f"/>${rfText(x+w/2,338,'异物',9,'#f1e3cd')}</g>`:''}
+  ${obstacle&&isFault?`<g transform="translate(${cx} 0)" pointer-events="none">
+    <ellipse cy="399" rx="37" ry="5" fill="#14201d" opacity=".52"/>
+    <path d="M-19 347Q-22 298 0 299T18 347" fill="none" stroke="#713c24" stroke-width="6"/>
+    <path d="M-27 340L24 337 30 392 -32 395Z" fill="#bb6334" stroke="#63341e" stroke-width="2"/>
+    <path d="M-26 343L23 340 24 355 -27 358Z" fill="#e6a05e"/>
+    <path d="M-16 343L-18 391M14 341L17 389" stroke="#7b4028" stroke-width="4"/>
+    ${rfText(0,376,'异物',11,'#fff6dc')}
+  </g>`:''}
   ${faultSticker&&isFault&&!emergency?`<g data-fault-sticker="${sign}" role="img" aria-label="${sign} 门已贴此门故障标识" transform="translate(${x+w/2} ${dy+dh/2})">
     <rect x="-32" y="-22.5" width="64" height="45" rx="4" fill="#a7252f" stroke="#ffe4d4" stroke-width="2"/>
     ${rfText(0,-4,'此门',14,'#fff4e9')}${rfText(0,14,'故障',14,'#fff4e9')}
@@ -216,6 +230,12 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
    ${lanes.join('')}
   </g>
   ${doors}
+  <g pointer-events="none" aria-hidden="true">
+   ${queues.map((cx,i)=>`<g class="rf-wait" transform="translate(${cx} 455)">
+    <g transform="translate(-31 0) scale(.95)">${rfRider(i+2,false,false,true)}</g>
+    <g transform="translate(30 14)">${rfRider(i+5,false,false,true)}</g>
+   </g>`).join('')}
+  </g>
   <g pointer-events="none" aria-hidden="true">${passages.join('')}</g>
  </g><path d="M0 424h960" stroke="#e3c92e" stroke-width="5"/>${rfText(690,441,'请在黄线外候车',9,'#394431')}
  ${debris?`<g fill="#c5dfcf" stroke="#536d5a"><path d="M429 401l15-9 7 10zM468 405l13-12 6 14zM501 402l11-11 5 12z"/>${rfText(480,419,'轨面碎片',10,'#2e4431')}</g>`:''}
@@ -229,10 +249,10 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
  </g><rect x="22" y="504" width="${note?680:329}" height="23" rx="3" fill="#203c2e" opacity=".88"/>${rfText(note?362:185,520,note||(near?'站台门 · 门体近景':'明珠广场站 · 站台全景'),12,'#e2e5d6')}`,'rf-station').replace('viewBox="0 0 960 540"',near&&!multi?'viewBox="'+viewX+' 45 720 405"':'viewBox="0 0 960 540"');
 }
 // 人物坐标以脚底为原点。外观按位置固定，切换镜头时保持同一批乘客。
-function rfRider(i,seat=false,walking=false){
+function rfRider(i,seat=false,walking=false,back=false){
  const coat=['#457990','#cb7754','#729784','#9e7690','#d2a052','#586284','#b3c4ce','#953e42'][i%8];
  const skin=['#e1a584','#f3c7a0','#c68e71'][i%3],hair=i%3?'#242b38':'#563d38';
- const phone=!walking&&i%4===1;
+ const phone=!back&&!walking&&i%4===1;
  return `<g stroke-linecap="round">
  <ellipse rx="14" ry="3" fill="#132f38" opacity=".24"/>
  <g fill="none" stroke-width="7" stroke="#273749">
@@ -246,7 +266,7 @@ function rfRider(i,seat=false,walking=false){
  <g class="rf-head"><rect x="-8" y="-73" width="16" height="17" rx="7" fill="${skin}"/>
  <path d="M-9 -63Q-12 -76 0 -76T9 -62L5 -69Q0 -65 -9 -66Z" fill="${hair}"/>
  ${i%3===0?`<circle cx="-7" cy="-72" r="5" fill="${hair}"/>`:''}
- <path d="M-3 -63h.5m6 0h.5" stroke="#483539" stroke-width="1.6"/></g>
+ ${back?`<path d="M-9 -68Q0 -79 9 -68L8 -61Q0 -57 -8 -61Z" fill="${hair}"/>`:'<path d="M-3 -63h.5m6 0h.5" stroke="#483539" stroke-width="1.6"/>'}</g>
  ${phone?'<path d="M8 -52l2 7" stroke="#152937" stroke-width="6"/><path d="M8 -52l1 5" stroke="#b1edef" stroke-width="3"/>':
  !seat&&i%4===2?'<path d="M-7 -54L9 -32" stroke="#463f3c" stroke-width="3"/><rect x="2" y="-39" width="14" height="12" rx="3" fill="#855237"/>':
  !seat&&i%4===3?'<rect x="-17" y="-54" width="10" height="23" rx="4" fill="#354052"/><path d="M-8 -55v16" stroke="#354052" stroke-width="3"/>':''}
@@ -274,14 +294,14 @@ function rfCabin(x,w,i,aisle){
 }
 
 function rfExchange(cx,num){
- return `<g transform="translate(${cx} 0)" data-passage="${num}">
-  ${['exit','enter'].map((dir,i)=>`<g class="rf-flow rf-${dir}">${rfRider(num+i,false,true)}</g>`).join('')}
+ return `<g transform="translate(${cx} 0)" data-passage="${num}" style="--stagger:${num%3*.16}s">
+  ${['exit','enter'].map((dir,i)=>`<g class="rf-flow rf-${dir}">${rfRider(num+i,false,true,dir==='enter')}</g>`).join('')}
  </g>`;
 }
 
 function rfCrowd({protectedArea,guiding,multi,adjacent,emergencyBay,faultLeft}){
  const clearCenter=adjacent||emergencyBay;
- const queues=multi?[24,204,441,678,902]:adjacent?[34,238,727,915]:[43,290,397,553,671,903];
+ const queues=multi&&LEVEL.id==='L4'?[24,440,902]:multi?[24,204,441,678,902]:adjacent?[34,238,727,915]:[43,290,397,553,671,903];
  const people=[];
  queues.forEach((cx,i)=>{
   if((clearCenter&&cx>320&&cx<630)||(protectedArea&&!clearCenter&&!multi&&(faultLeft?cx<360:cx>600)))return;
@@ -291,12 +311,18 @@ function rfCrowd({protectedArea,guiding,multi,adjacent,emergencyBay,faultLeft}){
    people.push({x,y,id:i*5+j});
   });
  });
+ // 沿围挡外沿走向相邻候车区，保留门前操作空间。
+ const detour=protectedArea&&!multi&&!clearCenter;
+ const end=faultLeft?490:470;
  return `<g class="rf-crowd" pointer-events="none" aria-label="黄线后分散候车的乘客">
  ${people.sort((a,b)=>a.y-b.y).map(({x,y,id})=>`<g transform="translate(${x} ${y}) scale(${.82+(y-450)*.004+id%3*.04})">
   <g class="rf-commuter ${guiding&&id%5===2?'rf-step':''}" style="--pace:${3.8+id%7*.41}s;--phase:-${id*.73}s">
    ${rfRider(id)}
    ${id%7===0?'<path d="M14 -34v19" stroke="#374b55" stroke-width="3"/><rect x="11" y="-23" width="15" height="21" rx="3" fill="#b36b40" stroke="#603e34"/><path d="M16 -19v12m5 -12v12" stroke="#e7a970"/>':''}
-  </g></g>`).join('')}</g>`;
+  </g></g>`).join('')}
+ ${detour?`<g transform="translate(${end} 480)">
+  <g class="rf-detour" style="--from:${faultLeft?-230:230}px;--bend:${faultLeft?-140:140}px">${rfRider(11,false,true,true)}</g>
+ </g>`:''}</g>`;
 }
 const rfBaseScene=sceneFor;
 sceneFor=function(name,node){
