@@ -142,3 +142,66 @@ test('4.7 和 4.9 继续按车厢和实际开门顺序判断，错门记录显�
   assert.equal(run('sceneFacts().picked.join()'),'1');
   assert.equal(run('platformOrder(NODES[state.current].pickDoor,sceneFacts()).map(doorLabel).join()'),'9B,14B');
 });
+
+test('防护结算期间不能再打开引导，转场清除旧说明',()=>{
+  start(1,23,'A','independent');
+  run("goTo('1.8');btnBarrier();btnBarrier();btnBarrier();btnSticker()");
+  assert.equal(run('state.protectDone'),true);
+  assert.equal(doc.querySelector('#actions .hint'),null);
+  run('showLearningGuide()');
+  assert.equal(doc.querySelector('[data-step-guide]'),null);
+  assert.equal(run('state.learningHints.length'),0);
+  run("goTo('1.9');showLearningGuide()");
+  assert.ok(doc.querySelector('[data-step-guide]'));
+  run("goTo('1.10')");
+  assert.equal(doc.querySelector('[data-step-guide]'),null);
+  assert.equal(byId('app').inert,false);
+});
+
+test('2.3 失焦和取消均不误发，可以重新按住汇报',async()=>{
+  start(2,2,'B','independent');
+  run("goTo('2.3')");
+  doc.querySelector('#scene [data-action="ibp_stop"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  const p=doc.querySelector('.ptt');
+  const key=type=>p.dispatchEvent(new w.KeyboardEvent(type,{key:' '}));
+  key('keydown');
+  w.dispatchEvent(new w.Event('blur'));
+  key('keyup');
+  assert.match(doc.querySelector('.ptt-status').textContent,/未发送/);
+  const pointer=type=>p.dispatchEvent(Object.assign(new w.Event(type),{pointerId:5,isPrimary:true,button:0}));
+  pointer('pointerdown');
+  pointer('pointercancel');
+  pointer('pointerup');
+  assert.match(doc.querySelector('.ptt-status').textContent,/未发送/);
+  assert.equal(run('state.score'),0);
+  key('keydown');
+  await new Promise(resolve=>setTimeout(resolve,420));
+  key('keyup');
+  assert.equal(doc.querySelector('.ptt-status').textContent,'已发送');
+  await new Promise(resolve=>setTimeout(resolve,300));
+  assert.equal(run('state.score'),2);
+  assert.equal(run('state.errors'),0);
+});
+
+test('档位触区覆盖文字中心且相邻档位不重叠',()=>{
+  const groups=[
+    [['lcb_auto',670,154],['lcb_manual_close',756,202],['lcb_manual_open',770,277],['lcb_isolate',586,218]],
+    [['interlock_auto',777,277],['interlock_permit',845,313]],
+    [['psl_side_close',253,290],['psl_side_open',253,362]],
+    [['bypass_auto',257,174],['bypass_on',355,247]],
+    [['radar_auto',480,177],['detector_bypass',615,230]]
+  ];
+  for(const group of groups){
+    const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.innerHTML=group.map(([id,x,y])=>w.rfDialChoice(id,id,x,y)).join('');
+    const boxes=[];
+    for(const [id,x,y] of group){
+      const rect=svg.querySelector('[data-action="'+id+'"] rect');
+      const [left,top,width,height]=['x','y','width','height'].map(k=>Number(rect.getAttribute(k)));
+      const right=left+width,bottom=top+height;
+      assert.ok(height>=72&&width>=108&&left<x&&x<right&&top<y&&y<bottom,id);
+      for(const b of boxes)assert.ok(left>=b.right||right<=b.left||top>=b.bottom||bottom<=b.top,id);
+      boxes.push({left,right,top,bottom});
+    }
+  }
+});
