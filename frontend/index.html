@@ -3500,6 +3500,7 @@ function saveProgress(){
       barrierSlots:state.barrierSlots,
       assessmentCompleted:[...assessmentCompleted],debrisLeft:state.debrisDeadline?Math.max(0,state.debrisDeadline-(state.pausedAt||now)):null,
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
+      reportDraft:state.reportDraft?.step===state.current?state.reportDraft:null,
       doorCase:state.doorCase,sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
     }));
     return true;
@@ -3556,6 +3557,7 @@ function resumeGame(){
   }
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
   applyDoorCase(p.doorCase);
+  state.reportDraft=p.reportDraft||null;
   state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();

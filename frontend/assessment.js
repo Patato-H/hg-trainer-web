@@ -27,8 +27,7 @@ function assessReport(node,ids){
   return {points:Math.min(node.score,valid.length*0.5),wrong:wrong.map(i=>i.label),missing:required.filter(i=>!selected.has(i.id)).map(i=>i.label),contradictions:[...blocked]};
 }
 const assessmentBaseReport=renderReport;
-renderReport=function(node,wrap){
-  if(!isAssessment())return assessmentBaseReport(node,wrap);
+function renderExamReport(node,wrap){
   const grid=document.createElement('div');grid.className='report-grid';
   // 考核不显示拓展项是否为正确答案；拓展项也不改变配分。
   node.items.forEach(i=>{const l=document.createElement('label');l.className='report-item';const input=document.createElement('input');input.type='checkbox';input.value=i.id;l.append(input,document.createTextNode(' '+i.label));grid.append(l);});wrap.append(grid);
@@ -41,6 +40,47 @@ renderReport=function(node,wrap){
     if(result.wrong.length||result.missing.length){state.errors++;$('errorVal').textContent=state.errors;state.errorLog.push({step:state.current,msg:'汇报漏项：'+(result.missing.join('、')||'无')+'；错误/矛盾陈述：'+(result.wrong.join('、')||'无'),kind:'report',awarded:result.points,max:node.score});}
     toast('汇报已记录，考核结束后查看明细');scheduleStep(()=>goTo(node.next),650);
   };wrap.append(button);
+}
+
+// 一局内保留选项顺序。存档只记录选项 ID，正确性始终由当前题目判定。
+function reportOrder(items,saved){
+  const ids=items.map(i=>i.id);
+  if(!isAssessment()||LEVEL.id==='L1')return ids;
+  if(Array.isArray(saved)&&saved.length===ids.length&&ids.every(id=>saved.includes(id)))return saved;
+  for(let i=ids.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [ids[i],ids[j]]=[ids[j],ids[i]];
+  }
+  return ids;
+}
+renderReport=function(node,wrap){
+  const owner=state,step=state.current;
+  const saved=state.reportDraft?.step===step?state.reportDraft:null;
+  const order=reportOrder(node.items,saved?.order);
+  const checked=order.filter(id=>Array.isArray(saved?.checked)&&saved.checked.includes(id));
+  const draft=state.reportDraft={step,order,checked};
+  const items=order.map(id=>node.items.find(i=>i.id===id));
+  const draw=isAssessment()?renderExamReport:assessmentBaseReport;
+  draw({...node,items},wrap);
+  const grid=wrap.querySelector('.report-grid');
+  const submit=wrap.querySelector('button');
+  const active=()=>state===owner&&state.current===step&&state.reportDraft===draft&&
+    !state.locked&&!state.finished&&!state.paused&&grid.isConnected;
+  for(const input of grid.querySelectorAll('input'))input.checked=checked.includes(input.value);
+  grid.onchange=()=>{
+    if(!active())return;
+    draft.checked=[...grid.querySelectorAll('input:checked')].map(input=>input.value);
+    saveProgress();
+  };
+  const send=submit.onclick;
+  submit.onclick=()=>{
+    if(!active()||$('modalLayer').classList.contains('show'))return;
+    send();
+    if(state.locked){
+      for(const input of grid.querySelectorAll('input'))input.disabled=true;
+      saveProgress();
+    }
+  };
 };
 // 表中没有单步/整关失败秒数。考核记录用时；7.5明确要求10min，单独保留。
 function applyAssessmentClock(){

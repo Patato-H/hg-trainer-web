@@ -175,6 +175,13 @@ function paintSceneFacts(){
     $('stepDesc').textContent=state.completed.includes('report_dispatch')?'列车已出清，已汇报行调。':'列车已出清，等待向行调汇报。';
   }
   if(!box){box=document.createElement('div');box.id='sceneFacts';box.setAttribute('aria-live','polite');$('stepDesc').after(box);}
+  // 首次判断和汇报由玩家观察现场，完成汇报后再展示记录。
+  if((isAssessment()||independentPractice()) &&
+     (state.current===LEVEL.start||NODES[state.current]?.type==='report')){
+    box.hidden=true;
+    box.textContent='';
+    return;
+  }
   const doors=Object.entries(f.doors).map(([door,s])=>doorLabel(door)+'：'+[s.body,s.bypass?'站台门旁路':s.bypass===false?'旁路已恢复':'',s.mode,s.method,s.protected?'已防护':''].filter(Boolean).join(' / '));
   const facts=[...doors];
   if(LEVEL.id==='L5')facts.push('异物：'+(f.obstacle?'尚未移除':'已移除'));
