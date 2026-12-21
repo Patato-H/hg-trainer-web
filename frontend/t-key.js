@@ -54,7 +54,10 @@ function tKeyAnimate(act,node,commit){
    const frames=act.id==='t_close'?[{transform:open},{transform:closed}]:LEVEL.id==='L6'?[{transform:open},{transform:closed,offset:.5},{transform:open}]:[{transform:closed},{transform:open}];
    if(act.id!=='t_remove')animations.push(leaf.animate(frames,{duration:680,easing:'ease-in-out',fill:'forwards'}));
   });
-  if(act.id==='t_remove'&&!reduce){const text=[...svg.querySelectorAll('text')].find(t=>t.textContent==='异物');const item=text?.parentElement;if(item?.animate)animations.push(item.animate([{opacity:1},{opacity:0}],{duration:440,fill:'forwards'}));}
+  if(act.id==='t_remove'&&!reduce){
+   const item=target?.querySelector('[data-action="t_remove"]');
+   if(item?.animate)animations.push(item.animate([{opacity:1},{opacity:0}],{duration:440,fill:'forwards'}));
+  }
  }
  const milliseconds=reduce?0:720;
  scheduleStep(()=>{
