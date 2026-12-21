@@ -288,3 +288,111 @@ test('断网后保留补传记录，恢复并发重试只提交一次',async()=>
     assert.equal(run("pendingResults('L1','100001').length"),0);
   }finally{w.fetch=oldFetch;}
 });
+
+test('同一设备的不同工号分别保留各关最近考核，不上传',()=>{
+  for(const employee of ['100001','100002']){
+    start(2,7);
+    run(`state.empNo='${employee}';finalizeTrainingResult()`);
+    assert.equal(run('state.result.upload.state'),'local');
+  }
+  for(const employee of ['100001','100002']){
+    const record=JSON.parse(w.localStorage.getItem('hg_assessment_result_L2_'+employee));
+    assert.equal(record?.empNo,employee);
+    assert.equal(record.total,17);
+  }
+});
+
+test('钥匙拖动只接受原指针，失去捕获时回弹且不插入',()=>{
+  start(1,23);
+  run("goTo('1.4')");
+  const key=doc.querySelector('#scene [data-drag="key"]');
+  const svg=key.ownerSVGElement;
+  svg.createSVGPoint=()=>({matrixTransform(){return this}});
+  for(const e of [svg,key,key.parentElement])e.getScreenCTM=()=>({inverse(){return this}});
+  const fire=(type,pointerId,x=1)=>{
+    const event=new w.MouseEvent(type,{clientX:x,bubbles:true,cancelable:true});
+    Object.defineProperty(event,'pointerId',{value:pointerId});
+    key.dispatchEvent(event);
+  };
+  const original=key.getAttribute('transform')||'';
+  fire('pointerdown',1);
+  fire('pointerup',2);
+  assert.equal(run('KeyUX.busy'),false);
+  assert.ok(key.classList.contains('kp-dragging'));
+  fire('pointermove',1,90);
+  fire('lostpointercapture',1);
+  assert.ok(!key.classList.contains('kp-dragging'));
+  assert.equal(key.getAttribute('transform')||'',original);
+  fire('pointerup',1);
+  assert.equal(run('KeyUX.busy'),false);
+  assert.equal(run('state.keyInserted'),false);
+});
+
+test('防护完成后转场期间退出不能弹出跨步对话框',()=>{
+  start(1,6,'A','independent');
+  run("goTo('1.8');btnBarrier();btnBarrier();btnBarrier();btnSticker();requestTrainingExit()");
+  assert.ok(run('state.protectDone'));
+  assert.equal(byId('exitHeading'),null);
+  assert.ok(!run('state.paused'));
+  run('backHome()');
+});
+
+test('固定种子连续抽取一万次，门号、方向、车厢和邻门均在站台范围内',()=>{
+  const layout=run('doorLayout');
+  let seed=712345;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+  const seen=new Set();
+  for(let i=0;i<10000;i++){
+    const level='L'+(i%8+1);
+    const saved=draw(level,random), door=layout(level,saved);
+    seen.add(level+'/'+door.side+'/'+door.number);
+    assert.equal(door.number,saved.number);
+    assert.equal(door.side,saved.side);
+    assert.equal(door.direction,door.side==='A'?'上行':'下行');
+    const slots=door.multi?[1,2,3,4,5,6,7,8]:door.emergency?[1,2]:
+      level==='L7'?[3,4,5]:door.pair;
+    const numbers=slots.map(door.physical);
+    assert.ok(numbers[0]>=1&&numbers.at(-1)<=24);
+    assert.ok(numbers.every((v,index)=>v===numbers[0]+index));
+    if(door.multi)assert.equal(numbers[0]%4,1);
+    if(door.emergency)assert.equal(door.location,'E'+door.number);
+  }
+  assert.equal(seen.size,2*(24*4+5*2+6+22));
+});
+
+test('提前拉合与反向贴胶带不能得分，区分否决与普通失误',()=>{
+  for(const mode of ['guided','independent','exam']){
+    for(const [level,step,id] of [[8,'8.7','t_close'],[7,'7.7','tape_v'],[2,'2.3','report_dispatch']]){
+      start(level,8,'A',mode);
+      run(`goTo('${step}');handleMulti(NODES[state.current].correctActions.find(a=>a.id==='${id}'))`);
+      assert.equal(run('state.errors'),1,step);
+      assert.equal(run('state.score'),0);
+      assert.equal(run('state.failedHard'),level===8&&mode==='exam');
+      assert.ok(!run('state.completed').includes(id));
+    }
+  }
+  run('backHome()');
+});
+
+test('8.7 只移除当前门内的提包，连续点击不会重复播放',()=>{
+  start(8,24);
+  run("goTo('8.7');state.completed=['t_open'];refreshObservableScene()");
+  const bag=doc.querySelector('#scene [data-action="t_remove"]');
+  assert.match(bag.getAttribute('aria-label'),/24B/);
+  const media=w.matchMedia,svg=bag.ownerSVGElement,door=bag.closest('[data-door]');
+  assert.ok(door);
+  svg.createSVGPoint=()=>({matrixTransform(){return this}});
+  svg.getScreenCTM=()=>({inverse(){return this}});
+  let count=0;
+  bag.animate=()=>{count++;return {cancel(){}}};
+  try{
+    w.matchMedia=()=>({matches:false});
+    for(let i=0;i<15;i++)run('handleMulti(NODES[state.current].correctActions[1])');
+    assert.equal(count,1);
+    run('requestTrainingExit()');
+    assert.equal(byId('exitHeading'),null);
+  }finally{
+    w.matchMedia=media;
+    run('backHome()');
+  }
+});
