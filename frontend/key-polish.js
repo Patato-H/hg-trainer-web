@@ -79,21 +79,23 @@ bindKeyDrag=function(node){
  let drag=null;
  const local=(x,y,element)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(element.getScreenCTM().inverse());};
  key.addEventListener('pointerdown',e=>{
+  if(drag||e.button!==0||e.isPrimary===false)return;
   e.preventDefault();e.stopPropagation();if(!keyUXAllowed(node)||KeyUX.busy){if(!keyUXAllowed(node))toast('先完成本步要求的前置操作');return;}
-  drag={x:e.clientX,y:e.clientY,at:local(e.clientX,e.clientY,key.parentElement),moved:false};key.classList.add('kp-dragging');key.style.transition='none';try{key.setPointerCapture(e.pointerId);}catch(err){}
+  drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,at:local(e.clientX,e.clientY,key.parentElement),moved:false};key.classList.add('kp-dragging');key.style.transition='none';try{key.setPointerCapture(e.pointerId);}catch(err){}
  });
  key.addEventListener('pointermove',e=>{
-  if(!drag||gen!==KeyUX.generation)return;e.preventDefault();const p=local(e.clientX,e.clientY,key.parentElement),at=local(e.clientX,e.clientY,svg);
+  if(!drag||drag.pointer!==e.pointerId||gen!==KeyUX.generation)return;e.preventDefault();const p=local(e.clientX,e.clientY,key.parentElement),at=local(e.clientX,e.clientY,svg);
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;
   key.setAttribute('transform',base+` translate(${p.x-drag.at.x},${p.y-drag.at.y})`);lock.classList.toggle('kp-near',Math.hypot(at.x-center.x,at.y-center.y)<110);
  });
  const finish=(e,cancelled)=>{
-  if(!drag)return;e.preventDefault();e.stopPropagation();const moved=drag.moved;drag=null;key.classList.remove('kp-dragging');lock.classList.remove('kp-near');
-  if(gen!==KeyUX.generation)return;const p=local(e.clientX,e.clientY,svg);
+  if(!drag||drag.pointer!==e.pointerId)return;e.preventDefault();e.stopPropagation();const moved=drag.moved;drag=null;key.classList.remove('kp-dragging');lock.classList.remove('kp-near');
+  if(gen!==KeyUX.generation)return;const p=cancelled?null:local(e.clientX,e.clientY,svg);
   if(!cancelled&&(!moved||Math.hypot(p.x-center.x,p.y-center.y)<110))doKeyInsert(node);
   else{key.style.transition='transform .24s ease-out';key.setAttribute('transform',base);}
  };
  key.addEventListener('pointerup',e=>finish(e,false));key.addEventListener('pointercancel',e=>finish(e,true));
+ key.addEventListener('lostpointercapture',e=>finish(e,true));
  key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doKeyInsert(node);}});
  key.addEventListener('contextmenu',e=>e.preventDefault());keyUXSync(node);
 };
@@ -116,7 +118,27 @@ handleMulti=function(act,el){
  KeyUX.busy=true;KeyUX.phase='turning';KeyUX.choice={id:act.id,label:opt.label||act.label||act.id};
  keyUXPaint(node);$('scene').classList.add('kp-turning');keyUXSync(node);
  const gen=KeyUX.generation,owner=state,step=state.current;
- scheduleStep(()=>{if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);},(opt.nextScene||required?.nextScene)?650:320);
+ const replaceScene=opt.nextScene||required?.nextScene;
+ const withdraw=()=>{
+  const key=$('scene').querySelector('.rf-key-mounted');
+  if(!key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 单独移动内层钥匙柄，外层仍指向选定档位。
+  const handle=key.querySelector(':scope > g > g');
+  if(!handle)return;
+  handle.style.transformBox='fill-box';
+  handle.style.transformOrigin='center';
+  handle.animate?.([{translate:'0 0',scale:'1',opacity:1},
+    {translate:'0 13px',scale:'1.15',opacity:0}],{duration:240,fill:'forwards'});
+ };
+ if(replaceScene&&required)scheduleStep(()=>{
+  if(gen===KeyUX.generation&&owner===state&&step===state.current)withdraw();
+ },380);
+ scheduleStep(()=>{
+  if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;
+  KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');
+  keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);
+  if(!replaceScene&&state.locked&&state.completed.includes(act.id))withdraw();
+ },replaceScene?650:320);
 };
 const keyUXOriginalBind=bindSceneClicks;
 bindSceneClicks=function(node){

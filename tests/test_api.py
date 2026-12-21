@@ -143,6 +143,36 @@ class ApiTest(unittest.TestCase):
         me = self.client.get("/api/me", params={"emp_no": "100001"}).json()
         self.assertEqual(me["tries"], 1)
 
+    def test_shared_login_limits(self):
+        # A class sharing one IP must not share one employee's retry budget.
+        for _ in range(20):
+            self.enter()
+        limited = self.client.post("/api/enter", json={"emp_no": "100001"})
+        self.assertEqual(limited.status_code, 429)
+        self.assertIn(int(limited.headers["retry-after"]), range(1, 61))
+        self.enter("100002")
+
+    def test_bad_inputs_share_one_budget(self):
+        for _ in range(10):
+            self.assertEqual(self.client.post("/api/enter", json={"emp_no": "bad"}).status_code, 400)
+            self.assertEqual(self.client.post("/api/enter", json={"emp_no": "999999"}).status_code, 403)
+        self.assertEqual(self.client.post("/api/enter", json={"emp_no": "bad"}).status_code, 429)
+        self.enter()
+
+    def test_budget_expiry(self):
+        from unittest.mock import patch
+
+        now = self.server.time.monotonic()
+        with patch.object(self.server.time, "monotonic", return_value=now):
+            self.server.rate_limit("test", 1)
+            with self.assertRaises(self.server.HTTPException) as error:
+                self.server.rate_limit("test", 1)
+            self.assertEqual(error.exception.status_code, 429)
+        with patch.object(self.server.time, "monotonic", return_value=now + 60):
+            self.server.rate_limit("another", 1)
+            self.assertNotIn("test", self.server._BUCKETS)
+            self.server.rate_limit("test", 1)
+
     def test_token_required(self):
         r = self.client.post("/api/attempt/start",
                              json={"emp_no": "100001", "token": "bad", "level_id": "L1"})

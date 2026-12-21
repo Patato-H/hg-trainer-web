@@ -10,6 +10,7 @@ import math
 import os
 import sqlite3
 import time
+from threading import Lock
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
@@ -37,18 +38,27 @@ def level_key(value: str) -> str:
 app = FastAPI(title="hg-api")
 
 # ---- 简易限流（单进程内存，够用）----
-_BUCKETS: dict[str, list] = {}
+_BUCKETS: dict[str, tuple[int, float]] = {}
+_RATE_LOCK = Lock()
+_next_cleanup = 0.0
 
 
 def rate_limit(key: str, limit: int, window: int = 60):
-    now = time.time()
-    cnt, start = _BUCKETS.get(key, [0, now])
-    if now - start > window:
-        cnt, start = 0, now
-    cnt += 1
-    _BUCKETS[key] = [cnt, start]
-    if cnt > limit:
-        raise HTTPException(429, "操作太频繁，请稍后再试")
+    global _next_cleanup
+    with _RATE_LOCK:
+        now = time.monotonic()
+        if now >= _next_cleanup:
+            for expired in [k for k, (_, end) in _BUCKETS.items() if end <= now]:
+                del _BUCKETS[expired]
+            _next_cleanup = now + 60
+        count, end = _BUCKETS.get(key, (0, now + window))
+        if now >= end:
+            count, end = 0, now + window
+        if count >= limit:
+            delay = max(1, math.ceil(end - now))
+            raise HTTPException(429, f"操作太频繁，请在 {delay} 秒后重试",
+                                headers={"Retry-After": str(delay)})
+        _BUCKETS[key] = (count + 1, end)
 
 
 def client_ip(request) -> str:
@@ -153,15 +163,20 @@ class EnterBody(BaseModel):
 
 @app.post("/api/enter")
 def enter(body: EnterBody, request: Request):
-    rate_limit("enter:" + client_ip(request), 20, 60)
+    # 同一出口可容纳集中练习，错误工号和重复登录分别保留每分钟 20 次的上限。
+    ip = client_ip(request)
+    rate_limit("enter:" + ip, 240)
     emp = (body.emp_no or "").strip()
     if not emp.isdigit() or len(emp) != 6:
+        rate_limit("invalid:" + ip, 20)
         raise HTTPException(400, "工号应为 6 位数字")
     now = time.strftime("%Y-%m-%d %H:%M:%S")
     with db() as c:
         row = c.execute("SELECT emp_no, name FROM players WHERE emp_no=?", (emp,)).fetchone()
         if not row:
+            rate_limit("invalid:" + ip, 20)
             raise HTTPException(403, "工号不在名单内，请联系管理员")
+        rate_limit(f"employee:{ip}:{emp}", 20)
         c.execute("UPDATE players SET last_seen=? WHERE emp_no=?", (now, emp))
         c.execute("INSERT INTO events(emp_no,kind,detail,created_at) VALUES(?,?,?,?)",
                   (emp, "enter", None, now))
