@@ -10,7 +10,7 @@ function tKeyCanAct(act,node){
  return !after||state.completed.includes(after);
 }
 function tKeyTarget(svg){
- if(LEVEL.id==='L6')return svg.querySelector('[data-emergency="E1"]');
+ if(LEVEL.id==='L6')return svg.querySelector('[data-emergency]');
  if(state.current==='4.7c'){
   const door=(sceneFacts().firstTrain || FIRST_TRAIN)[1];
   return svg.querySelector('[data-door="'+(door-1)+'"]');
@@ -39,6 +39,7 @@ function tKeyAnimate(act,node,commit){
   const realistic=!!svg?.classList.contains('rf-scene');
   const leaves=target?[...target.querySelectorAll(realistic?'.rf-leaf':LEVEL.id==='L6'?':scope > g':'.v-leaf')]:[];
   if(target?.hasAttribute('data-door')&&act.id!=='t_remove'){
+    if(act.id==='t_close')AudioFX.closing();
     // T 型钥匙直接移动当前门扇，先设置到位后的灯态，再覆盖运动黄闪。
     const lamp=target.querySelector('[data-lamp]');
     if(lamp){
@@ -53,7 +54,10 @@ function tKeyAnimate(act,node,commit){
    const frames=act.id==='t_close'?[{transform:open},{transform:closed}]:LEVEL.id==='L6'?[{transform:open},{transform:closed,offset:.5},{transform:open}]:[{transform:closed},{transform:open}];
    if(act.id!=='t_remove')animations.push(leaf.animate(frames,{duration:680,easing:'ease-in-out',fill:'forwards'}));
   });
-  if(act.id==='t_remove'&&!reduce){const text=[...svg.querySelectorAll('text')].find(t=>t.textContent==='异物');const item=text?.parentElement;if(item?.animate)animations.push(item.animate([{opacity:1},{opacity:0}],{duration:440,fill:'forwards'}));}
+  if(act.id==='t_remove'&&!reduce){
+   const item=target?.querySelector('[data-action="t_remove"]');
+   if(item?.animate)animations.push(item.animate([{opacity:1},{opacity:0}],{duration:440,fill:'forwards'}));
+  }
  }
  const milliseconds=reduce?0:720;
  scheduleStep(()=>{

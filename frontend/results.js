@@ -114,7 +114,7 @@ function finalizeTrainingResult(reason=''){
     mistakes:owner.errorLog.filter(event=>event.step===row.id)
   }));
   const result={
-    level:LEVEL.id, title:LEVEL.fullTitle, scenario:scenarioSummary(), empNo:owner.empNo, name:owner.name,
+    level:LEVEL.id, title:caseTitle(), doorCase:owner.doorCase, scenario:scenarioSummary(), empNo:owner.empNo, name:owner.name,
     duration, score, total:TOTAL_SCORE, errors:owner.errors, reason, rows, assessment,
     style:owner.practiceStyle, grade:gradeText(gradeOf()), lastStep:owner.current
   };

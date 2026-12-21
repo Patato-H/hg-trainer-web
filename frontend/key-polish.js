@@ -116,7 +116,27 @@ handleMulti=function(act,el){
  KeyUX.busy=true;KeyUX.phase='turning';KeyUX.choice={id:act.id,label:opt.label||act.label||act.id};
  keyUXPaint(node);$('scene').classList.add('kp-turning');keyUXSync(node);
  const gen=KeyUX.generation,owner=state,step=state.current;
- scheduleStep(()=>{if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);},(opt.nextScene||required?.nextScene)?650:320);
+ const replaceScene=opt.nextScene||required?.nextScene;
+ const withdraw=()=>{
+  const key=$('scene').querySelector('.rf-key-mounted');
+  if(!key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // 单独移动内层钥匙柄，外层仍指向选定档位。
+  const handle=key.querySelector(':scope > g > g');
+  if(!handle)return;
+  handle.style.transformBox='fill-box';
+  handle.style.transformOrigin='center';
+  handle.animate?.([{translate:'0 0',scale:'1',opacity:1},
+    {translate:'0 13px',scale:'1.15',opacity:0}],{duration:240,fill:'forwards'});
+ };
+ if(replaceScene&&required)scheduleStep(()=>{
+  if(gen===KeyUX.generation&&owner===state&&step===state.current)withdraw();
+ },380);
+ scheduleStep(()=>{
+  if(gen!==KeyUX.generation||owner!==state||step!==state.current)return;
+  KeyUX.busy=false;KeyUX.phase='selected';$('scene').classList.remove('kp-turning');
+  keyUXOriginalHandle({...act,after},el);keyUXPaint(node);keyUXSync(node);
+  if(!replaceScene&&state.locked&&state.completed.includes(act.id))withdraw();
+ },replaceScene?650:320);
 };
 const keyUXOriginalBind=bindSceneClicks;
 bindSceneClicks=function(node){
