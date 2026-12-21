@@ -138,7 +138,7 @@ function saveAssessmentResult(reason, duration){
   if(!isAssessment())return;
   const result={version:ASSESSMENT_VERSION,level:LEVEL.id,doorCase:state.doorCase,empNo:state.empNo,at:new Date().toISOString(),reason,veto:!!state.failedHard,score:effScore(),total:TOTAL_SCORE,rubricTotal:rubricTotals[LEVEL.id],excluded:[...excludedSteps],duration,scores:state.scoreLog,errors:state.errorLog,completed:[...assessmentCompleted]};
   try{
-    localStorage.setItem('hg_assessment_result_'+LEVEL.id,JSON.stringify(result));
+    localStorage.setItem('hg_assessment_result_'+LEVEL.id+'_'+state.empNo,JSON.stringify(result));
     return true;
   }catch(e){ return false; }
 }

@@ -2973,7 +2973,7 @@ function bindSceneClicks(node){
         state.barriers++;
         AudioFX.click();
         el.classList.add('placed');
-        if(state.barriers>=3) setTimeout(()=>settleBarrier(scene), 260);
+        if(state.barriers>=3) scheduleStep(()=>settleBarrier(scene), 260);
         checkProtect(); renderActions(NODES[state.current]);
         return;
       }
@@ -3152,7 +3152,7 @@ function btnBarrier(){
   const el=[...scene.querySelectorAll('.barrier')].find(b=>!b.classList.contains('placed'));
   if(!el || state.barriers>=3) return;
   state.barriers++; el.classList.add('placed'); AudioFX.click();
-  if(state.barriers>=3) setTimeout(()=>settleBarrier(scene),260);
+  if(state.barriers>=3) scheduleStep(()=>settleBarrier(scene),260);
   checkProtect(); renderActions(NODES[state.current]);
 }
 function btnSticker(){
@@ -3231,7 +3231,7 @@ function bindKeyDrag(node){
       key.setAttribute('transform', baseT+' translate('+dx+','+dy+')');
       AudioFX.click();
       try{ localStorage.setItem('hg_key_seen','1'); }catch(e){}
-      setTimeout(()=>doKeyInsert(node),230);
+      scheduleStep(()=>doKeyInsert(node),230);
     }else{
       key.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';
       key.setAttribute('transform', baseT);
@@ -3423,7 +3423,7 @@ function setTrainingVisible(visible){
 function requestTrainingExit(){
   if(remediation){returnLearningSession();return;}
   if(state.finished){backHome();return;}
-  if(state.locked || KeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
+  if(state.locked || state.protectDone || KeyUX.busy || TKeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
   state.paused=true;
   state.pausedAt=Date.now();
   showModal(`<div class="modal exit-dialog" role="dialog" aria-modal="true" aria-labelledby="exitHeading">
@@ -3892,9 +3892,9 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa2"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa10"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa3"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa10"></script><script src="visual.js?v=1.23.20-integrated"></script>
 <script src="cinematic.js?v=1.23.20-qa4"></script>
-<script src="key-polish.js?v=1.23.20-qa10"></script>
+<script src="key-polish.js?v=1.23.20-qa11"></script>
 <script src="t-key.js?v=1.23.20-qa11"></script><script src="real-equipment.js?v=1.23.20-qa10"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
 <script src="results.js?v=1.23.20.1"></script>
 <script src="player.js?v=1.23.20-integrated"></script>
