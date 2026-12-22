@@ -89,7 +89,7 @@ test('第七关故障门两侧滑动门、固定门和应急门一致',()=>{
 test('续练不重抽，独立练习不提示，复盘仍有准确门号',()=>{
   start(1,19,'B','independent');
   assert.ok(!byId('learningStatus').textContent.includes('19B'));
-  run('saveProgress();backHome();resumeGame()');
+  run("saveProgress();backHome();$('empInput').value='100001';resumeGame()");
   assert.deepEqual(labels(),['19B','20B']);
   assert.ok(!byId('whoami').textContent.includes('19B'));
   run('finalizeTrainingResult()');
@@ -216,7 +216,7 @@ test('汇报顺序和草稿跨续练保留，不沿用到下一局',()=>{
     const input=doc.querySelector('#actions input');
     input.click();
     const saved=order();
-    run('backHome();resumeGame()');
+    run("backHome();$('empInput').value='100001';resumeGame()");
     assert.deepEqual(order(),saved);
     assert.equal(run('activeDoors.location'),'24B');
     start(5,1,'A',mode);
@@ -253,7 +253,7 @@ test('连续提交及转场时恢复只结算一次，旧按钮不能改新局',
   assert.equal(run('state.score'),2);
   assert.equal(run('state.scoreLog.length'),1);
   assert.equal(all('#actions input:enabled').length,0);
-  run('backHome();resumeGame()');
+  run("backHome();$('empInput').value='100001';resumeGame()");
   await Promise.resolve();
   assert.equal(run('state.current'),'1.2');
   assert.equal(run('state.score'),2);
@@ -395,4 +395,68 @@ test('8.7 只移除当前门内的提包，连续点击不会重复播放',()=>{
     w.matchMedia=media;
     run('backHome()');
   }
+});
+test('同一关按工号分别续练，空工号和其他工号不能恢复',()=>{
+  run('backHome()');
+  w.localStorage.clear();
+  start(2,15,'B','independent');
+  run("goTo('2.3');saveProgress();backHome()");
+  w.drawDoorCase=()=>({side:'A',number:6});
+  run("activateTraining('practice','100002','测试','local',null,'guided');goTo('2.4');backHome()");
+  for(const emp of ['', '10000', '100003']){
+    byId('empInput').value=emp;
+    run('refreshResume();resumeSavedProgress();resumeGame()');
+    assert.equal(byId('resumeBtn').hidden,true);
+    assert.equal(run('state.started'),false);
+  }
+  for(const [emp,step,door] of [['100001','2.3','15B'],['100002','2.4','6A']]){
+    byId('empInput').value=emp;
+    run('refreshResume();resumeSavedProgress()');
+    assert.equal(run('state.empNo'),emp);
+    assert.equal(run('state.current'),step);
+    assert.equal(run('activeDoors.location'),door);
+    run('backHome()');
+  }
+});
+
+test('旧页面退出、清除或重开不能覆盖新页面的存档',async()=>{
+  start(2,15,'B','independent');
+  run("goTo('2.3');saveProgress()");
+  const key=run('PROG_KEY'),storage=w.localStorage;
+  const newer=JSON.stringify({...JSON.parse(storage.getItem(key)),current:'2.4',revision:'new-tab'});
+  storage.setItem(key,newer);
+  w.dispatchEvent(new w.Event('pagehide'));
+  assert.equal(run('saveProgress()'),false);
+  assert.equal(run('removeTrainingProgress()'),false);
+  const confirm=w.confirm;
+  try{w.confirm=()=>true;await run('restart()');}finally{w.confirm=confirm;}
+  assert.equal(storage.getItem(key),newer);
+  storage.removeItem(key);
+  w.dispatchEvent(new w.Event('pagehide'));
+  assert.equal(storage.getItem(key),null);
+  run('backHome()');
+});
+
+test('旧版存档只迁移给原工号，恢复时更新版本并保留现场',()=>{
+  w.localStorage.clear();
+  start(2,9,'B','guided');
+  run("goTo('2.3');saveProgress();backHome()");
+  const storage=w.localStorage,key=run('PROG_KEY'),legacy=run('LEVEL.progKey');
+  const old=JSON.parse(storage.getItem(key));
+  delete old.revision;
+  storage.setItem(legacy,JSON.stringify(old));
+  storage.removeItem(key);
+  byId('empInput').value='100002';
+  run('resumeSavedProgress()');
+  assert.equal(run('state.started'),false);
+  assert.ok(storage.getItem(legacy));
+  byId('empInput').value='100001';
+  run('resumeSavedProgress()');
+  assert.equal(run('activeDoors.location'),'9B');
+  assert.equal(storage.getItem(legacy),null);
+  const first=JSON.parse(storage.getItem(key)).revision;
+  assert.ok(first);
+  run('backHome();resumeSavedProgress()');
+  assert.notEqual(JSON.parse(storage.getItem(key)).revision,first);
+  run('backHome()');
 });
