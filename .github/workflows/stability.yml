@@ -1,0 +1,27 @@
+name: Stability
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [feat/stability-checks]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund jsdom@26.1.0
+      - run: node --test tests/door-case.test.cjs tests/routes.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backend/requirements.txt httpx==0.28.1
+      - run: python -m unittest discover -s tests -v
+      - run: python tests/load_cohort.py

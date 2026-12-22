@@ -106,7 +106,7 @@
 <link rel="stylesheet" href="cinematic.css?v=1.23.20">
 <link rel="stylesheet" href="key-polish.css?v=1.23.20">
 <link rel="stylesheet" href="t-key.css?v=1.23.20">
-<link rel="stylesheet" href="real-equipment.css?v=1.23.20"><link rel="stylesheet" href="training-plus.css?v=1.23.20"><link rel="stylesheet" href="results.css?v=1.23.20">
+<link rel="stylesheet" href="real-equipment.css?v=1.23.20-qa10"><link rel="stylesheet" href="training-plus.css?v=1.23.20"><link rel="stylesheet" href="results.css?v=1.23.20">
 <link rel="stylesheet" href="player.css?v=1.23.20-mobile1">
 <link rel="stylesheet" href="home.css?v=1.23.20">
 </head>
@@ -123,8 +123,8 @@
     <section class="home-level">
       <div class="lv-stage">
       <div class="lv-carousel" id="levelCarousel" role="group" aria-label="选择关卡" tabindex="0" onscroll="onLevelScroll(this)">
-        <button type="button" class="lv-tile lv-carousel-item" data-level="L1" data-name="门无法关闭" data-sub="4A 站台门无法关闭（FAM 模式）" aria-pressed="true" aria-label="第1关 门无法关闭，4A 站台门无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第1关</span><b class="lv-name">门无法关闭</b><i class="level-complete" hidden></i></button>
-        <button type="button" class="lv-tile lv-carousel-item" data-level="L2" data-name="门无法打开" data-sub="4A 站台门无法打开（FAM 模式）" aria-pressed="false" aria-label="第2关 门无法打开，4A 站台门无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第2关</span><b class="lv-name">门无法打开</b><i class="level-complete" hidden></i></button>
+        <button type="button" class="lv-tile lv-carousel-item" data-level="L1" data-name="门无法关闭" data-sub="单扇站台门无法关闭（FAM 模式）" aria-pressed="true" aria-label="第1关 门无法关闭，单扇站台门无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第1关</span><b class="lv-name">门无法关闭</b><i class="level-complete" hidden></i></button>
+        <button type="button" class="lv-tile lv-carousel-item" data-level="L2" data-name="门无法打开" data-sub="单扇站台门无法打开（FAM 模式）" aria-pressed="false" aria-label="第2关 门无法打开，单扇站台门无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第2关</span><b class="lv-name">门无法打开</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L3" data-name="多扇门无法关闭" data-sub="三扇及以上（含整侧）无法关闭（FAM 模式）" aria-pressed="false" aria-label="第3关 多扇门无法关闭，三扇及以上（含整侧）无法关闭（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h16v18H4zM12 3v18m-6-9h3m6 0h3"/></svg></span><span class="lv-no">第3关</span><b class="lv-name">多扇门无法关闭</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L4" data-name="多扇门无法打开" data-sub="三扇及以上（含整侧）无法打开（FAM 模式）" aria-pressed="false" aria-label="第4关 多扇门无法打开，三扇及以上（含整侧）无法打开（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 21V3h16v18M4 4l5 3v11l-5 3m16-17-5 3v11l5 3"/></svg></span><span class="lv-no">第4关</span><b class="lv-name">多扇门无法打开</b><i class="level-complete" hidden></i></button>
         <button type="button" class="lv-tile lv-carousel-item" data-level="L5" data-name="间隙探测报警" data-sub="间隙探测装置报警及夹人夹物（FAM 模式）" aria-pressed="false" aria-label="第5关 间隙探测报警，间隙探测装置报警及夹人夹物（FAM 模式）" onclick="setLevel(this.dataset.level)"><span class="lv-icon"><svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.3 4 3 17a2 2 0 0 0 1.7 3h14.6a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0ZM12 9v4m0 3h.01"/></svg></span><span class="lv-no">第5关</span><b class="lv-name">间隙探测报警</b><i class="level-complete" hidden></i></button>
@@ -136,7 +136,7 @@
       <button type="button" class="lv-arrow" data-step="1" aria-label="下一关" onclick="stepLevel(1)">›</button>
       </div>
       <div class="lv-dots"><button type="button" class="lv-dot" data-goto="L1" aria-label="第1关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L2" aria-label="第2关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L3" aria-label="第3关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L4" aria-label="第4关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L5" aria-label="第5关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L6" aria-label="第6关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L7" aria-label="第7关" onclick="setLevel(this.dataset.goto)"><i></i></button><button type="button" class="lv-dot" data-goto="L8" aria-label="第8关" onclick="setLevel(this.dataset.goto)"><i></i></button></div>
-      <p id="startSub" class="sr-only">4A 站台门无法关闭（FAM 模式）</p>
+      <p id="startSub" class="sr-only">单扇站台门无法关闭（FAM 模式）</p>
       <div class="home-pills">
         <span class="tag" id="chipTotal">满分 17</span>
         <span class="tag" id="chipTime">3–4 分钟</span>
@@ -228,9 +228,43 @@
 
 <script>
 const AudioFX = (() => {
-  let ctx = null;
+  let ctx = null, air = null, lastClose = -1;
+  // 仅站台镜头播放低频通风底声。切走时淡出并释放音源。
+  function syncAir(){
+    const visible = !document.hidden && !$('trainingMain').hidden && !$('modalLayer').childElementCount &&
+      !state.failed && !state.finished && $('scene').querySelector('.rf-station');
+    if(!visible){
+      if(air){
+        air.gain.gain.setTargetAtTime(0,ctx.currentTime,.035);
+        air.source.stop(ctx.currentTime+.18);
+        air=null;
+      }
+      return;
+    }
+    if(air || ctx?.state!=='running' || !ctx.createBiquadFilter) return;
+    const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
+    const samples=buffer.getChannelData(0);
+    for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+    source.buffer=buffer;
+    source.loop=true;
+    filter.type='lowpass';
+    filter.frequency.value=460;
+    gain.gain.value=0;
+    gain.gain.setTargetAtTime(.012,ctx.currentTime,.18);
+    source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    source.start();
+    air={source,gain};
+  }
+  const observer=new MutationObserver(syncAir);
+  observer.observe(document.getElementById('scene'),{childList:true});
+  observer.observe(document.getElementById('modalLayer'),{childList:true});
+  observer.observe(document.getElementById('trainingMain'),{attributes:true,attributeFilter:['hidden']});
+  document.addEventListener('visibilitychange',syncAir);
+  window.addEventListener('pageshow',syncAir);
   function ensure(){
     if(!ctx){ try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ ctx = null; } }
+    if(ctx && !ctx.onstatechange) ctx.onstatechange=syncAir;
     if(ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) ctx.resume()?.catch(()=>{});
     return ctx;
   }
@@ -245,6 +279,11 @@ const AudioFX = (() => {
   }
   return {
     unlock: ensure,
+    closing(){
+      if(document.hidden || ctx?.state!=='running' || ctx.currentTime-lastClose<.25) return;
+      lastClose=ctx.currentTime;
+      tone(1046,.24,'sine',.032);
+    },
     doorAlarm(){
       if(!ctx || ctx.state!=='running') return null;
       const oscillator=ctx.createOscillator();
@@ -1184,10 +1223,10 @@ const NODES_L2 = {
     desc:'列车停稳、车门已开，看清哪几扇站台门没有跟着打开，再在下方选你的第一步。',
     brief:'列车到站停稳，车门与站台门联动开启。',
     actions:[
-      {id:'judge_and_go',label:'判断为 4A 站台门无法打开，立即赶往 PSL 盘',correct:true,next:'2.2',feedback:'判断正确，已赶往 PSL 盘'}
+      {id:'judge_and_go',label:'判断为单扇站台门无法打开，立即赶往 PSL 盘',correct:true,next:'2.2',feedback:'判断正确，已赶往 PSL 盘'}
     ]},
   '2.2':{type:'report',title:'车控室通话',scene:'door_stuck',score:2,limit:40,
-    desc:'把现象说清楚：上行还是下行、哪几扇门、门体什么状态、门头灯亮不亮。勾选后提交。',
+    desc:'把现象说清楚：运行方向、哪几扇门、门体什么状态、门头灯亮不亮。勾选后提交。',
     brief:'车控室在等你回话。',
     items:[
       {id:'direction',label:'上行（或下行）',ok:true},
@@ -1323,7 +1362,7 @@ const NODES_L3 = {
     desc:'看现场：8 道滑动门全部停在开启位置，关不上。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车停站，站台门本该关闭，门体却都停在开启位置。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–8A 站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为多扇站台门无法关闭，立即赶往最近的 PSL 盘',correct:true,next:'3.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只是个别门没关好，处理那一扇就行',correct:false,feedback:''},
       {id:'wait',label:'先在原地等下一趟车自己恢复',correct:false,feedback:''}
     ]},
@@ -1684,7 +1723,7 @@ const NODES_L4 = {
     desc:'看现场：8 道滑动门全停在关闭位，车门开着却出不去。先判断故障范围，再赶往最近的 PSL 盘。',
     brief:'列车已停站，车门开着，站台门仍全部关闭。',
     actions:[
-      {id:'judge_all',label:'判断为 1A–8A 站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
+      {id:'judge_all',label:'判断为多扇站台门无法打开，立即赶往最近的 PSL 盘',correct:true,next:'4.2',feedback:'判断正确，已赶往 PSL 盘'},
       {id:'judge_one',label:'只处理其中一扇门',correct:false,feedback:''},
       {id:'wait',label:'等站务通知再说',correct:false,feedback:''}
     ]},
@@ -1844,9 +1883,9 @@ const MANUAL_L4 = [
 const NODES_L5 = {
   '5.1':{type:'scene',title:'站台门异常',scene:'l5_stuck',score:1,limit:20,
     desc:'间隙探测器报警、4A 门缝卡着东西：判断位置后立即赶往现场。',
-    brief:'4A 站台门门缝里卡着东西，乘客还站在门边。',
+    brief:'一扇站台门的门缝里卡着东西，乘客还站在门边。',
     actions:[
-      {id:'go_scene',label:'判断为 4A 站台门间隙探测报警、有夹人夹物，立即赶往现场',correct:true,next:'5.2',feedback:'判断正确，已赶往现场'},
+      {id:'go_scene',label:'判断为站台门间隙探测报警、有夹人夹物，立即赶往现场',correct:true,next:'5.2',feedback:'判断正确，已赶往现场'},
       {id:'wait',label:'先在车控室看看情况',correct:false,feedback:''},
       {id:'close',label:'直接按联动关门试试',correct:false,feedback:''}
     ]},
@@ -1858,7 +1897,7 @@ const NODES_L5 = {
       {id:'door',label:'4A 站台门',ok:true},
       {id:'type',label:'报警类型：间隙探测报警',ok:true},
       {id:'pinch',label:'有夹人夹物',ok:true},
-      {id:'other',label:'只有 12A 门异常',ok:false},
+      {id:'other',label:'只有 3A 门异常',ok:false},
       {id:'none',label:'无夹人夹物，只是误报',ok:false},
       {id:'closed',label:'门体已经关闭',ok:false}
     ],
@@ -2005,9 +2044,9 @@ const MANUAL_L5 = [
 const NODES_L6 = {
   '6.1':{type:'scene',title:'站台门异常',scene:'ed_open',score:1,limit:20,
     desc:'E1 应急门左扇敞开着关不上。先判断故障、通知车控室，然后赶往这道应急门。',
-    brief:'列车还没进站，E1 应急门左扇敞着，关不上。',
+    brief:'列车还没进站，应急门左扇敞着，关不上。',
     actions:[
-      {id:'judge_ed',label:'判断为 E1 应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
+      {id:'judge_ed',label:'判断为应急门故障，立即赶往应急门处',correct:true,next:'6.2',feedback:'判断正确，已赶往应急门'},
       {id:'judge_sd',label:'判断为滑动门故障，去 PSL 盘',correct:false,feedback:''},
       {id:'ignore',label:'等列车进站再说',correct:false,feedback:''}
     ]},
@@ -2115,9 +2154,9 @@ const MANUAL_L6 = [
 const NODES_L7 = {
   '7.1':{type:'scene',title:'站台门状态',scene:'br_broken',score:1,limit:20,
     desc:'4A 站台门玻璃裂了，碎片掉在轨面上。先判断是什么故障，再赶往这道门。',
-    brief:'4A 站台门的玻璃裂开了，下面的轨面上有碎渣。',
+    brief:'一扇站台门的玻璃裂开了，下面的轨面上有碎渣。',
     actions:[
-      {id:'judge_break',label:'判断为 4A 站台门玻璃破裂，立即赶往该门处',correct:true,next:'7.2',feedback:'判断正确，已赶往故障门'},
+      {id:'judge_break',label:'判断为站台门玻璃破裂，立即赶往该门处',correct:true,next:'7.2',feedback:'判断正确，已赶往故障门'},
       {id:'judge_lamp',label:'判断为门头灯故障，先记下来',correct:false,feedback:''},
       {id:'wait',label:'等保洁过来看一下',correct:false,feedback:''}
     ]},
@@ -2275,7 +2314,7 @@ const MANUAL_L7 = [
 const NODES_L8 = {
   '8.1':{type:'scene',title:'列车状态',scene:'in_stopped',score:1,limit:25,
     desc:'列车在站台中部紧急制动停车，4A 门半开，间隙探测器报警。先判断再汇报。',
-    brief:'列车停在站台中间不动了，4A 门半开。',
+    brief:'列车停在站台中间不动了，一扇站台门半开。',
     actions:[
       {id:'judge_ingress',label:'判断为进出站过程中站台门故障，立即汇报行车值班员',correct:true,next:'8.2',feedback:'判断正确，已汇报'},
       {id:'judge_normal',label:'判断为正常停车，等列车自己走',correct:false,feedback:''},
@@ -2412,7 +2451,7 @@ const LEVELS = {
   L1:{
     id:'L1', no:1, name:'第1关', ready:true,
     title:'明珠广场区域站站台门处置流程',
-    subtitle:'4A 站台门无法关闭（FAM 模式）',
+    subtitle:'单扇站台门无法关闭（FAM 模式）',
     fullTitle:'4A 站台门无法关闭（FAM）',
     start:'1.1', total:17, steps:10, range:'3–4 分钟',
     timeLimit:210,
@@ -2425,7 +2464,7 @@ const LEVELS = {
   L2:{
     id:'L2', no:2, name:'第2关', ready:true,
     title:'明珠广场区域站站台门处置流程',
-    subtitle:'4A 站台门无法打开（FAM 模式）',
+    subtitle:'单扇站台门无法打开（FAM 模式）',
     fullTitle:'4A 站台门无法打开（FAM）',
     start:'2.1', total:17, steps:10, range:'3–4 分钟',
     timeLimit:210,
@@ -2934,7 +2973,7 @@ function bindSceneClicks(node){
         state.barriers++;
         AudioFX.click();
         el.classList.add('placed');
-        if(state.barriers>=3) setTimeout(()=>settleBarrier(scene), 260);
+        if(state.barriers>=3) scheduleStep(()=>settleBarrier(scene), 260);
         checkProtect(); renderActions(NODES[state.current]);
         return;
       }
@@ -3040,7 +3079,7 @@ function renderPTT(node, act, append){
   const box=document.createElement('div'); box.className='ptt-box';
   box.innerHTML = `<button class="ptt" type="button" aria-label="按住说话">${pttSvg()}</button>
     <div class="ptt-hint">按住机身左侧 PTT 键说话，松手发送</div>
-    <div class="ptt-status">待机</div>`;
+    <div class="ptt-status" role="status" aria-live="polite">待机</div>`;
   wrap.appendChild(box);
   const btn=box.querySelector('.ptt'), st=box.querySelector('.ptt-status');
   let owner=null, sent=false, t0=0;
@@ -3050,7 +3089,7 @@ function renderPTT(node, act, append){
     AudioFX.ptt(pressed);
   };
   const start=input=>{
-    if(owner!==null||sent||state.locked||state.failed||state.finished) return;
+    if(owner!==null||sent||state.locked||state.failed||state.finished||document.hidden||!btn.isConnected) return;
     cancelActivePTT?.();
     owner=input;
     cancelActivePTT=cancel;
@@ -3078,8 +3117,10 @@ function renderPTT(node, act, append){
   btn.addEventListener('pointerup',e=>{ if(e.isPrimary){e.preventDefault();end(e.pointerId);} });
   const cancel=()=>{
     if(owner===null) return;
+    const pointer=owner;
     setTalking(false);
-    st.textContent='待机';
+    if(typeof pointer==='number'&&btn.hasPointerCapture?.(pointer))btn.releasePointerCapture(pointer);
+    st.textContent='通话中断，未发送，请重新按住说话';
   };
   const cancelPointer=e=>{if(owner===e.pointerId)cancel();};
   btn.addEventListener('pointercancel',cancelPointer);
@@ -3111,7 +3152,7 @@ function btnBarrier(){
   const el=[...scene.querySelectorAll('.barrier')].find(b=>!b.classList.contains('placed'));
   if(!el || state.barriers>=3) return;
   state.barriers++; el.classList.add('placed'); AudioFX.click();
-  if(state.barriers>=3) setTimeout(()=>settleBarrier(scene),260);
+  if(state.barriers>=3) scheduleStep(()=>settleBarrier(scene),260);
   checkProtect(); renderActions(NODES[state.current]);
 }
 function btnSticker(){
@@ -3190,7 +3231,7 @@ function bindKeyDrag(node){
       key.setAttribute('transform', baseT+' translate('+dx+','+dy+')');
       AudioFX.click();
       try{ localStorage.setItem('hg_key_seen','1'); }catch(e){}
-      setTimeout(()=>doKeyInsert(node),230);
+      scheduleStep(()=>doKeyInsert(node),230);
     }else{
       key.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';
       key.setAttribute('transform', baseT);
@@ -3357,6 +3398,7 @@ function backHome(){
   clearInterval(window.__hgTimer);
   clearToast();
   stepEpoch++;
+  activeDoors=null; NODES=LEVEL.nodes;
   state=freshState(state.mode);
   setTrainingVisible(false);
   setMode(state.mode);
@@ -3381,7 +3423,7 @@ function setTrainingVisible(visible){
 function requestTrainingExit(){
   if(remediation){returnLearningSession();return;}
   if(state.finished){backHome();return;}
-  if(state.locked || KeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
+  if(state.locked || state.protectDone || KeyUX.busy || TKeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
   state.paused=true;
   state.pausedAt=Date.now();
   showModal(`<div class="modal exit-dialog" role="dialog" aria-modal="true" aria-labelledby="exitHeading">
@@ -3399,6 +3441,13 @@ function requestTrainingExit(){
 }
 
 function exitTraining(save){
+  try{
+    if(progressChanged()){
+      backHome();
+      $('loginTip').textContent='其他页面已更新或结束本局，已保留最新进度。';
+      return;
+    }
+  }catch(e){ /* 存储不可用时保留原有错误提示 */ }
   const success=save?saveProgress():removeTrainingProgress();
   if(!success){
     $('exitStatus').textContent=save?'无法保存进度，请检查浏览器存储。':'无法清除本局进度，请检查浏览器存储。';
@@ -3482,11 +3531,45 @@ function reportProgress(){
         step:state.current,score:state.score})}).catch(()=>{});
   }catch(e){}
 }
+// 存档使用工号和关卡定位。每个页面只能更新自己最后读写的版本。
+let progressSlot=null;
+function progressKey(level,emp){
+  return level.progKey+'_'+emp;
+}
+function storedProgress(level,emp){
+  if(!/^\d{6}$/.test(emp)) return null;
+  const key=progressKey(level,emp);
+  const raw=localStorage.getItem(key);
+  if(raw!==null) return {key,raw,legacy:false};
+  // 旧版每关只有一个存档，仅允许原工号迁移。
+  const old=localStorage.getItem(level.progKey);
+  if(old){
+    try{
+      if(JSON.parse(old)?.empNo===emp) return {key,raw:old,legacy:true};
+    }catch(e){ /* 忽略损坏的旧存档 */ }
+  }
+  return {key,raw:null,legacy:false};
+}
+function progressChanged(emp=state.empNo){
+  if(!progressSlot || progressSlot.key!==progressKey(LEVEL,emp)) return true;
+  return storedProgress(LEVEL,emp).raw!==progressSlot.raw;
+}
+function writeProgress(data,emp=state.empNo){
+  if(progressChanged(emp)) return false;
+  const raw=JSON.stringify(data);
+  localStorage.setItem(progressSlot.key,raw);
+  if(progressSlot.legacy && localStorage.getItem(LEVEL.progKey)===progressSlot.raw){
+    localStorage.removeItem(LEVEL.progKey);
+  }
+  progressSlot={key:progressSlot.key,raw,legacy:false};
+  return true;
+}
 function saveProgress(){
   if(!state.started || state.finished || remediation) return false;
   try{
     const now=Date.now();
-    localStorage.setItem(PROG_KEY, JSON.stringify({
+    return writeProgress({
+      revision:state.progressRevision,
       level:LEVEL.id,current:state.current,score:state.score,errors:state.errors,
       scoreLog:state.scoreLog,errorLog:state.errorLog,empNo:state.empNo,name:state.name,token:state.token,
       attemptId:state.attemptId,startTime:state.startTime,pausedMs:(state.pausedMs||0)+(state.pausedAt?now-state.pausedAt:0),
@@ -3497,27 +3580,29 @@ function saveProgress(){
       barrierSlots:state.barrierSlots,
       assessmentCompleted:[...assessmentCompleted],debrisLeft:state.debrisDeadline?Math.max(0,state.debrisDeadline-(state.pausedAt||now)):null,
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
-      sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
-    }));
-    return true;
+      reportDraft:state.reportDraft?.step===state.current?state.reportDraft:null,
+      doorCase:state.doorCase,sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
+    });
   }catch(e){return false;}
 }
 
-function readTrainingProgress(level){
+function readTrainingProgress(level, snapshot){
   try{
-    const progress=JSON.parse(localStorage.getItem(level.progKey)||'null');
-    if(progress?.ruleset===RULESET_VERSION && progress.empNo &&
+    const emp=$('empInput').value.trim();
+    const slot=snapshot || storedProgress(level,emp);
+    if(!slot?.raw) return null;
+    const progress=JSON.parse(slot.raw);
+    if(progress?.ruleset===RULESET_VERSION && progress.empNo===emp &&
        progress.current?.startsWith(level.no+'.')) return progress;
   }catch(e){}
   return null;
 }
 
 function latestTrainingProgress(){
-  const entered=$('empInput').value.trim();
   let latest=null;
   for(const level of Object.values(LEVELS)){
     const progress=readTrainingProgress(level);
-    if(!progress || (entered && progress.empNo!==entered)) continue;
+    if(!progress) continue;
     const at=progress.savedAt||progress.startTime||0;
     if(!latest || at>latest.at) latest={level,progress,at};
   }
@@ -3526,8 +3611,7 @@ function latestTrainingProgress(){
 
 function resumableTrainingProgress(){
   const progress=readTrainingProgress(LEVEL);
-  const entered=$('empInput').value.trim();
-  if(progress && (!entered || entered===progress.empNo)) return {level:LEVEL,progress};
+  if(progress) return {level:LEVEL,progress};
   return latestTrainingProgress();
 }
 
@@ -3536,7 +3620,6 @@ function resumeSavedProgress(){
   const saved=resumableTrainingProgress();
   if(!saved) return refreshResume();
   AudioFX.unlock();
-  $('empInput').value=saved.progress.empNo;
   $('loginTip').textContent='';
   setLevel(saved.level.id);
   resumeGame();
@@ -3547,11 +3630,14 @@ function resumeGame(){
   if(!p){ return; }
   const typed=($('empInput').value||'').trim();
   const tip=$('loginTip');
-  if(typed && typed!==p.empNo){
+  if(!typed || typed!==p.empNo){
     if(tip) tip.textContent='这是工号 '+p.empNo+' 的未完成进度，不能用工号 '+typed+' 继续';
     return;
   }
+  state.progressRevision=p.revision;
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
+  applyDoorCase(p.doorCase);
+  state.reportDraft=p.reportDraft||null;
   state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();
@@ -3578,7 +3664,7 @@ function resumeGame(){
   }
   setTrainingVisible(true);
   setMode(state.mode);
-  $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+LEVEL.fullTitle;
+  $('whoami').textContent=state.empNo+(state.name?(' · '+state.name):'')+' · '+caseTitle();
   state.levelLeft=LEVEL.timeLimit||0; render(); startTimer();
   // 转场中的考核已判分（含零分）。用当前场景重算去向，避免恢复后重复答题。
   if(p.transitionPending===true || advance){
@@ -3628,7 +3714,7 @@ async function restart(){
   if(state.started && !state.finished && !confirm('确定重开？这一局的进度会丢失（已保存的最好成绩不受影响）')) return;
   const owner=state;
   if(owner.token==='local' || owner.mode==='exam'){
-    activateTraining(owner.mode, owner.empNo, owner.name, owner.token, null, owner.practiceStyle);
+    activateTraining(owner.mode, owner.empNo, owner.name, owner.token, null, owner.practiceStyle, progressSlot);
     return;
   }
   trainingConnectionPending=true;
@@ -3646,7 +3732,7 @@ async function restart(){
       if(owner!==state) return;
       attempt=await openPracticeAttempt(owner.empNo, token);
     }
-    if(owner===state) activateTraining(owner.mode, owner.empNo, name, token, attempt, owner.practiceStyle);
+    if(owner===state) activateTraining(owner.mode, owner.empNo, name, token, attempt, owner.practiceStyle, progressSlot);
   }catch(error){
     if(owner===state){
       const message=error.message || '暂时无法开始新一局，请重试';
@@ -3719,7 +3805,7 @@ function showManual(){
   layer.innerHTML=`
     <div class="manual" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
       <h3 id="manualTitle" tabindex="-1">${LEVEL.manualTitle}</h3>
-      ${(LEVEL.manual||MANUAL).map(t=>`<div class="item">${t.replace(/^(\d+\.\d+)/,'<b>$1</b>')}</div>`).join('')}
+      ${(LEVEL.manual||MANUAL).map(doorTextForCase).map(t=>`<div class="item">${t.replace(/^(\d+\.\d+)/,'<b>$1</b>')}</div>`).join('')}
       <div class="close"><button class="ghost-btn" onclick="closeManual()">关闭</button></div>
     </div>`;
   layer.classList.add('show');
@@ -3771,20 +3857,38 @@ async function openPracticeAttempt(emp, token){
   return data.attempt_id;
 }
 
-function activateTraining(mode, emp, name, token, attemptId, practiceStyle){
+function newProgressRevision(){
+  return Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+}
+function activateTraining(mode, emp, name, token, attemptId, practiceStyle, expected){
+  let slot=null;
+  try{slot=storedProgress(LEVEL,emp);}catch(e){ /* 禁用存储时仍允许训练 */ }
+  if(expected && slot && (slot.key!==expected.key || slot.raw!==expected.raw)){
+    toast('其他页面已更新进度，请返回首页重新选择。','warn');
+    return;
+  }
+  progressSlot=slot;
+  PROG_KEY=progressKey(LEVEL,emp);
   closeModal();
   state=freshState(mode, emp, name, token, true);
+  state.progressRevision=newProgressRevision();
   state.attemptId=attemptId;
+  applyDoorCase(drawDoorCase(LEVEL.id));
   if(practiceStyle) state.practiceStyle=practiceStyle;
   setTrainingVisible(true);
   setMode(mode);
-  $('whoami').textContent=emp+(name?' · '+name:'')+' · '+LEVEL.fullTitle;
+  $('whoami').textContent=emp+(name?' · '+name:'')+' · '+caseTitle();
   state.levelLeft=LEVEL.timeLimit||0;
   reportProgress(); render(); startTimer(); saveProgress();
 }
 
 function removeTrainingProgress(){
-  try{ localStorage.removeItem(PROG_KEY); return true; }catch(e){return false;}
+  try{
+    if(progressChanged()) return false;
+    localStorage.removeItem(progressSlot.key);
+    progressSlot.raw=null;
+    return true;
+  }catch(e){return false;}
 }
 
 async function startGame(btn){
@@ -3794,7 +3898,8 @@ async function startGame(btn){
   const tip=$('loginTip');
   if(!/^\d{6}$/.test(emp)){ tip.textContent='工号应为 6 位数字'; return; }
   tip.textContent='';
-  let prev=null; try{ prev=JSON.parse(localStorage.getItem(PROG_KEY)||'null'); }catch(e){}
+  let expected=null; try{expected=storedProgress(LEVEL,emp);}catch(e){}
+  const prev=readTrainingProgress(LEVEL,expected);
   if(prev?.empNo && !confirm(LEVEL.name+'已有工号 '+prev.empNo+' 的未完成进度。新一局启动后会覆盖该存档，确定开始吗？')) return;
   AudioFX.unlock();
   trainingConnectionPending=true;
@@ -3805,10 +3910,10 @@ async function startGame(btn){
   try{
     const login=await postTraining('/enter',{emp_no:emp,name:nm||null});
     const attempt=mode==='practice'?await openPracticeAttempt(login.emp_no,login.token):null;
-    activateTraining(mode,login.emp_no,login.name||'',login.token,attempt);
+    activateTraining(mode,login.emp_no,login.name||'',login.token,attempt,undefined,expected);
   }catch(error){
     if(!prev && location.protocol==='file:' && (error.name==='TypeError' || error.name==='AbortError')){
-      activateTraining(mode,emp,nm,'local',null);
+      activateTraining(mode,emp,nm,'local',null,undefined,expected);
       toast('未连接成绩服务器，已进入本地'+(mode==='exam'?'考核':'练习'),'warn');
     }else{
       tip.textContent=error.name==='AbortError'?'连接超时，请重试':error.message||'网络错误，请重试';
@@ -3846,12 +3951,33 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa2"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa9"></script><script src="visual.js?v=1.23.20-integrated"></script>
-<script src="cinematic.js?v=1.23.20-qa4"></script>
-<script src="key-polish.js?v=1.23.20-qa8"></script>
-<script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-qa9"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
-<script src="results.js?v=1.23.20.1"></script>
-<script src="player.js?v=1.23.20-integrated"></script>
+<script src="improvements.js?v=1.23.20-qa12"></script><script src="assessment.js?v=1.23.20-qa3"></script><script src="learning.js?v=1.23.20-qa12"></script><script src="simulation.js?v=1.23.20-qa10"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="cinematic.js?v=1.23.20-qa12"></script>
+<script src="key-polish.js?v=1.23.20-qa11"></script>
+<script src="t-key.js?v=1.23.20-qa11"></script><script src="real-equipment.js?v=1.23.20-qa10"></script><script src="all-equipment.js?v=1.23.20-qa12"></script><script src="training-plus.js?v=1.23.20-qa12"></script>
+<script src="results.js?v=1.23.20-qa12"></script>
+<script src="player.js?v=1.23.20-qa12"></script>
+<script src="door-case.js?v=1.23.20"></script>
+<script>
+// 在所有续练扩展读取存档前核对工号，并让旧页面的保存和清除操作失效。
+const resumeWithExtensions=resumeGame;
+resumeGame=function(){
+  if(state.started) return;
+  try{
+    const slot=storedProgress(LEVEL,$('empInput').value.trim());
+    const p=readTrainingProgress(LEVEL,slot);
+    if(!p) return refreshResume();
+    progressSlot=slot;
+    PROG_KEY=progressSlot.key;
+    const updated={...p,revision:newProgressRevision()};
+    if(!writeProgress(updated,p.empNo)) return refreshResume();
+  }catch(e){
+    $('loginTip').textContent='无法读取或更新存档，请检查浏览器存储。';
+    return;
+  }
+  resumeWithExtensions();
+};
+</script>
 </body>
 </html>
 
