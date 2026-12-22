@@ -3441,6 +3441,13 @@ function requestTrainingExit(){
 }
 
 function exitTraining(save){
+  try{
+    if(progressChanged()){
+      backHome();
+      $('loginTip').textContent='其他页面已更新或结束本局，已保留最新进度。';
+      return;
+    }
+  }catch(e){ /* 存储不可用时保留原有错误提示 */ }
   const success=save?saveProgress():removeTrainingProgress();
   if(!success){
     $('exitStatus').textContent=save?'无法保存进度，请检查浏览器存储。':'无法清除本局进度，请检查浏览器存储。';
@@ -3524,11 +3531,45 @@ function reportProgress(){
         step:state.current,score:state.score})}).catch(()=>{});
   }catch(e){}
 }
+// 存档使用工号和关卡定位。每个页面只能更新自己最后读写的版本。
+let progressSlot=null;
+function progressKey(level,emp){
+  return level.progKey+'_'+emp;
+}
+function storedProgress(level,emp){
+  if(!/^\d{6}$/.test(emp)) return null;
+  const key=progressKey(level,emp);
+  const raw=localStorage.getItem(key);
+  if(raw!==null) return {key,raw,legacy:false};
+  // 旧版每关只有一个存档，仅允许原工号迁移。
+  const old=localStorage.getItem(level.progKey);
+  if(old){
+    try{
+      if(JSON.parse(old)?.empNo===emp) return {key,raw:old,legacy:true};
+    }catch(e){ /* 忽略损坏的旧存档 */ }
+  }
+  return {key,raw:null,legacy:false};
+}
+function progressChanged(emp=state.empNo){
+  if(!progressSlot || progressSlot.key!==progressKey(LEVEL,emp)) return true;
+  return storedProgress(LEVEL,emp).raw!==progressSlot.raw;
+}
+function writeProgress(data,emp=state.empNo){
+  if(progressChanged(emp)) return false;
+  const raw=JSON.stringify(data);
+  localStorage.setItem(progressSlot.key,raw);
+  if(progressSlot.legacy && localStorage.getItem(LEVEL.progKey)===progressSlot.raw){
+    localStorage.removeItem(LEVEL.progKey);
+  }
+  progressSlot={key:progressSlot.key,raw,legacy:false};
+  return true;
+}
 function saveProgress(){
   if(!state.started || state.finished || remediation) return false;
   try{
     const now=Date.now();
-    localStorage.setItem(PROG_KEY, JSON.stringify({
+    return writeProgress({
+      revision:state.progressRevision,
       level:LEVEL.id,current:state.current,score:state.score,errors:state.errors,
       scoreLog:state.scoreLog,errorLog:state.errorLog,empNo:state.empNo,name:state.name,token:state.token,
       attemptId:state.attemptId,startTime:state.startTime,pausedMs:(state.pausedMs||0)+(state.pausedAt?now-state.pausedAt:0),
@@ -3541,26 +3582,27 @@ function saveProgress(){
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
       reportDraft:state.reportDraft?.step===state.current?state.reportDraft:null,
       doorCase:state.doorCase,sceneFacts:state.sceneFacts,operationJournal:state.operationJournal||[]
-    }));
-    return true;
+    });
   }catch(e){return false;}
 }
 
-function readTrainingProgress(level){
+function readTrainingProgress(level, snapshot){
   try{
-    const progress=JSON.parse(localStorage.getItem(level.progKey)||'null');
-    if(progress?.ruleset===RULESET_VERSION && progress.empNo &&
+    const emp=$('empInput').value.trim();
+    const slot=snapshot || storedProgress(level,emp);
+    if(!slot?.raw) return null;
+    const progress=JSON.parse(slot.raw);
+    if(progress?.ruleset===RULESET_VERSION && progress.empNo===emp &&
        progress.current?.startsWith(level.no+'.')) return progress;
   }catch(e){}
   return null;
 }
 
 function latestTrainingProgress(){
-  const entered=$('empInput').value.trim();
   let latest=null;
   for(const level of Object.values(LEVELS)){
     const progress=readTrainingProgress(level);
-    if(!progress || (entered && progress.empNo!==entered)) continue;
+    if(!progress) continue;
     const at=progress.savedAt||progress.startTime||0;
     if(!latest || at>latest.at) latest={level,progress,at};
   }
@@ -3569,8 +3611,7 @@ function latestTrainingProgress(){
 
 function resumableTrainingProgress(){
   const progress=readTrainingProgress(LEVEL);
-  const entered=$('empInput').value.trim();
-  if(progress && (!entered || entered===progress.empNo)) return {level:LEVEL,progress};
+  if(progress) return {level:LEVEL,progress};
   return latestTrainingProgress();
 }
 
@@ -3579,7 +3620,6 @@ function resumeSavedProgress(){
   const saved=resumableTrainingProgress();
   if(!saved) return refreshResume();
   AudioFX.unlock();
-  $('empInput').value=saved.progress.empNo;
   $('loginTip').textContent='';
   setLevel(saved.level.id);
   resumeGame();
@@ -3590,10 +3630,11 @@ function resumeGame(){
   if(!p){ return; }
   const typed=($('empInput').value||'').trim();
   const tip=$('loginTip');
-  if(typed && typed!==p.empNo){
+  if(!typed || typed!==p.empNo){
     if(tip) tip.textContent='这是工号 '+p.empNo+' 的未完成进度，不能用工号 '+typed+' 继续';
     return;
   }
+  state.progressRevision=p.revision;
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
   applyDoorCase(p.doorCase);
   state.reportDraft=p.reportDraft||null;
@@ -3673,7 +3714,7 @@ async function restart(){
   if(state.started && !state.finished && !confirm('确定重开？这一局的进度会丢失（已保存的最好成绩不受影响）')) return;
   const owner=state;
   if(owner.token==='local' || owner.mode==='exam'){
-    activateTraining(owner.mode, owner.empNo, owner.name, owner.token, null, owner.practiceStyle);
+    activateTraining(owner.mode, owner.empNo, owner.name, owner.token, null, owner.practiceStyle, progressSlot);
     return;
   }
   trainingConnectionPending=true;
@@ -3691,7 +3732,7 @@ async function restart(){
       if(owner!==state) return;
       attempt=await openPracticeAttempt(owner.empNo, token);
     }
-    if(owner===state) activateTraining(owner.mode, owner.empNo, name, token, attempt, owner.practiceStyle);
+    if(owner===state) activateTraining(owner.mode, owner.empNo, name, token, attempt, owner.practiceStyle, progressSlot);
   }catch(error){
     if(owner===state){
       const message=error.message || '暂时无法开始新一局，请重试';
@@ -3816,9 +3857,21 @@ async function openPracticeAttempt(emp, token){
   return data.attempt_id;
 }
 
-function activateTraining(mode, emp, name, token, attemptId, practiceStyle){
+function newProgressRevision(){
+  return Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+}
+function activateTraining(mode, emp, name, token, attemptId, practiceStyle, expected){
+  let slot=null;
+  try{slot=storedProgress(LEVEL,emp);}catch(e){ /* 禁用存储时仍允许训练 */ }
+  if(expected && slot && (slot.key!==expected.key || slot.raw!==expected.raw)){
+    toast('其他页面已更新进度，请返回首页重新选择。','warn');
+    return;
+  }
+  progressSlot=slot;
+  PROG_KEY=progressKey(LEVEL,emp);
   closeModal();
   state=freshState(mode, emp, name, token, true);
+  state.progressRevision=newProgressRevision();
   state.attemptId=attemptId;
   applyDoorCase(drawDoorCase(LEVEL.id));
   if(practiceStyle) state.practiceStyle=practiceStyle;
@@ -3830,7 +3883,12 @@ function activateTraining(mode, emp, name, token, attemptId, practiceStyle){
 }
 
 function removeTrainingProgress(){
-  try{ localStorage.removeItem(PROG_KEY); return true; }catch(e){return false;}
+  try{
+    if(progressChanged()) return false;
+    localStorage.removeItem(progressSlot.key);
+    progressSlot.raw=null;
+    return true;
+  }catch(e){return false;}
 }
 
 async function startGame(btn){
@@ -3840,7 +3898,8 @@ async function startGame(btn){
   const tip=$('loginTip');
   if(!/^\d{6}$/.test(emp)){ tip.textContent='工号应为 6 位数字'; return; }
   tip.textContent='';
-  let prev=null; try{ prev=JSON.parse(localStorage.getItem(PROG_KEY)||'null'); }catch(e){}
+  let expected=null; try{expected=storedProgress(LEVEL,emp);}catch(e){}
+  const prev=readTrainingProgress(LEVEL,expected);
   if(prev?.empNo && !confirm(LEVEL.name+'已有工号 '+prev.empNo+' 的未完成进度。新一局启动后会覆盖该存档，确定开始吗？')) return;
   AudioFX.unlock();
   trainingConnectionPending=true;
@@ -3851,10 +3910,10 @@ async function startGame(btn){
   try{
     const login=await postTraining('/enter',{emp_no:emp,name:nm||null});
     const attempt=mode==='practice'?await openPracticeAttempt(login.emp_no,login.token):null;
-    activateTraining(mode,login.emp_no,login.name||'',login.token,attempt);
+    activateTraining(mode,login.emp_no,login.name||'',login.token,attempt,undefined,expected);
   }catch(error){
     if(!prev && location.protocol==='file:' && (error.name==='TypeError' || error.name==='AbortError')){
-      activateTraining(mode,emp,nm,'local',null);
+      activateTraining(mode,emp,nm,'local',null,undefined,expected);
       toast('未连接成绩服务器，已进入本地'+(mode==='exam'?'考核':'练习'),'warn');
     }else{
       tip.textContent=error.name==='AbortError'?'连接超时，请重试':error.message||'网络错误，请重试';
@@ -3892,13 +3951,33 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa3"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa10"></script><script src="visual.js?v=1.23.20-integrated"></script>
-<script src="cinematic.js?v=1.23.20-qa4"></script>
+<script src="improvements.js?v=1.23.20-qa12"></script><script src="assessment.js?v=1.23.20-qa3"></script><script src="learning.js?v=1.23.20-qa12"></script><script src="simulation.js?v=1.23.20-qa10"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="cinematic.js?v=1.23.20-qa12"></script>
 <script src="key-polish.js?v=1.23.20-qa11"></script>
-<script src="t-key.js?v=1.23.20-qa11"></script><script src="real-equipment.js?v=1.23.20-qa10"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
-<script src="results.js?v=1.23.20.1"></script>
-<script src="player.js?v=1.23.20-integrated"></script>
+<script src="t-key.js?v=1.23.20-qa11"></script><script src="real-equipment.js?v=1.23.20-qa10"></script><script src="all-equipment.js?v=1.23.20-qa12"></script><script src="training-plus.js?v=1.23.20-qa12"></script>
+<script src="results.js?v=1.23.20-qa12"></script>
+<script src="player.js?v=1.23.20-qa12"></script>
 <script src="door-case.js?v=1.23.20"></script>
+<script>
+// 在所有续练扩展读取存档前核对工号，并让旧页面的保存和清除操作失效。
+const resumeWithExtensions=resumeGame;
+resumeGame=function(){
+  if(state.started) return;
+  try{
+    const slot=storedProgress(LEVEL,$('empInput').value.trim());
+    const p=readTrainingProgress(LEVEL,slot);
+    if(!p) return refreshResume();
+    progressSlot=slot;
+    PROG_KEY=progressSlot.key;
+    const updated={...p,revision:newProgressRevision()};
+    if(!writeProgress(updated,p.empNo)) return refreshResume();
+  }catch(e){
+    $('loginTip').textContent='无法读取或更新存档，请检查浏览器存储。';
+    return;
+  }
+  resumeWithExtensions();
+};
+</script>
 </body>
 </html>
 
