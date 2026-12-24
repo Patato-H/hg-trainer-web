@@ -234,7 +234,7 @@
 <div id="modalLayer"></div>
 <div id="manualLayer"></div>
 
-<script src="fixed-training.js?v=1"></script>
+<script src="fixed-training.js?v=2"></script>
 <script>
 const AudioFX = (() => {
   let ctx = null;
@@ -3568,6 +3568,8 @@ function resumeGame(){
   }
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
   state.cycleBusy=false;
+  state.practiceStyle=p.practiceStyle==='independent'?'independent':'guided';
+  state.learningHints=p.learningHints||[];
   state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();
@@ -3863,10 +3865,10 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-fixed1"></script><script src="assessment.js?v=1.23.20-fixed1"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-fixed1"></script><script src="visual.js?v=1.23.20-integrated"></script>
-<script src="cinematic.js?v=1.23.20-qa4"></script>
+<script src="improvements.js?v=1.23.20-fixed1"></script><script src="assessment.js?v=1.23.20-fixed1"></script><script src="learning.js?v=1.23.20-fixed2"></script><script src="simulation.js?v=1.23.20-fixed2"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="cinematic.js?v=1.23.20-fixed2"></script>
 <script src="key-polish.js?v=1.23.20-fixed1"></script>
-<script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-fixed1"></script><script src="all-equipment.js?v=1.23.20-fixed1"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
+<script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-fixed1"></script><script src="all-equipment.js?v=1.23.20-fixed2"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
 <script src="results.js?v=1.23.20-fixed1"></script>
 <script src="player.js?v=1.23.20-fixed1"></script>
 </body>

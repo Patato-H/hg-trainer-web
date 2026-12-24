@@ -111,7 +111,13 @@ goTo=function(id){
   showModal('<div class="modal"><h2>专项重练完成</h2><p>已练习 '+esc(remediation.plan.join(' → '))+'</p><p>本段失误 '+state.errors+' 次。原成绩、错误记录及考核结果未改动。</p><button onclick="returnLearningSession()">返回原成绩或进度</button><button class="ghost" onclick="startLearningSegment(\''+remediation.plan[remediation.plan.length-1]+'\')">再练一遍</button></div>');
 };
 const learningBaseResume=resumeGame;
-resumeGame=function(){let p;try{p=JSON.parse(localStorage.getItem(PROG_KEY)||'null');}catch(e){return;}learningBaseResume();if(!state.started||!p)return;state.practiceStyle=p.practiceStyle==='independent'?'independent':'guided';state.learningHints=p.learningHints||[];if(state.mode==='practice')selectedPracticeStyle=state.practiceStyle;render();applyAssessmentClock();};
+resumeGame=function(){
+  // 恢复练习方式后只渲染一次，二次 render 会取消刚启动的乘降计时。
+  learningBaseResume();
+  if(!state.started)return;
+  if(state.mode==='practice')selectedPracticeStyle=state.practiceStyle;
+  applyAssessmentClock();
+};
 const learningBaseReport=renderReport;
 renderReport=function(node,wrap){
   learningBaseReport(node,wrap);

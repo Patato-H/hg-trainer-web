@@ -208,6 +208,19 @@ handleMulti=function(act,el){
   const out=simulationHandle(act,el);
   if(state.current===step&&!before&&state.completed.includes(act.id)){
     recordSceneAction(act.id,node);
+    // 钥匙档位只携带选项。先记录门体和雷达状态，再按步骤定义切回现场。
+    if(step==='5.5'){
+      const nextScene=node.correctActions.find(a=>a.id===act.id)?.nextScene;
+      if(nextScene){
+        state.keyInserted=false;
+        $('scene').innerHTML=sceneFor(nextScene,node);
+        bindSceneClicks(node);
+        if(act.id==='lcb_manual_open'){
+          AudioFX.door();
+          animateSlidingDoor($('scene').querySelector('[data-door="3"]'),true,680);
+        }
+      }
+    }
     refreshObservableScene();
     if(act.id==='reset_auto'||(node.dispatchCycle&&act.id==='cancel_stop'))startExchange(node);
     if(step==='7.9'&&act.id==='restore_bypass'){

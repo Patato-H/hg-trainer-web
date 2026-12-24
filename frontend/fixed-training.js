@@ -1,5 +1,13 @@
 // 固定门号版本。第五关的场景选择与第八关的灯态互相独立。
-let practiceFifth=0;
+const fifthPreference='hg_player_fifth_case';
+function savedFifth(){
+  try{
+    const value=Number(localStorage.getItem(fifthPreference));
+    if(Number.isInteger(value)&&value>=0&&value<4)return value;
+  }catch{}
+  return 0;
+}
+let practiceFifth=savedFifth();
 function fifthIndex(){return branchSettings.fifth??0;}
 function hasObstacle(){return fifthIndex()<2;}
 function lockLit(){
@@ -26,6 +34,7 @@ function mountFifthMenu(){
   $('modeGroup').after(box);
   box.addEventListener('change',e=>{
     practiceFifth=Number(e.target.value);
+    try{localStorage.setItem(fifthPreference,String(practiceFifth));}catch{}
     branchSettings.fifth=practiceFifth;
     configureCase();refreshResume();refreshPracticeHistory();
   });
@@ -70,8 +79,9 @@ function configureFifth(){
   const close=NODES['5.6'];
   close.fatal=true;
   if(pinch){
-    NODES['5.5'].correctActions[0].nextScene='l5_stuck';
   }
+  const fieldAction=NODES['5.5'].correctActions.find(a=>a.id===(pinch?'lcb_manual_open':'detector_bypass'));
+  fieldAction.nextScene=pinch?'l5_stuck':'l5_bypass';
   NODES['5.7'].actions[0].feedback='ASD/EED 关闭且锁紧灯'+(lit?'已亮':'未亮');
   const send=NODES['5.8'];
   if(lit){
@@ -163,6 +173,7 @@ function stationSequence(node,arrival,exchange){
     });
   }
   state.cycleBusy=true;
+  cameraToggle.hidden=true;
   state.locked=true;
   saveProgress();
   if(arrival){
