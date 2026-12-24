@@ -505,3 +505,94 @@ test('Background cancels active talk and alarm; foreground resumes the same step
     assert.deepEqual(faults,[]);
   }finally{delete doc.hidden;run('backHome()');}
 });
+
+test('Refresh immediately after wrong exam key choice cannot undo veto',async()=>{
+  try{
+    beginAt(5,'5.6','exam',1);
+    clickControl(q('#insertKeyButton'));
+    await waitUntil(()=>control('lcb_manual_open')&&!run('KeyUX.busy'));
+    clickControl(control('lcb_manual_open'));
+    w.dispatchEvent(new w.Event('pagehide'));
+    assert.ok(run('state.finished && state.failedHard'));
+    assert.equal(run('readTrainingProgress(LEVEL)'),null);
+    assert.equal(JSON.parse(w.localStorage.getItem('hg_assessment_result_L5')).veto,true);
+  }finally{run('backHome()');}
+});
+test('Legacy fourth-level nonstandard door order cannot block the new sequence',async()=>{
+  try{
+    beginAt(4,'4.12b','practice');
+    run(`saveProgress();backHome();
+      {const p=JSON.parse(localStorage.getItem(PROG_KEY));
+       delete p.fixedDoors;p.score=12;p.sceneFacts.picked=[3];p.sceneFacts.fence=false;
+       p.sceneFacts.doors={3:{body:'开启'}};localStorage.setItem(PROG_KEY,JSON.stringify(p));}
+      resumeSavedProgress()`);
+    assert.equal(run('state.score'),12);
+    assert.equal(q('#scene').querySelectorAll('[data-guard-sticker]').length,4);
+    for(const n of [1,3,5,7])clickControl(q('#scene [data-action][data-door="'+(n-1)+'"]'));
+    await waitUntil(()=>run("state.current==='4.12c'"));
+    assert.equal(run('state.errors'),0);
+    assert.equal(run('state.score'),13);
+  }finally{run('backHome()');}
+});
+test('Legacy interlock reset resumes in prohibited position; first-level rubric keeps original numbers',async()=>{
+  try{
+    beginAt(1,'1.10','practice');
+    assert.equal(run("kptOf('1.10')"),'1.11');
+    assert.equal(run('TOTAL_SCORE'),17);
+    run(`backHome();
+      {const p=JSON.parse(localStorage.getItem(PROG_KEY));
+       delete p.fixedDoors;p.completed=['reset_auto'];p.sceneFacts.interlock='自动';
+       localStorage.setItem(PROG_KEY,JSON.stringify(p));}
+      resumeSavedProgress()`);
+    await waitUntil(()=>!run('state.locked'));
+    assert.equal(run('sceneFacts().interlock'),'禁止');
+    assert.ok(run('sceneFacts().cycleClosed'));
+  }finally{run('backHome()');}
+});
+test('Legacy combined fifth-level history and pending score remain separate from new routes',()=>{
+  w.localStorage.clear();
+  run("setMode('practice');setLevel('L5');$('empInput').value='100001'");
+  const key='hg_player_practice_result_L5_100001';
+  w.localStorage.setItem(key,JSON.stringify({level:'L5',empNo:'100001',rows:[],score:15,total:19}));
+  w.localStorage.setItem(key+'_pending_old',JSON.stringify({lastStep:'5.11',payload:{emp_no:'100001',submission_id:'old'}}));
+  w.localStorage.setItem(run('LEVEL.progKey'),JSON.stringify({empNo:'100001',current:'5.6a'}));
+  run('refreshPracticeHistory()');
+  assert.ok(!q('#legacyFifthBtn').hidden&&!q('#legacyFifthNote').hidden);
+  assert.match(q('#legacyFifthBtn').textContent,/1 局待同步/);
+  assert.equal(w.pendingResults('L5','100001').length,0);
+  assert.equal(w.readPracticeHistory('L5','100001'),null);
+  assert.equal(run('readTrainingProgress(LEVEL)'),null);
+  assert.deepEqual(faults,[]);
+});
+
+for(const mode of ['practice','exam']){
+  test('Panel shortcuts mirror choices without blank or duplicate answers in '+mode,async()=>{
+    try{
+      const buttons=()=>[...doc.querySelectorAll('#actions button:not(.hint)')];
+      beginAt(2,'2.3',mode);
+      assert.deepEqual(buttons().map(b=>b.textContent),['取消紧停','紧急停车']);
+      buttons()[1].click();
+      assert.ok(q('.ptt'));
+      assert.deepEqual(Array.from(run('state.completed')),['ibp_stop']);
+      run('backHome()');
+      beginAt(5,'5.4',mode);
+      assert.deepEqual(buttons().map(b=>b.textContent),['开门联动','关门联动']);
+      buttons()[0].click();
+      assert.ok(buttons()[0].disabled);
+      buttons()[1].click();
+      await waitUntil(()=>run("state.current==='5.5'"));
+      assert.equal(run('state.errors'),0);
+      assert.deepEqual(faults,[]);
+    }finally{run('backHome()');}
+  });
+}
+test('Guided 2.3 text button has a visible label and opens the radio',()=>{
+  try{
+    beginAt(2,'2.3','practice');
+    run("state.practiceStyle='guided';render()");
+    const b=q('#actions button');
+    assert.match(b.textContent,/紧急停车/);
+    b.click();
+    assert.ok(q('.ptt'));
+  }finally{run('backHome()');}
+});
