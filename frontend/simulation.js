@@ -72,11 +72,18 @@ function handleDoorPick(node,el){
   scene.innerHTML=sceneFor(node.scene,node);
   bindSceneClicks(node);
   const door=scene.querySelector('[data-door="'+(n-1)+'"]');
+  // 先播完当前门的动作再移到下一节，避免连点原位置时点到另一扇门。
+  const count=f.picked.length;
+  if(n<=4&&order[count]>4){
+    rfPanTo(0,true);
+    const duration=task.operation==='设置防护'?730:task.operation==='手动拉合'?460:380;
+    scheduleStep(()=>{
+      if(f===state.sceneFacts&&f.picked.length===count&&Cinema.pan===0)rfPanTo(SECOND_CAR_OFFSET);
+    },duration);
+  }
   if(task.operation==='设置防护'){
-    rfPanTo(n>4?SECOND_CAR_OFFSET:0,true);
     scene.querySelector('[data-guard-fence="'+n+'"]')?.animate?.([{opacity:0,transform:'translateY(32px)'},{opacity:1,transform:'none'}],{duration:360});
     scene.querySelector('[data-guard-sticker="'+n+'"]')?.animate?.([{opacity:0},{opacity:1}],{duration:300,delay:280,fill:'both'});
-    if(n===4)scheduleStep(()=>{if(f.picked.length===2)rfPanTo(SECOND_CAR_OFFSET);},730);
   }else if(f.doors[n].body!=='卡住'){
     animateSlidingDoor(door,task.operation==='手动开',task.operation==='手动拉合'?440:320);
   }

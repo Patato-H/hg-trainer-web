@@ -79,21 +79,23 @@ bindKeyDrag=function(node){
  let drag=null;
  const local=(x,y,element)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(element.getScreenCTM().inverse());};
  key.addEventListener('pointerdown',e=>{
+  if(drag||e.button!==0||e.isPrimary===false)return;
   e.preventDefault();e.stopPropagation();if(!keyUXAllowed(node)||KeyUX.busy){if(!keyUXAllowed(node))toast('先完成本步要求的前置操作');return;}
-  drag={x:e.clientX,y:e.clientY,at:local(e.clientX,e.clientY,key.parentElement),moved:false};key.classList.add('kp-dragging');key.style.transition='none';try{key.setPointerCapture(e.pointerId);}catch(err){}
+  drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,at:local(e.clientX,e.clientY,key.parentElement),moved:false};key.classList.add('kp-dragging');key.style.transition='none';try{key.setPointerCapture(e.pointerId);}catch(err){}
  });
  key.addEventListener('pointermove',e=>{
-  if(!drag||gen!==KeyUX.generation)return;e.preventDefault();const p=local(e.clientX,e.clientY,key.parentElement),at=local(e.clientX,e.clientY,svg);
+  if(!drag||drag.pointerId!==e.pointerId||gen!==KeyUX.generation)return;e.preventDefault();const p=local(e.clientX,e.clientY,key.parentElement),at=local(e.clientX,e.clientY,svg);
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;
   key.setAttribute('transform',base+` translate(${p.x-drag.at.x},${p.y-drag.at.y})`);lock.classList.toggle('kp-near',Math.hypot(at.x-center.x,at.y-center.y)<110);
  });
  const finish=(e,cancelled)=>{
-  if(!drag)return;e.preventDefault();e.stopPropagation();const moved=drag.moved;drag=null;key.classList.remove('kp-dragging');lock.classList.remove('kp-near');
-  if(gen!==KeyUX.generation)return;const p=local(e.clientX,e.clientY,svg);
+  if(!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();e.stopPropagation();const moved=drag.moved;drag=null;key.classList.remove('kp-dragging');lock.classList.remove('kp-near');
+  if(gen!==KeyUX.generation)return;const p=cancelled?null:local(e.clientX,e.clientY,svg);
   if(!cancelled&&(!moved||Math.hypot(p.x-center.x,p.y-center.y)<110))doKeyInsert(node);
   else{key.style.transition='transform .24s ease-out';key.setAttribute('transform',base);}
  };
  key.addEventListener('pointerup',e=>finish(e,false));key.addEventListener('pointercancel',e=>finish(e,true));
+ key.addEventListener('lostpointercapture',e=>finish(e,true));
  key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doKeyInsert(node);}});
  key.addEventListener('contextmenu',e=>e.preventDefault());keyUXSync(node);
 };
