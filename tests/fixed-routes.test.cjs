@@ -1,3 +1,4 @@
+// Set HG_REPEAT_TAPS=1 to repeat control clicks up to six times.
 // node --test tests/fixed-routes.test.cjs   (requires jsdom 26)
 const {test, after}=require('node:test');
 const assert=require('node:assert/strict');
@@ -113,7 +114,16 @@ async function complete(level,style,branch,total){
     const el=choose(node,state,action);
     if(!el&&state.keyInserted)continue;
     assert.ok(el,'Missing control '+state.current+' '+action?.id);
-    el.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true}));
+    const id=el.dataset.action, door=el.dataset.door;
+    const oldStep=state.current, oldText=el.textContent.trim();
+    const same=()=>el.isConnected?el:id?q('#scene [data-action="'+id+'"]'+(door==null?'':'[data-door="'+door+'"]')):[...doc.querySelectorAll('#actions button:enabled')].find(b=>b.textContent.trim()===oldText);
+    for(let tap=0;tap<(process.env.HG_REPEAT_TAPS==='1'?6:1);tap++){
+      const control=same();
+      if(!control||control.disabled||state.current!==oldStep)break;
+      control.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,detail:tap+1}));
+      assert.equal(state.errors,0,oldStep+' tap '+tap+' '+(id||oldText));
+      assert.equal(new Set(state.completed).size,state.completed.length);
+    }
     if(action?.id==='reset_auto'&&state.completed.includes('reset_auto')){
       assert.ok(state.locked&&state.cycleBusy);
       assert.equal(q('#scene [data-action="set_permit"]'),null);
@@ -243,5 +253,82 @@ test('4.11 restores only guarded doors, then continues in order',async()=>{
     await waitUntil(()=>run("state.current==='4.12a'"));
     assert.equal(run('state.score'),1);
     assert.equal(run('state.errors'),0);
+  }finally{run('backHome()');}
+});
+
+function finger(el,type,id,primary=true,button=0){
+  const e=new w.MouseEvent(type,{bubbles:true,cancelable:true,button,clientX:20,clientY:20});
+  Object.defineProperties(e,{pointerId:{value:id},isPrimary:{value:primary}});
+  el.dispatchEvent(e);
+}
+for(const interrupt of ['pointercancel','lostpointercapture']){
+  test('Key ignores secondary input and recovers after '+interrupt,async()=>{
+    try{
+      beginAt(5,'5.5','practice');
+      const key=q('#scene [data-drag="key"]');
+      finger(key,'pointerdown',5,true,2);finger(key,'pointerup',5,true,2);
+      assert.ok(!run('KeyUX.busy'));
+      finger(key,'pointerdown',1);
+      finger(key,'pointerdown',2,false);finger(key,'pointerup',2,false);
+      assert.ok(key.classList.contains('kp-dragging'));
+      assert.ok(!run('KeyUX.busy'));
+      finger(key,interrupt,1);finger(key,'pointerup',1);
+      assert.ok(!key.classList.contains('kp-dragging'));
+      assert.ok(!run('KeyUX.busy || state.keyInserted'));
+      finger(key,'pointerdown',3);finger(key,'pointerup',3);
+      await waitUntil(()=>q('#scene [data-action="lcb_manual_open"]')&&!run('KeyUX.busy'));
+      clickControl(q('#scene [data-action="lcb_manual_open"]'));
+      clickControl(q('#scene [data-action="lcb_manual_close"]'));
+      await waitUntil(()=>run("state.completed.includes('lcb_manual_open')"));
+      assert.equal(run('state.errors'),0);
+      assert.deepEqual(faults,[]);
+    }finally{run('backHome()');}
+  });
+}
+test('PTT short tap, interruption, retry and duplicate release',async()=>{
+  try{
+    beginAt(5,'5.5','exam',3);
+    const btn=q('.ptt');
+    finger(btn,'pointerdown',1);finger(btn,'pointerup',1);
+    finger(btn,'pointerdown',2);finger(btn,'pointercancel',2);
+    finger(btn,'pointerdown',3);finger(btn,'lostpointercapture',3);
+    assert.equal(run('state.completed.length'),0);
+    finger(btn,'pointerdown',4);await delay(380);
+    finger(btn,'pointerup',4);finger(btn,'pointerup',4);
+    await waitUntil(()=>run('state.completed.length>0'));
+    assert.deepEqual(Array.from(run('state.completed')),['report_dispatch']);
+    assert.equal(run('state.errors'),0);
+  }finally{run('backHome()');}
+});
+for(const step of ['3.9a','3.9b','3.11','4.9b','4.11','4.12b','4.12c']){
+  test('Repeat tap at carriage boundary '+step,async()=>{
+    try{
+      beginAt(+step[0],step,'exam');
+      const order=Array.from(run('platformOrder(NODES[state.current].pickDoor)'));
+      const first=order.filter(n=>n<=4);
+      const pick=n=>clickControl(q('#scene [data-action][data-door="'+(n-1)+'"]'));
+      first.forEach(pick);
+      assert.equal(run('Cinema.pan'),0);
+      pick(first.at(-1));
+      assert.deepEqual(Array.from(run('sceneFacts().picked')),first);
+      await waitUntil(()=>run('Cinema.pan===SECOND_CAR_OFFSET'));
+      pick(order[first.length]);
+      assert.equal(run('state.errors'),0);
+      assert.equal(run('sceneFacts().picked.length'),first.length+1);
+    }finally{run('backHome()');}
+  });
+}
+test('Practice retry after wrong interlock sequence',async()=>{
+  try{
+    beginAt(4,'4.10','practice');
+    const tap=id=>clickControl(q('#scene [data-action="'+id+'"]'));
+    tap('cancel_stop');tap('cancel_stop');
+    assert.equal(run('state.errors'),1);
+    assert.ok(run('state.failed'));
+    run('retryStep()');
+    tap('confirm');tap('confirm');tap('cancel_stop');tap('cancel_stop');
+    assert.deepEqual(Array.from(run('state.completed')),['confirm','cancel_stop']);
+    assert.equal(run('state.errors'),1);
+    assert.deepEqual(faults,[]);
   }finally{run('backHome()');}
 });
