@@ -332,3 +332,176 @@ test('Practice retry after wrong interlock sequence',async()=>{
     assert.deepEqual(faults,[]);
   }finally{run('backHome()');}
 });
+
+// Negative paths, displays and recovery. All network responses below are local doubles.
+const control=id=>q('#scene [data-action="'+id+'"]');
+for(const mode of ['practice','exam']){
+  test(mode+' rejects skipping a door and using a protected door',()=>{
+    try{
+      beginAt(4,'4.12b',mode);
+      const pick=n=>clickControl(q('#scene [data-action][data-door="'+(n-1)+'"]'));
+      pick(3);pick(2);
+      assert.equal(run('state.errors'),2);
+      assert.equal(run('sceneFacts().picked.length'),0);
+      assert.ok(run('sceneFacts().doors[2].protected'));
+      pick(1);
+      assert.deepEqual(Array.from(run('sceneFacts().picked')),[1]);
+      assert.equal(run('state.score'),0);
+    }finally{run('backHome()');}
+  });
+  test(mode+' saves and exits during boarding, then restarts without stale transitions',async()=>{
+    try{
+      beginAt(1,'1.10',mode);
+      await waitUntil(()=>!run('state.locked'));
+      clickControl(control('reset_auto'));
+      run('requestTrainingExit()');
+      assert.ok(q('#exitHeading'));
+      run('exitTraining(true);resumeSavedProgress()');
+      assert.ok(run('state.cycleBusy'));
+      assert.equal(control('set_permit'),null);
+      await run('restart()');
+      await delay(135);
+      assert.equal(run('state.current'),'1.1');
+      assert.ok(!run('state.cycleBusy || state.locked'));
+      assert.equal(run('state.score'),0);
+    }finally{run('backHome()');}
+  });
+}
+test('Wrong LCB position vetoes the exam without closing the door',async()=>{
+  try{
+    beginAt(5,'5.6','exam',0);
+    clickControl(q('#insertKeyButton'));
+    await waitUntil(()=>control('lcb_manual_open')&&!run('KeyUX.busy'));
+    clickControl(control('lcb_manual_open'));
+    await waitUntil(()=>run('state.finished'));
+    assert.ok(run('state.failedHard'));
+    assert.equal(run('state.result.score'),0);
+    assert.equal(run('state.errors'),1);
+    assert.ok(!run('sceneFacts().doors[4]?.body'));
+  }finally{run('backHome()');}
+});
+test('Four fifth-level saves and histories stay separate across repeated switches',()=>{
+  w.localStorage.clear();
+  run("setMode('practice');setLevel('L5')");
+  const chooseCase=i=>q('#fifthCases input[value="'+i+'"]').click();
+  for(const i of [0,1,2,3]){
+    chooseCase(i);
+    run("activateTraining('practice','100001','测试','local',null,'guided');goTo('5.5');saveProgress();backHome()");
+    run("localStorage.setItem(practiceResultKey('L5','100001'),JSON.stringify({level:'L5',empNo:'100001',rows:[],scenario:fifthName()}))");
+  }
+  for(const i of [1,3,0,2,3,1,2,0]){
+    chooseCase(i);
+    assert.equal(run('readTrainingProgress(LEVEL).scenario.fifth'),i);
+    assert.ok(run("readPracticeHistory('L5','100001').scenario===fifthName()"));
+    run('resumeSavedProgress()');
+    assert.equal(run('state.current'),'5.5');
+    assert.equal(run('NODES[state.current].scene'),i<2?'lcb_key':'radar_key');
+    assert.equal(run('TOTAL_SCORE'),i%2?16:14);
+    run('backHome()');
+  }
+});
+test('Lamp states match emergency, failure, alarm and locked scenes',()=>{
+  for(const [level,step,i,lamps] of [[1,'1.1',0,['off','fault']],[2,'2.1',0,['open','fault']],
+    [6,'6.1',0,['open','open']],[5,'5.1',0,['off','fault']],[5,'5.1',3,['off','off']]]){
+    beginAt(level,step,'practice',i);
+    assert.deepEqual([...doc.querySelectorAll('#scene [data-lamp]')].map(el=>el.dataset.lamp),lamps);
+    run('backHome()');
+    assert.ok(!run('doorAlarmFrame || doorAlarmSound || cancelActivePTT'));
+  }
+  for(const [level,step,i,lit] of [[4,'4.9c',0,false],[5,'5.7',0,true],[5,'5.7',1,false],[5,'5.7',2,true],[5,'5.7',3,false]]){
+    beginAt(level,step,'practice',i);
+    assert.equal(!!control('observe_lock').querySelector('[fill="url(#rfGreen)"]'),lit);
+    run('backHome()');
+  }
+});
+test('Mounted key points at the selected LCB or radar label',async()=>{
+  for(const [step,i,id] of [['5.5',0,'lcb_manual_open'],['5.6',1,'lcb_manual_close'],['5.5',2,'detector_bypass']]){
+    try{
+      beginAt(5,step,'practice',i);
+      clickControl(q('#insertKeyButton'));
+      await waitUntil(()=>control(id)&&!run('KeyUX.busy'));
+      const anchor=q('#scene .rf-key-anchor'),label=control(id).querySelector('text');
+      clickControl(control(id));
+      const deg=parseFloat(q('#scene .kp-seated-key').style.transform.slice(7));
+      const target=Math.atan2(+label.getAttribute('x')-anchor.dataset.x,anchor.dataset.y-label.getAttribute('y'))*180/Math.PI;
+      assert.ok(Math.abs(deg-target)<10,id+' '+deg+' vs '+target);
+    }finally{run('backHome()');}
+  }
+});
+const fakeResponse=(status=200,data={})=>({status,ok:status===200,headers:{get:()=>'application/json'},json:async()=>({ok:status===200,...data})});
+function queueResult(){
+  w.localStorage.clear();
+  run("branchSettings.fifth=0");
+  const result={level:'L5',score:14,total:14,lastStep:'5.9',archived:true,upload:{state:'pending'},
+    payload:{emp_no:'100001',token:'demo',attempt_id:1,total:14,score:14,submission_id:'test-id'}};
+  assert.ok(w.keepPending(result));
+  return result;
+}
+test('Delayed receipt after scene switch clears only the original pending record',async()=>{
+  const fetch=w.fetch,r=queueResult();
+  let release,finishes=0;
+  w.fetch=async url=>{
+    if(url.endsWith('/finish')){finishes++;await new Promise(resolve=>release=resolve);}
+    return fakeResponse();
+  };
+  try{
+    const task=w.uploadTrainingResult(r);
+    await waitUntil(()=>!!release);
+    const archived=w.pendingResults('L5','100001')[0];
+    assert.ok(!archived.payload.token);
+    const retry=w.uploadTrainingResult(archived);
+    run('branchSettings.fifth=3');
+    release();await Promise.all([task,retry]);
+    assert.equal(finishes,1);
+    assert.equal(archived.upload.state,'synced');
+    run('branchSettings.fifth=0');
+    assert.equal(w.pendingResults('L5','100001').length,0);
+  }finally{w.fetch=fetch;}
+});
+for(const status of [0,408,429,503]){
+  test('Network failure '+status+' keeps pending score; retry refreshes expired session',async()=>{
+    const fetch=w.fetch,r=queueResult();
+    try{
+      w.fetch=async()=>{if(!status)throw new TypeError('offline');return fakeResponse(status);};
+      await w.uploadTrainingResult(r);
+      assert.equal(r.upload.state,'retry');
+      assert.equal(w.pendingResults('L5','100001').length,1);
+      let attempts=0,logins=0;
+      w.fetch=async url=>{
+        if(url.endsWith('/enter')){logins++;return fakeResponse(200,{token:'renewed'});}
+        if(url.endsWith('/finish')&&++attempts===1)return fakeResponse(401);
+        return fakeResponse();
+      };
+      await w.uploadTrainingResult(r);
+      assert.equal(logins,1);
+      assert.equal(r.upload.state,'synced');
+      assert.equal(w.pendingResults('L5','100001').length,0);
+    }finally{w.fetch=fetch;}
+  });
+}
+
+test('Background cancels active talk and alarm; foreground resumes the same step',async()=>{
+  try{
+    beginAt(5,'5.1','practice');
+    const hide=value=>{
+      Object.defineProperty(doc,'hidden',{configurable:true,value});
+      doc.dispatchEvent(new w.Event('visibilitychange'));
+    };
+    hide(true);
+    assert.ok(!run('doorAlarmFrame || doorAlarmSound'));
+    hide(false);
+    assert.equal(run('state.current'),'5.1');
+    run("backHome()");
+    beginAt(5,'5.5','practice',2);
+    const talk=q('.ptt');
+    finger(talk,'pointerdown',1);
+    assert.ok(talk.classList.contains('talking'));
+    hide(true);finger(talk,'pointerup',1);hide(false);
+    assert.ok(!talk.classList.contains('talking'));
+    assert.equal(run('state.completed.length'),0);
+    finger(talk,'pointerdown',2);await delay(390);finger(talk,'pointerup',2);
+    await waitUntil(()=>run("state.completed.includes('report_dispatch')"));
+    assert.equal(run('state.errors'),0);
+    assert.deepEqual(faults,[]);
+  }finally{delete doc.hidden;run('backHome()');}
+});
