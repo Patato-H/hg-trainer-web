@@ -45,7 +45,8 @@ sceneFor=function(name,node=NODES[state.current]){
  if(name==='ibp2')return cPanelView(rfBaseScene(name,node),name); // 未提供站台门模块全貌，保留原整侧操作布局。
  if(['door_stuck','door_stuck_confirm','doors_locked'].includes(name))return rfStation({...common,closed:true,faultOpen:false,neighborOpen:name!=='doors_locked',faultDoors:name==='doors_locked'?[]:[4],boarding:true,confirmable:name==='door_stuck_confirm'});
  if(/^l3_/.test(name))return rfStation({...common,openDoors:opened(true),faultDoors:opened(true),pick:!!node.pickDoor,note:'两节车厢 · 8 道滑动门'});
- if(/^l4_/.test(name))return rfStation({...common,openDoors:opened(),faultDoors:unresolvedOpenFaults(),boarding:['4.1','4.2','4.7b','4.7c','4.12b'].includes(state.current),pick:!!node.pickDoor,pickOpen:!!node.pickDoor&&name!=='l4_pick_close',note:name==='l4_stuck'?(f.firstTrain || FIRST_TRAIN)[1]+'A 门仍卡住':'两节车厢 · 8 道滑动门'});
+ if(/^l4_/.test(name))return rfStation({...common,openDoors:opened(),faultDoors:unresolvedOpenFaults(),boarding:['4.1','4.2','4.7b','4.7c','4.12b'].includes(state.current),pick:!!node.pickDoor,pickOpen:!!node.pickDoor&&node.pickDoor.operation==='手动开',note:name==='l4_stuck'?(f.firstTrain || FIRST_TRAIN)[1]+'A 门仍卡住':'两节车厢 · 8 道滑动门'});
+ if(/^l5_/.test(name)&&!hasObstacle())return rfStation({...common,closed:true,showGap:true,note:f.gapBypass?'4A 门雷达已旁路':'4A 门间隙探测报警'});
  if(/^l5_/.test(name))return rfStation({...common,faultOpen:f.doors[4]?.body!=='关闭',obstacle:f.obstacle,faultDoors:f.obstacle&&!f.doors[4]?.body?[4]:[],note:f.obstacle?'4A门夹有异物，门体未合拢':'异物已移除，继续核对锁紧与探测状态'});
  if(/^ed_(open|open2|train|closed)$/.test(name))return rfStation({closed:true,faultOpen:false,emergencyFault:name!=='ed_closed',openDoors:name==='ed_train'?[1,2]:[],protectedArea:f.fence,trainPresent:name==='ed_train'||branchSettings.train==='present',note:'1A 滑动门 · E1 应急门 · 2A 滑动门'});
  if(/^br_(broken|clean|taped|fenced)$/.test(name))return rfStation({...common,openDoors:opened(),broken:true,taped:f.tape,debris:f.debris,note:f.debris?'4A门玻璃破裂 · 轨面碎片尚未清理':f.tape?'轨面已清理 · 门体已加固':'轨面已清理 · 门体待加固'}).replace('</svg>',rfAction('glass_push','推碰破裂玻璃',`<rect x="394" y="164" width="170" height="225" fill="transparent" pointer-events="all"/>`)+'</svg>');
@@ -87,5 +88,5 @@ bindSceneClicks=function(node){
 };
 // 下一步之前刷新已观测到的现场，不把移除异物误画成门体已关闭。
 const rfAllHandle=handleMulti;
-handleMulti=function(act,el){const owner=state,step=state.current,before=state.completed.includes(act.id),out=rfAllHandle(act,el);if(owner===state&&step===state.current&&!before&&state.completed.includes(act.id)&&step!=='7.9'&&/^(br_|l5_|in_|ed_)/.test(NODES[step]?.scene)){const n=NODES[step];$('scene').innerHTML=sceneFor(n.scene,n);bindSceneClicks(n);bindKeyDrag(n);}return out;};
+handleMulti=function(act,el){const owner=state,step=state.current,before=state.completed.includes(act.id),out=rfAllHandle(act,el);if(!state.cycleBusy&&owner===state&&step===state.current&&!before&&state.completed.includes(act.id)&&step!=='7.9'&&/^(br_|l5_|in_|ed_)/.test(NODES[step]?.scene)){const n=NODES[step];$('scene').innerHTML=sceneFor(n.scene,n);bindSceneClicks(n);bindKeyDrag(n);}return out;};
 document.querySelector('.start-ver').textContent=RF_VERSION+' · 八关实物场景版';

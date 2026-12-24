@@ -1,5 +1,5 @@
 function practiceResultKey(level,employee){
-  return 'hg_player_practice_result_'+level+'_'+employee;
+  return 'hg_player_practice_result_'+level+'_'+employee+(level==='L5'?'_'+fifthIndex():'');
 }
 
 // 每局单独存放，下一次练习不会覆盖尚未确认的成绩。补传时重新登录。

@@ -9,7 +9,7 @@ function keyUXAllowed(node){
  if(node.scene==='interlock_panel'&&!state.completed.includes('cancel_stop'))return false;
  return true;
 }
-function keyUXAngle(id){return ({lcb_auto:0,lcb_manual_open:90,lcb_manual_close:180,lcb_isolate:-90,bypass_auto:0,bypass_on:180,interlock_auto:0,interlock_permit:180,psl_side_close:90,psl_side_open:-90})[id]??0;}
+function keyUXAngle(id){return ({lcb_auto:0,lcb_manual_open:90,lcb_manual_close:180,lcb_isolate:-90,bypass_auto:0,bypass_on:180,interlock_auto:0,interlock_permit:72,psl_side_close:90,psl_side_open:-90})[id]??0;}
 function keyUXGeometry(svg,node){
  const circle=svg.querySelector('.lock-hole circle');
  return {x:circle?+circle.getAttribute('cx'):270,y:circle?+circle.getAttribute('cy'):(node.scene==='psl_key'?280:/lcb/.test(node.scene)?200:210)};

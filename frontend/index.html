@@ -109,7 +109,15 @@
 <link rel="stylesheet" href="real-equipment.css?v=1.23.20"><link rel="stylesheet" href="training-plus.css?v=1.23.20"><link rel="stylesheet" href="results.css?v=1.23.20">
 <link rel="stylesheet" href="player.css?v=1.23.20-mobile1">
 <link rel="stylesheet" href="home.css?v=1.23.20">
-</head>
+<style>
+#fifthCases{border:0;margin:10px 0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#fifthCases[hidden]{display:none}
+#fifthCases legend{font-weight:700;font-size:14px;margin-bottom:6px}
+#fifthCases label{display:flex;align-items:center;gap:6px;border:1px solid #81968e;border-radius:10px;padding:9px;font-size:13px;line-height:1.55;cursor:pointer}
+#fifthCases label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#27967816}
+#fifthCases input{width:16px;height:16px;accent-color:var(--accent);flex:none;margin:0}
+#fifthCases small{display:block;font-size:12px}
+</style></head>
 <body>
 <div id="app">
 <div id="startScreen">
@@ -226,6 +234,7 @@
 <div id="modalLayer"></div>
 <div id="manualLayer"></div>
 
+<script src="fixed-training.js?v=1"></script>
 <script>
 const AudioFX = (() => {
   let ctx = null;
@@ -752,7 +761,7 @@ const interlockKeyScene = `
     <text x="270" y="104" text-anchor="middle" fill="#8fa3c4" font-size="16" font-weight="700">PSL 互锁解除 · 4A门</text>
     <circle cx="270" cy="210" r="70" fill="#1a2337" stroke="#4a6088" stroke-width="5"/>
     <circle cx="270" cy="210" r="50" fill="#22304d" stroke="#33456b" stroke-width="2"/>
-    <text x="270" y="152" text-anchor="middle" fill="#8fa3c4" font-size="12" font-weight="700">自动</text>
+    <text x="270" y="152" text-anchor="middle" fill="#8fa3c4" font-size="12" font-weight="700">禁止</text>
     <text x="270" y="278" text-anchor="middle" fill="#8fa3c4" font-size="12" font-weight="700">允许</text>
     <g class="lock-hole">
       <circle cx="270" cy="210" r="26" fill="#0d1626" stroke="#4a6088" stroke-width="3"/>
@@ -771,7 +780,7 @@ const interlockSelectScene = `
     <circle cx="270" cy="210" r="50" fill="#22304d" stroke="#33456b" stroke-width="2"/>
     <g class="clickable" data-action="interlock_auto">
       <circle class="rf-dial-mark" cx="270" cy="154" r="3"/>
-      <text x="270" y="170" text-anchor="middle" fill="#dbe7f8" font-size="10" font-weight="700">自动</text>
+      <text x="270" y="170" text-anchor="middle" fill="#dbe7f8" font-size="10" font-weight="700">禁止</text>
       <circle cx="270" cy="165" r="18" fill="transparent" pointer-events="all"/>
     </g>
     <g class="clickable" data-action="interlock_permit">
@@ -1046,7 +1055,7 @@ const SVG = {
     <text x="270" y="170" text-anchor="middle" fill="#a5f3fc" font-size="15" font-weight="700">后续列车进站停稳</text>
     <g class="clickable" data-action="reset_auto">
       <rect x="90" y="315" width="160" height="44" rx="10" fill="#2b3b5c" stroke="#41567d" stroke-width="2"/>
-      <text x="170" y="342" text-anchor="middle" fill="#dbe7f8" font-size="13" font-weight="700">打回自动位</text>
+      <text x="170" y="342" text-anchor="middle" fill="#dbe7f8" font-size="13" font-weight="700">打回禁止位</text>
       <rect x="90" y="315" width="160" height="44" fill="transparent" pointer-events="all"/>
     </g>
     <g class="clickable" data-action="set_permit">
@@ -1138,7 +1147,7 @@ const NODES_L1 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位，列车可出站'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -1166,10 +1175,10 @@ const NODES_L1 = {
     wrongActions:[{id:'skip',label:'跳过本步',feedback:''}],
     next:'1.10'},
   '1.10':{type:'scene',title:'后续列车',scene:'train',score:2,sceneOnly:true,limit:25,
-    desc:'列车进站停稳后，先把开关打回「自动」，再打至「允许」。',
+    desc:'列车进站停稳后，先把互锁解除打回「禁止」，乘降完毕且联动关门后再打至「允许」。',
     brief:'下一列车已进站停稳。',
     correctActions:[
-      {id:'reset_auto',label:'打回自动位',feedback:'已打回自动位'},
+      {id:'reset_auto',label:'打回禁止位',feedback:'已打回禁止位'},
       {id:'set_permit',label:'打至允许位',after:'reset_auto',feedback:'已打至允许位'}
     ],
     wrongActions:[{id:'wrong',label:'跳过本步',feedback:''}],
@@ -1264,7 +1273,7 @@ const NODES_L2 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位，列车可出站'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -1283,10 +1292,10 @@ const NODES_L2 = {
     brief:'后续列车还会进站。',
     next:'2.10'},
   '2.10':{type:'scene',title:'后续列车',scene:'train',score:2,sceneOnly:true,limit:25,
-    desc:'后续列车进站停稳后，先把互锁解除打回「自动」，乘降完毕联动关门后再打至「允许」。',
+    desc:'后续列车进站停稳后，先把互锁解除打回「禁止」，乘降完毕联动关门后再打至「允许」。',
     brief:'下一列车已进站停稳。',
     correctActions:[
-      {id:'reset_auto',label:'打回自动位',feedback:'已打回自动位'},
+      {id:'reset_auto',label:'打回禁止位',feedback:'已打回禁止位'},
       {id:'set_permit',label:'打至允许位',after:'reset_auto',feedback:'已打至允许位'}
     ],
     wrongActions:[{id:'wrong',label:'跳过本步',feedback:''}],
@@ -1303,7 +1312,7 @@ const MANUAL_L2=[
   '2.7 报行调授权后旁路故障站台门',
   '2.8 互锁解除配合列车出站',
   '2.9 列车出清后设置围挡、张贴告示、做好防护',
-  '2.10 后续列车进站停稳后互锁解除打回自动、关门后打至允许'
+  '2.10 后续列车进站停稳后互锁解除打回禁止、关门后打至允许'
 ];
 
 
@@ -1385,7 +1394,7 @@ const NODES_L3 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -1749,13 +1758,13 @@ const NODES_L4 = {
     correctActions:[{id:'lcb_manual_open',label:'',feedback:''}],
     next:'4.7b'},
   '4.7b':{type:'scene',title:'故障站台门',scene:'l4_pick_open',score:2,sceneOnly:true,limit:60,
-    desc:'每节车至少开一道滑动门。1A 已打开，按顺序优先选择 5A，也可选择第二节其他滑动门打至「手动开」。',
+    desc:'每节车至少开一道滑动门。1A 已打开，选择第二节 5A 打至「手动开」。',
     brief:'第一节已有乘降通道，第二节乘客仍在等候。',
     pickDoor:doorTask(FIRST_TRAIN,'手动开','第二节所选门手动开无效，门体仍关闭'),
     next:'4.7c'},
   '4.7c':{type:'scene',title:'故障门区域',scene:'l4_stuck',score:1,limit:25,
-    desc:'第二节所选滑动门卡住，用「T」型钥匙把它手动拉开。',
-    brief:'第二节所选滑动门仍未打开。',
+    desc:'第二节 5A 滑动门卡住，用「T」型钥匙把它手动拉开。',
+    brief:'第二节 5A 滑动门仍未打开。',
     actions:[{id:'tkey',label:'用「T」型钥匙手动拉开第二节卡住的滑动门',correct:true,next:'4.8',feedback:'第二节所选门已用 T 型钥匙拉开'}],
     next:'4.8'},
   '4.8':{type:'scene',title:'站台乘客',scene:'guide',score:1,sceneOnly:true,limit:25,
@@ -1781,7 +1790,7 @@ const NODES_L4 = {
   '4.9c':{type:'scene',title:'门体指示灯',scene:'locklight',score:1,sceneOnly:true,limit:20,
     desc:'看「ASD/EED 关闭且锁紧」灯有没有亮。',
     brief:'门体指示灯的状态还不清楚。',
-    actions:[{id:'observe_lock',label:'',correct:true,next:'4.10',feedback:'「ASD/EED 关闭且锁紧」灯已亮'}],
+    actions:[{id:'observe_lock',label:'',correct:true,next:'4.10',feedback:'「ASD/EED 关闭且锁紧」灯未亮'}],
     next:'4.10'},
   '4.10':{type:'scene',title:'发车条件',scene:'interlock_panel',score:2,sceneOnly:true,limit:45,fatal:true,
     desc:'依次点：与车控室确认现场安全 → 取消紧停 → 插钥匙打到「允许」，配合列车出站。',
@@ -1790,7 +1799,7 @@ const NODES_L4 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -1803,8 +1812,9 @@ const NODES_L4 = {
     desc:'列车已获准出站，等它完全出清站台。',
     brief:'列车正在出站。',
     actions:[{id:'train_depart',label:'列车已出清，继续',correct:true,next:'4.11',feedback:'列车已出清站台'}]},
-  '4.11':{type:'scene',title:'故障门区域',scene:'protect',score:1,sceneOnly:true,limit:30,
-    desc:'下趟车到站前对故障门做好防护：摆围挡、贴警示标识。',
+  '4.11':{type:'scene',title:'故障门防护',scene:'l4_guard',score:1,sceneOnly:true,limit:60,
+    desc:'依次选择 2A、4A、6A、8A，设置防护栏并张贴故障标识。',
+    pickDoor:doorTask(REMAINING,'设置防护','偶数门防护及标识已设置'),
     brief:'仍有乘客靠近故障门。',
     next:'4.12a'},
   '4.12a':{type:'scene',title:'IBP 盘面板',scene:'ibp',score:1,sceneOnly:true,limit:20,
@@ -1813,7 +1823,7 @@ const NODES_L4 = {
     actions:[{id:'ibp_stop',label:'',correct:true,next:'4.12b',feedback:'已按压 IBP 紧停'}],
     next:'4.12b'},
   '4.12b':{type:'scene',title:'后续列车',scene:'l4_pick_all',score:1,sceneOnly:true,limit:75,
-    desc:'每节车至少开两道滑动门。优先按 1A、3A、5A、7A 的顺序办理乘降。',
+    desc:'每节车至少开两道滑动门。按 1A、3A、5A、7A 的顺序办理乘降。',
     brief:'后续列车已停稳，乘客等待上下车。',
     pickDoor:doorTask(ALTERNATE,'手动开','四道乘降通道已打开'),
     next:'4.12c'},
@@ -1832,10 +1842,10 @@ const MANUAL_L4 = [
   '4.6 IBP 盘操作整侧开门，观察是否正常开启',
   '4.7 LCB 打「手动开」→ 每节车至少手动打开 1 道滑动门 → 无效用「T」型钥匙手动拉开',
   '4.8 引导乘客从打开的站台门上下车（动作 + 用语）',
-  '4.9 乘降完毕按「联动关门」→ 手动打开的门打至「手动关」→ 确认 ASD/EED 关闭且锁紧灯亮',
-  '4.10 确认现场安全后操作互锁解除配合列车出站',
-  '4.11 下趟车到站前对故障站台门设置防护、警示标识',
-  '4.12 后续列车停稳后按 IBP「紧急停车」，每节车至少手动打开 2 道滑动门'
+  '4.9 乘降完毕按「联动关门」→ 手动打开的门打至「手动关」→ 观察 ASD/EED 关闭且锁紧灯（本场景未亮）',
+  '4.10 确认现场安全 → 取消紧停 → 将互锁解除打至允许位，配合列车出站',
+  '4.11 下趟车到站前依次为 2A、4A、6A、8A 设置防护并张贴故障告示',
+  '4.12 后续列车停稳后按 IBP「紧急停车」，依次手动打开 1A、3A、5A、7A，乘降完毕后按序关闭'
 ];
 
 /* ================= 第5关：间隙探测装置报警及夹人夹物 =================
@@ -1896,7 +1906,7 @@ const NODES_L5 = {
     correctGroups:[['lcb_manual_open'],['take_out']],
     next:'5.5b'},
   '5.5b':{type:'scene',title:'LCB 盘钥匙孔',scene:'lcb_key',score:1,sceneOnly:true,limit:45,
-    desc:'异物出清后把这道门打回「手动关」，再报行调按压「取消紧停」。',
+    desc:'确认人员和异物已出清，将 4A 门 LCB 打至手动关。',
     brief:'门缝里的东西已经取出来了。',
     keyFlow:{
       afterInsertScene:'lcb_select',
@@ -1908,10 +1918,9 @@ const NODES_L5 = {
       ]
     },
     correctActions:[
-      {id:'lcb_manual_close',label:'',feedback:''},
-      {id:'report_cancel',label:'报行调，按压「取消紧停」',after:'lcb_manual_close',feedback:'已报行调并取消紧停'}
+      {id:'lcb_manual_close',label:'',feedback:''}
     ],
-    correctGroups:[['lcb_manual_close'],['report_cancel']],
+    correctGroups:[['lcb_manual_close']],
     next:'5.6a'},
   '5.6a':{type:'scene',title:'4A 门单门雷达开关',scene:'radar_key',score:2,sceneOnly:true,limit:45,fatal:true,
     desc:'将 4A 门雷达打至旁路，并向行调汇报。两项操作可先后互换。',brief:'现场无夹人夹物，4A 门雷达仍在报警。',
@@ -1955,7 +1964,7 @@ const NODES_L5 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -1975,10 +1984,10 @@ const NODES_L5 = {
     correctGroups:[['gesture'],['announce']],
     next:'5.11'},
   '5.11':{type:'scene',title:'后续列车',scene:'train',score:1,sceneOnly:true,limit:30,
-    desc:'列车停稳后把互锁解除打回自动位；乘降完毕、联动关门后再打到允许位。',
+    desc:'列车停稳后把互锁解除打回禁止位；乘降完毕、联动关门后再打到允许位。',
     brief:'列车正在出站。',
     correctActions:[
-      {id:'reset_auto',label:'互锁解除打回自动位',feedback:'已打回自动位'},
+      {id:'reset_auto',label:'互锁解除打回禁止位',feedback:'已打回禁止位'},
       {id:'set_permit',label:'乘降完毕、联动关门后打至允许位',after:'reset_auto',feedback:'已打至允许位'}
     ],
     correctGroups:[['reset_auto'],['set_permit']],
@@ -1990,13 +1999,13 @@ const MANUAL_L5 = [
   '5.2 汇报上下行、站台门编号、报警类型（间隙探测/夹人夹物）、门体状态',
   '5.3 立即按压 IBP 紧停；站台岗未接到回复就地按对应侧紧急停车',
   '5.4 PSL 盘先按「联动开门」再按「联动关门」，各一次，观察是否有效',
-  '5.5 有夹人夹物：LCB 打「手动开」→ 取出异物、人员出清 → 打「手动关」→ 报行调取消紧停',
+  '5.5 有夹人夹物：LCB 打「手动开」→ 取出异物、人员出清 → 打「手动关」',
   '5.6 无夹人夹物：报行调把激光雷达探测器打至「旁路」位，并将该门 LCB 打至「手动关」',
   '5.7 观察「ASD/EED 关闭且锁紧」灯是否点亮',
-  '5.8 灯亮：报行调按压「取消紧停」，确认乘降完毕后操作发车按钮或报行调远程发车',
+  '5.8 灯亮：报行调取消紧停，后续列车乘降完毕、联动关门后确认站台安全，报行调操作发车按钮或由行调远程发车',
   '5.9 灯不亮：确认站台安全后报行调取消紧停，操作互锁解除配合列车出站',
   '5.10 故障门处安排人员引导乘客从其他站台门乘降',
-  '5.11 后续列车：互锁解除打回自动位，乘降完毕联动关门后打至允许位'
+  '5.11 灯不亮时，后续列车停稳后互锁解除打回禁止位，乘降完毕联动关门后打至允许位'
 ];
 
 /* ================= 第6关：应急门故障 =================
@@ -2073,7 +2082,7 @@ const NODES_L6 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -2087,10 +2096,10 @@ const NODES_L6 = {
     brief:'仍有乘客靠近那道应急门。',
     next:'6.9'},
   '6.9':{type:'scene',title:'后续列车',scene:'train',score:1,sceneOnly:true,limit:30,
-    desc:'后续列车停稳后把互锁解除打回自动位，乘降完毕、联动关门后再打至允许位。',
+    desc:'后续列车停稳后把互锁解除打回禁止位，乘降完毕、联动关门后再打至允许位。',
     brief:'下一列车已进站停稳。',
     correctActions:[
-      {id:'reset_auto',label:'互锁解除打回自动位',feedback:'已打回自动位'},
+      {id:'reset_auto',label:'互锁解除打回禁止位',feedback:'已打回禁止位'},
       {id:'set_permit',label:'乘降完毕、联动关门后打至允许位',after:'reset_auto',feedback:'已打至允许位'}
     ],
     correctGroups:[['reset_auto'],['set_permit']],
@@ -2106,7 +2115,7 @@ const MANUAL_L6 = [
   '6.6 观察「ASD/EED 关闭且锁紧」灯是否点亮',
   '6.7 报行调同意后操作 PSL 盘互锁解除配合列车出站',
   '6.8 下一趟到站前铁马围蔽、安排专人引导',
-  '6.9 后续列车：互锁解除打回自动位，联动关门后打至允许位'
+  '6.9 后续列车：互锁解除打回禁止位，联动关门后打至允许位'
 ];
 
 /* ================= 第7关：站台门破裂、破碎 =================
@@ -2371,7 +2380,7 @@ const NODES_L8 = {
       afterInsertScene:'interlock_select',
       options:[
         {id:'interlock_permit',label:'允许',correct:true,feedback:'互锁解除已打至允许位'},
-        {id:'interlock_auto',label:'自动',correct:false,feedback:''}
+        {id:'interlock_auto',label:'禁止',correct:false,feedback:''}
       ]
     },
     correctActions:[
@@ -2538,7 +2547,7 @@ function onLevelScroll(track){
 function setLevel(id){
   const lv=LEVELS[id];
   if(!lv || !lv.ready){ toast((lv?lv.name:'这一关')+'的处置内容还在录入，先用第1关练','err'); return; }
-  LEVEL=lv; NODES=lv.nodes; TOTAL_SCORE=lv.total; PROG_KEY=lv.progKey;
+  LEVEL=lv; NODES=lv.nodes; TOTAL_SCORE=lv.total; PROG_KEY=trainingKey(lv);
   for(const card of document.querySelectorAll('[data-level]')) card.setAttribute('aria-pressed',String(card.dataset.level===id));
   const bad=$('levelBadge'); if(bad) bad.textContent=lv.name;
   const tv=$('totalVal'); if(tv) tv.textContent=fmt(lv.total);
@@ -2566,6 +2575,7 @@ const effScore=()=>Math.max(0, Math.round((state.score-(state.penalty||0))*10)/1
 
 const KPT_LETTER={a:1,b:2,c:3};
 function kptOf(id){
+  if(NODES[id]?.rubric)return NODES[id].rubric;
   if(id==='4.12c')return '4.12';
   const m=/^(\d+)\.(\d+)([a-c])?$/.exec(String(id||''));
   if(!m) return '';
@@ -2609,6 +2619,7 @@ function render(){
   state.timeUp=false;
   const exam=state.mode==='exam';
   state.stepDeadline = exam ? Date.now()+(node.limit||25)*1000 : 0;
+  if(LEVEL.id==='L5')$('totalVal').textContent=exam && !state.completedSteps?.includes('5.7')?'—':fmt(TOTAL_SCORE);
   $('stepId').textContent=state.current;
   $('scoreVal').textContent=fmt(effScore());
   $('errorVal').textContent=state.errors;
@@ -3218,11 +3229,12 @@ function flashScene(cls){
 
 function handleMulti(act, el){
   const node=NODES[state.current];
-  if(checkDebrisTimeout())return;
+  if(state.cycleBusy || checkDebrisTimeout())return;
   const isCorrect=node.correctActions && node.correctActions.some(a=>a.id===act.id);
   if(!isCorrect){ veto(act); return; }
   if(state.completed.includes(act.id)) return;
   if(act.after && !state.completed.includes(act.after)){ veto(act); return; }
+  if((act.id==='set_permit'||(node.dispatchCycle && act.id==='confirm')) && !sceneFacts().cycleClosed)return;
   AudioFX.click();
   state.completed.push(act.id);
   toast(act.feedback,'ok');
@@ -3291,6 +3303,7 @@ function zoomAndNext(nextId){
 }
 function goTo(id){
   clearToast();
+  state.cycleBusy=false;
   if(state.current && state.current!==id && !state.timeUp && !state.errorLog.some(event=>event.step===state.current && state.mode==='exam' && event.kind!=='report')){
     (state.completedSteps||=[]).push(state.current);
   }
@@ -3379,6 +3392,7 @@ function setTrainingVisible(visible){
 }
 
 function requestTrainingExit(){
+  if(state.cycleBusy)return;
   if(remediation){returnLearningSession();return;}
   if(state.finished){backHome();return;}
   if(state.locked || KeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
@@ -3493,7 +3507,7 @@ function saveProgress(){
       completedSteps:state.completedSteps||[],mode:state.mode,hintsUsed:state.hintsUsed||0,
       hintedSteps:state.hintedSteps||[],penalty:state.penalty||0,ruleset:RULESET_VERSION,
       scenario:{...branchSettings},levelLeft:state.levelLeft,stepLeft:Math.max(0,(state.stepDeadline-(state.pausedAt||now))/1000),
-      savedAt:now,transitionPending:!!state.locked,completed:state.completed,barriers:state.barriers,stickerDone:state.stickerDone,monitorDone:state.monitorDone,
+      savedAt:now,transitionPending:!!state.locked && !state.cycleBusy,completed:state.completed,barriers:state.barriers,stickerDone:state.stickerDone,monitorDone:state.monitorDone,
       barrierSlots:state.barrierSlots,
       assessmentCompleted:[...assessmentCompleted],debrisLeft:state.debrisDeadline?Math.max(0,state.debrisDeadline-(state.pausedAt||now)):null,
       practiceStyle:state.practiceStyle||'guided',learningHints:state.learningHints||[],
@@ -3505,7 +3519,8 @@ function saveProgress(){
 
 function readTrainingProgress(level){
   try{
-    const progress=JSON.parse(localStorage.getItem(level.progKey)||'null');
+    const progress=JSON.parse(localStorage.getItem(trainingKey(level))||'null');
+    if(level.id==='L5'&&LEVEL.id!=='L5')return null;
     if(progress?.ruleset===RULESET_VERSION && progress.empNo &&
        progress.current?.startsWith(level.no+'.')) return progress;
   }catch(e){}
@@ -3552,6 +3567,7 @@ function resumeGame(){
     return;
   }
   state.empNo=p.empNo||state.empNo; state.name=p.name||''; state.token=p.token||''; state.attemptId=p.attemptId||null;
+  state.cycleBusy=false;
   state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();
@@ -3624,7 +3640,7 @@ function startTimer(){
 }
 let trainingConnectionPending=false;
 async function restart(){
-  if(trainingConnectionPending) return;
+  if(trainingConnectionPending || state.cycleBusy) return;
   if(state.started && !state.finished && !confirm('确定重开？这一局的进度会丢失（已保存的最好成绩不受影响）')) return;
   const owner=state;
   if(owner.token==='local' || owner.mode==='exam'){
@@ -3773,6 +3789,7 @@ async function openPracticeAttempt(emp, token){
 
 function activateTraining(mode, emp, name, token, attemptId, practiceStyle){
   closeModal();
+  if(LEVEL.id==='L5' && mode==='exam'){branchSettings.fifth=Math.floor(Math.random()*4);configureCase();}
   state=freshState(mode, emp, name, token, true);
   state.attemptId=attemptId;
   if(practiceStyle) state.practiceStyle=practiceStyle;
@@ -3846,12 +3863,12 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-qa9"></script><script src="assessment.js?v=1.23.20-qa2"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-qa9"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="improvements.js?v=1.23.20-fixed1"></script><script src="assessment.js?v=1.23.20-fixed1"></script><script src="learning.js?v=1.23.20"></script><script src="simulation.js?v=1.23.20-fixed1"></script><script src="visual.js?v=1.23.20-integrated"></script>
 <script src="cinematic.js?v=1.23.20-qa4"></script>
-<script src="key-polish.js?v=1.23.20-qa8"></script>
-<script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-qa9"></script><script src="all-equipment.js?v=1.23.20-qa9"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
-<script src="results.js?v=1.23.20.1"></script>
-<script src="player.js?v=1.23.20-integrated"></script>
+<script src="key-polish.js?v=1.23.20-fixed1"></script>
+<script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-fixed1"></script><script src="all-equipment.js?v=1.23.20-fixed1"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
+<script src="results.js?v=1.23.20-fixed1"></script>
+<script src="player.js?v=1.23.20-fixed1"></script>
 </body>
 </html>
 

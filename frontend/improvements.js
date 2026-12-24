@@ -4,7 +4,7 @@ const baseCases={L5:JSON.stringify(NODES_L5),L6:JSON.stringify(NODES_L6),L8:JSON
 const rubricTotals={L1:17,L2:17,L3:25,L4:25,L5:21,L6:14,L7:17,L8:19};
 const action=(id,label,after)=>({id,label,feedback:label+'，已确认',...(after?{after}:{})});
 const addMulti=(node,acts)=>{node.correctActions=acts; delete node.actions; node.correctGroups=acts.map(a=>[a.id]);};
-const branchSettings={lamp:'dark',train:'absent'};
+const branchSettings={lamp:'dark',train:'absent',fifth:0};
 let excludedSteps=[];
 function configureCase(){
   const lv=LEVEL.id;
@@ -13,17 +13,7 @@ function configureCase(){
     Object.keys(NODES).forEach(k=>delete NODES[k]); Object.assign(NODES,restored);
   }
   excludedSteps=[];
-  if(lv==='L5'){
-    const lit=branchSettings.lamp==='lit';
-    NODES['5.7'].actions[0].next=lit?'5.8':'5.9';
-    NODES['5.7'].actions[0].feedback=lit?'关闭且锁紧灯已亮，按亮灯分支处置':'关闭且锁紧灯仍不亮，按不亮灯分支处置';
-    NODES['5.8'].next='5.10';
-    NODES['5.9'].desc='关闭且锁紧灯仍不亮：确认站台安全，报行调取消紧停，再操作互锁解除配合列车出站。';
-    NODES['5.10'].next=lit?'END':'5.11';
-    excludedSteps=lit?['5.9','5.11']:['5.8'];
-    Object.assign(NODES['5.2'].items.find(i=>i.id==='pinch'),{label:'门体半开、门缝夹物',category:'body'});
-    ['5.5b','5.6b'].forEach(id=>NODES[id].fatal=true);
-  }
+  if(lv==='L5')configureFifth();
   if(lv==='L6'){
     const has=branchSettings.train==='present';
     const n=NODES['6.3']; n.desc='根据画面判断站台有无列车，选择对应处置。';
@@ -62,10 +52,13 @@ function configureCase(){
     const n=NODES[id];if(n)n.fatal=true;
   }
   const excluded=excludedSteps.reduce((s,id)=>s+(NODES[id]?.score||0),0);
-  LEVEL.total=rubricTotals[lv]-excluded; TOTAL_SCORE=LEVEL.total;
+  LEVEL.total=lv==='L5'?Object.values(NODES).reduce((sum,n)=>sum+n.score,0):rubricTotals[lv]-excluded;
+  PROG_KEY=trainingKey(LEVEL);
+  TOTAL_SCORE=LEVEL.total;
   const total=$('totalVal');if(total)total.textContent=fmt(TOTAL_SCORE);
   if($('chipTotal'))$('chipTotal').textContent='满分 '+fmt(TOTAL_SCORE)+(excluded?' · 条件分支':'');
-  const hasCase=['L5','L6','L8'].includes(lv);
+  syncFifthMenu();
+  const hasCase=['L6','L8'].includes(lv);
   if($('caseOptionsButton')){$('caseOptionsButton').hidden=!hasCase;if(!hasCase){const panel=$('caseOptions');if(panel)panel.hidden=true;$('caseOptionsButton').setAttribute('aria-expanded','false');}}
   if($('lampCase'))$('lampCase').hidden=!['L5','L8'].includes(lv);
   if($('trainCase'))$('trainCase').hidden=lv!=='L6';
@@ -93,6 +86,10 @@ const originalStart=startGame;
 startGame=async function(btn){configureCase();return originalStart(btn);};
 
 function scenarioSummary(){
+  if(LEVEL.id==='L5'){
+    if(state.mode==='exam'&&!state.finished)return '按现场情况处置';
+    return fifthName()+' · 本场景满分 '+TOTAL_SCORE;
+  }
   const excluded=excludedSteps.length?' · 不适用：'+excludedSteps.join('、'):'';
   return '评估表总配分 '+rubricTotals[LEVEL.id]+' · 本场景满分 '+TOTAL_SCORE+excluded;
 }
@@ -100,7 +97,7 @@ function sceneFor(name,node=NODES[state.current]){
   let svg=SVG[name]||'';
   const id=state.current;
   if(name==='locklight'){
-    const lit=(LEVEL.id==='L5'||LEVEL.id==='L8')?branchSettings.lamp==='lit':id==='3.11b'||!['L1','L2','L3'].includes(LEVEL.id);
+    const lit=lockLit();
     svg=svg.replace('cx="206" cy="200" r="18" fill="#3b4459"',`cx="206" cy="200" r="18" fill="${lit?'#34d399':'#3b4459'}"`);
   }
   if(['lcb_key','lcb_select'].includes(name)){
@@ -218,6 +215,7 @@ async function fetchTrainingJson(url,options={}){
     return {response,data:await response.json()};
   }finally{clearTimeout(timer);}
 }
+mountFifthMenu();
 const options=document.createElement('div');
 options.id='caseOptions';
 options.innerHTML='<label class="case-field" id="lampCase"><span>锁紧灯</span><select name="lamp" aria-label="锁紧灯"><option value="dark">仍不亮</option><option value="lit">已亮</option></select></label><label class="case-field" id="trainCase"><span>应急门初始现场</span><select name="train" aria-label="应急门初始现场"><option value="absent">站台无车</option><option value="present">站台有车</option></select></label><p id="caseNote"></p>';

@@ -55,7 +55,7 @@ function rfSignal(){
 }
 function rfIBP(name){
  const lock=name==='locklight';
- const lit=lock&&(['L5','L8'].includes(LEVEL.id)?branchSettings.lamp==='lit':state.current==='3.11b'||!['L1','L2','L3'].includes(LEVEL.id));
+ const lit=lock&&lockLit();
  const cancel=(NODES[state.current]?.correctActions||[]).some(a=>a.id==='cancel_stop')?'cancel_stop':'ibp_cancel';
  const rectButton=(x,label,color,id)=>{
   const b=`<rect x="${x-27}" y="228" width="54" height="58" rx="2" fill="#373f38" stroke="url(#rfSteel)" stroke-width="7"/><rect x="${x-19}" y="236" width="38" height="41" fill="${color}" stroke="#b9b8a1"/><path d="M${x-32} 284v-61h63v61" fill="none" stroke="#ece9d1" stroke-width="2" opacity=".48"/>${rfText(x,317,label,16,'#232c23')}<rect x="${x-36}" y="217" width="72" height="112" fill="transparent" pointer-events="all"/>`;
@@ -77,14 +77,14 @@ function rfPSL(name){
  const switchLabel=(id,label,a,b)=>select?rfDialChoice(id,label,a,b,17):rfText(a,b,label,15);
  let extra='';
  if(entry)extra=rfAction('confirm',confirmLabel,`<rect x="60" y="465" width="285" height="47" rx="5" fill="#334b40" stroke="#a4b49b"/>${rfText(202,494,confirmLabel,16)}`)+rfAction('cancel_stop','取消紧停',`<rect x="360" y="465" width="235" height="47" rx="5" fill="#454a32" stroke="#c5bb78"/>${rfText(478,494,'车控室 · 取消紧停',16)}`)+rfText(767,494,'互锁解除钥匙开关 ↑',15,'#dccd91');
- if(train)extra=rfAction('reset_auto','打回自动位',`<rect x="160" y="465" width="285" height="47" rx="5" fill="#334b40" stroke="#a4b49b"/>${rfText(302,494,'打回自动位',15)}`)+rfAction('set_permit','打至允许位',`<rect x="480" y="465" width="285" height="47" rx="5" fill="#454a32" stroke="#c5bb78"/>${rfText(622,494,'打至允许位',16)}`);
+ if(train)extra=rfAction('reset_auto','打回禁止位',`<rect x="160" y="465" width="285" height="47" rx="5" fill="#334b40" stroke="#a4b49b"/>${rfText(302,494,'打回禁止位',15)}`)+rfAction('set_permit','打至允许位',`<rect x="480" y="465" width="285" height="47" rx="5" fill="#454a32" stroke="#c5bb78"/>${rfText(622,494,'打至允许位',16)}`);
  return rfSvg('PSL就地控制盘实物布局，两排指示灯与钥匙开关',`
  <rect width="960" height="540" fill="#22342c"/><rect x="33" y="35" width="894" height="401" rx="3" fill="url(#rfSteel)"/><rect x="46" y="48" width="868" height="376" fill="url(#rfBlack)"/>${rfScrews(58,61,844,350)}${rfText(480,105,'就地控制盘',30)}
  ${rfLamp(160,176,'开门状态','red')}${rfLamp(368,176,'ASD/EED关闭锁紧','green')}${rfLamp(570,176,'PSL同侧互锁','red')}${rfLamp(777,176,'ASD/EED互锁解除','red',sceneFacts().interlock==='允许')}
  ${rfLock(160,335,side)}${rfText(160,276,'禁止',15)}${side&&select?rfDialChoice('psl_side_close','关门',253,290,17):rfText(222,306,'关门',15)}${side&&select?rfDialChoice('psl_side_open','开门',253,362,17):rfText(226,352,'开门',15)}${rfText(160,395,'PSL操作允许',16)}
  ${rfLamp(368,335,'PSL操作状态','green')}${rfLamp(570,335,'试灯','green')}
  ${!side?switchLabel('interlock_auto','禁止',777,277)+switchLabel('interlock_permit','允许',845,313):rfText(777,277,'禁止',15)+rfText(845,313,'允许',15)}
- ${entry?rfAction('interlock_key_entry','互锁解除钥匙孔',rfLock(777,y)+`<circle cx="777" cy="${y}" r="45" fill="transparent" pointer-events="all"/>`):rfLock(777,y,!side&&(key||select))}${rfText(777,395,'互锁解除',16)}
+ ${entry?rfAction('interlock_key_entry','互锁解除钥匙孔',rfLock(777,y)+`<circle cx="777" cy="${y}" r="45" fill="transparent" pointer-events="all"/>`):(train?'<g transform="rotate('+(sceneFacts().interlock==='允许'?72:0)+' 777 335)">'+rfLock(777,y)+'</g>':rfLock(777,y,!side&&(key||select)))}${rfText(777,395,'互锁解除',16)}
  ${select?`<g id="${side?'pslKey':'interlockKey'}" class="rf-key-anchor" data-x="${x}" data-y="${y}"></g>`:key?rfTray(side?'pslKey':'interlockKey'):''}${extra}
  ${key||select?rfText(395,490,'盘面档位文字按实物照片还原',14,'#b8c6b2'):''}`);
 }
@@ -114,13 +114,15 @@ function rfHeadLamp(cx,num,mode){
    <ellipse class="rf-glow" cx="${cx}" cy="152" rx="24" ry="9" fill="${color}" opacity="${mode==='off'?0:.22}"/>
  </g>`;
 }
-function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera==='close',confirmable=false,protectedArea=false,faultSticker=false,guiding=false,departed=false,faultOpen=!closed,neighborOpen=false,multi=false,openDoors=null,pick=false,pickOpen=false,obstacle=false,broken=false,taped=false,debris=false,emergencyFault=false,trainPresent=false,boarding=false,faultDoors=[],note=''}={}){
+function rfStation({cycle=false,showGap=false,gapItem=false,closed=false,near=Cinema.camera==='close',confirmable=false,protectedArea=false,faultSticker=false,guiding=false,departed=false,faultOpen=!closed,neighborOpen=false,multi=false,openDoors=null,pick=false,pickOpen=false,obstacle=false,broken=false,taped=false,debris=false,emergencyFault=false,trainPresent=false,boarding=false,faultDoors=[],note=''}={}){
  const defs=[];
  const emergencyBay=LEVEL.id==='L6';
  const cabins=[],passages=[],lanes=[];
  const door=(x,w,num,emergency=false)=>{
   const isFault=num===4,open=emergency?emergencyFault:openDoors?openDoors.includes(num):(isFault?faultOpen:neighborOpen),dy=161,dh=238,half=(w-12)/2;
-  const carDoor=boarding && trainPresent && !emergency;
+  const guarded=LEVEL.id==='L4'&&!emergency&&sceneFacts().doors[num]?.protected;
+  const carDoor=boarding && trainPresent && !emergency && !guarded && (!cycle || open);
+  if(cycle&&!emergency&&num===4&&LEVEL.id!=='L6')faultSticker=sceneFacts().faultSticker||false;
   const bypassed=broken && !emergency && sceneFacts().doors[num]?.bypass;
   // E1 故障时相邻滑动门只显示关联黄灯，不触发滑动门闪烁或改变门体状态。
   const steadyYellow=emergencyBay && emergencyFault && (num===1||num===2);
@@ -137,7 +139,13 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
     <path d="M-5 6h10v17h8L0 36l-13 -13h8Z" fill="#256960"/>
     <path d="M-61 29V13m-6 7 6-7 6 7M61 29V13m-6 7 6-7 6 7" stroke="#975239" stroke-width="3" fill="none"/>
    </g>`);
-   if(carDoor&&open&&!departed&&!protectedArea&&['4.8','4.12b','2.1'].includes(state.current))passages.push(rfExchange(cx,num));
+   if(carDoor&&open&&!departed&&(cycle||['4.8','4.12b','2.1'].includes(state.current)))passages.push(rfExchange(cx,num));
+  }
+  if(cycle && !emergency && open){
+   const halfCar=(w-14)/2;
+   cabins.push('<g data-car-door="'+num+'" transform="translate('+(x+7)+' 0)" clip-path="url(#car'+num+')">'+
+      [0,1].map(i=>'<g class="car-leaf" data-move="'+((i?1:-1)*halfCar)+'"><rect x="'+(i*halfCar)+'" y="161" width="'+halfCar+'" height="236" fill="url(#rfSteel)" stroke="#293e40"/><rect x="'+(i*halfCar+8)+'" y="182" width="'+(halfCar-16)+'" height="110" rx="7" fill="#385050"/></g>').join('')+'</g>');
+   defs.push('<clipPath id="car'+num+'"><rect y="161" width="'+(w-14)+'" height="238"/></clipPath>');
   }
   const clip='rfDoor'+num;defs.push(`<clipPath id="${clip}"><rect x="${x+5}" y="${dy}" width="${w-10}" height="${dh}"/></clipPath>`);
   const leaf=(left)=>{const lx=x+6+(left?0:half),move=open?(left?-half*.62:half*.62):0;
@@ -162,7 +170,7 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
   </g>`:''}
   ${multi?`<rect x="${x+5}" y="170" width="${w-10}" height="37" rx="4" fill="${emergency?'#73401e':'#103e41'}"/>
     ${rfText(x+w/2,197,emergency?'应急门':num+'A',emergency?20:29,'#fff','font-weight="700"')}`:''}
-  ${info?.protected?`<rect x="${x+15}" y="234" width="${w-30}" height="37" rx="3" fill="#932820"/>${rfText(x+w/2,260,'此门故障',21)}`:''}
+  ${info?.protected?`<g data-guard-sticker="${num}"><rect x="${x+15}" y="234" width="${w-30}" height="37" rx="3" fill="#932820"/>${rfText(x+w/2,260,'此门故障',21)}</g>`:''}
   ${status?`<rect x="${x+10}" y="342" width="${w-20}" height="38" rx="5" fill="${info.body==='卡住'?'#8e3029':'#155343'}"/>${rfText(x+w/2,369,status,23)}`:''}
   ${pick&&!emergency?`<rect x="${x}" y="128" width="${w}" height="279" fill="transparent" pointer-events="all"/>`:''}
   ${confirmable&&isFault?`<rect x="${x}" y="153" width="${w}" height="254" fill="transparent" pointer-events="all"/>`:''}</g>`;
@@ -179,7 +187,7 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
    return door(start,149,a)+door(start+149,88,'E'+(index*2+1),true)+door(start+237,149,b)
      +fixed(start+386,88)+door(start+474,149,c)+door(start+623,88,'E'+(index*2+2),true)+door(start+711,149,d);
  };
- const doors=multi?carriage(10,0)+fixed(870,90)+carriage(960,1):adjacent?[door(24,178,3),door(207,178,'E1',true),door(390,178,4),door(573,178,'E2',true),door(756,178,5)].join(''):[door(36,287,emergencyBay?1:3),door(337,286,'E1',true),door(rightDoor.x,rightDoor.width,emergencyBay?2:4)].join('');
+ const doors=cycle&&emergencyBay?[door(36,287,1),door(337,286,'E1',true),door(637,287,2)].join(''):multi?carriage(10,0)+fixed(870,90)+carriage(960,1):adjacent?[door(24,178,3),door(207,178,'E1',true),door(390,178,4),door(573,178,'E2',true),door(756,178,5)].join(''):[door(36,287,emergencyBay?1:3),door(337,286,'E1',true),door(rightDoor.x,rightDoor.width,emergencyBay?2:4)].join('');
  const viewX=LEVEL.id==='L6'||LEVEL.id==='L7'?120:240;
  return rfSvg(emergencyBay?'明珠广场站，1A 滑动门、E1 应急门、2A 滑动门，'+(trainPresent?'有列车':'无列车'):'明珠广场站，滑动门—应急门—滑动门排列，'+(multi?'两节车厢，8 道滑动门、4 道应急门、3 道固定门':emergencyFault?'E1应急门敞开':faultOpen?'4号门未关闭':'4号门已合拢'),`
  <defs>${defs.join('')}</defs><rect width="960" height="540" fill="#1a2623"/>
@@ -202,8 +210,10 @@ function rfStation({showGap=false,gapItem=false,closed=false,near=Cinema.camera=
  ${debris?`<g fill="#c5dfcf" stroke="#536d5a"><path d="M429 401l15-9 7 10zM468 405l13-12 6 14zM501 402l11-11 5 12z"/>${rfText(480,419,'轨面碎片',10,'#2e4431')}</g>`:''}
  ${rfCrowd({protectedArea,guiding,multi,adjacent,emergencyBay})}
  ${multi&&protectedArea?`<g id="rfDoorFences" style="transition:transform .45s ease">${[10,960].flatMap((start,i)=>[0,474].map((offset,j)=>{
-   const x=start+offset;
-   return sceneFacts().doors[CAR_DOORS[i][j*2]]?.protected?uIronFence({left:x+8,right:x+141,back:410,front:479,flare:8}):'';
+   const even=LEVEL.id==='L4';
+   const n=CAR_DOORS[i][j*2+Number(even)];
+   const x=start+offset+(even?237:0);
+   return sceneFacts().doors[n]?.protected?'<g data-guard-fence="'+n+'">'+uIronFence({left:x+8,right:x+141,back:410,front:479,flare:8})+'</g>':'';
  })).join('')}</g>`:''}
  ${protectedArea?(LEVEL.id==='L1'?uIronFence({left:rightDoor.x-11,right:rightDoor.x+rightDoor.width+11,back:410,front:490,flare:12}):multi?'':emergencyFault||adjacent?'<g transform="translate(-259 0) scale(1.73 1) translate(0 25)">'+uIronFence()+'</g>':'<g transform="translate(41 0) scale(1.73 1) translate(0 25)">'+uIronFence()+'</g>'):''}
  ${protectedArea?staffFigure(LEVEL.id==='L1'?601:584,453,.66,guiding):''}
