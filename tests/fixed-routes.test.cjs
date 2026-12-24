@@ -138,3 +138,110 @@ for(const style of ['guided','independent','exam']){
     }
   }
 }
+
+// Simulate pagehide and a new session while the automatic sequence owns the scene.
+async function waitUntil(predicate){
+  for(let i=0;i<160;i++){
+    if(predicate())return;
+    await delay(4);
+  }
+  assert.fail('Timed out at '+run('state.current')+' '+q('#stepDesc').textContent);
+}
+function restoreStep(){
+  const before=run('JSON.stringify([state.current,state.score,state.completed,state.mode,state.practiceStyle,fifthIndex()])');
+  run('saveProgress();backHome();resumeSavedProgress()');
+  assert.ok(run('state.started'));
+  assert.equal(run('JSON.stringify([state.current,state.score,state.completed,state.mode,state.practiceStyle,fifthIndex()])'),before);
+}
+function beginAt(level,step,mode,branch=0){
+  w.localStorage.clear();
+  w.Math.random=()=>(branch+0.5)/4;
+  run(`practiceFifth=branchSettings.fifth=${branch};setLevel('L${level}');setMode('${mode}');
+    configureCase();activateTraining('${mode}','100001','测试','local',null,'independent');goTo('${step}')`);
+}
+for(const mode of ['practice','exam']){
+  for(const [level,step,branch] of [[1,'1.10',0],[2,'2.10',0],[5,'5.10',3],[6,'6.9',0],[5,'5.8',2]]){
+    test('Resume '+mode+' '+step+' during arrival, boarding and closing',async()=>{
+      try{
+        beginAt(level,step,mode,branch);
+        const dispatch=step==='5.8';
+        if(dispatch)run("handleMulti(NODES[state.current].correctActions.find(a=>a.id==='cancel_stop'))");
+        assert.ok(run('state.cycleBusy'));
+        restoreStep();
+        if(!dispatch){
+          await waitUntil(()=>!run('state.locked'));
+          q('#scene [data-action="reset_auto"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+        }
+        await waitUntil(()=>q('#scene [data-passage]'));
+        assert.ok(run('cameraToggle.hidden'));
+        run('cameraToggle.click()');
+        assert.ok(q('#scene [data-passage]'));
+        restoreStep();
+        assert.ok(run('state.cycleBusy && state.locked'));
+        await waitUntil(()=>q('#stepDesc').textContent.startsWith('乘降完毕，'));
+        restoreStep();
+        await waitUntil(()=>!run('state.locked'));
+        assert.ok(run('sceneFacts().cycleClosed'));
+        assert.equal(run('state.errors'),0);
+        assert.ok(dispatch?q('#actions').textContent.includes('确认站台安全'):q('#scene [data-action="set_permit"]'));
+        restoreStep();
+        assert.ok(!run('state.cycleBusy'));
+        assert.deepEqual(faults,[]);
+      }finally{run('backHome()');}
+    });
+  }
+}
+test('Practice scene survives reload and exam draw',()=>{
+  w.localStorage.clear();
+  run("setMode('practice');setLevel('L5')");
+  q('#fifthCases input[value="3"]').click();
+  assert.equal(run('savedFifth()'),3);
+  run("setMode('exam');branchSettings.fifth=1;configureCase();setMode('practice')");
+  assert.equal(run('fifthIndex()'),3);
+  assert.equal(run('savedFifth()'),3);
+});
+
+const clickControl=el=>el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+for(const branch of [0,2]){
+  test('5.5 field view after turning key and resuming, branch '+branch,async()=>{
+    try{
+      beginAt(5,'5.5','practice',branch);
+      const action=branch?'detector_bypass':'lcb_manual_open';
+      clickControl(q('#keyExperience:not([hidden]) #insertKeyButton:enabled:not([hidden])')||q('#scene [data-action="insert_key"]'));
+      const option='#scene [data-action="'+action+'"]';
+      await waitUntil(()=>q(option)&&!run('KeyUX.busy'));
+      clickControl(q(option));
+      await waitUntil(()=>run('state.completed.length===1'));
+      for(const resume of [false,true]){
+        if(resume)restoreStep();
+        assert.ok(q('#scene .rf-station'));
+        assert.match(q('#scene').textContent,branch?/4A 门雷达已旁路/:/异物尚未取出/);
+        assert.equal(run('state.keyInserted'),false);
+      }
+      if(branch){
+        const ptt=q('.ptt');
+        ptt.dispatchEvent(new w.KeyboardEvent('keydown',{key:' '}));
+        await delay(390);
+        ptt.dispatchEvent(new w.KeyboardEvent('keyup',{key:' '}));
+      }else clickControl([...doc.querySelectorAll('#actions button')].find(b=>b.textContent.includes('取出')));
+      await waitUntil(()=>run("state.current==='5.6'"));
+      assert.equal(run('state.score'),2);
+      assert.equal(run('state.errors'),0);
+    }finally{run('backHome()');}
+  });
+}
+test('4.11 restores only guarded doors, then continues in order',async()=>{
+  try{
+    beginAt(4,'4.11','practice');
+    const pick=n=>clickControl(q('#scene [data-action][data-door="'+(n-1)+'"]'));
+    pick(2);pick(4);restoreStep();
+    assert.deepEqual(Array.from(run('sceneFacts().picked')),[2,4]);
+    for(const kind of ['fence','sticker']){
+      assert.deepEqual([...doc.querySelectorAll('#scene [data-guard-'+kind+']')].map(el=>el.getAttribute('data-guard-'+kind)),['2','4']);
+    }
+    pick(6);pick(8);
+    await waitUntil(()=>run("state.current==='4.12a'"));
+    assert.equal(run('state.score'),1);
+    assert.equal(run('state.errors'),0);
+  }finally{run('backHome()');}
+});
