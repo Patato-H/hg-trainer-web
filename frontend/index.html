@@ -3392,10 +3392,9 @@ function setTrainingVisible(visible){
 }
 
 function requestTrainingExit(){
-  if(state.cycleBusy)return;
   if(remediation){returnLearningSession();return;}
   if(state.finished){backHome();return;}
-  if(state.locked || KeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
+  if((state.locked && !state.cycleBusy) || KeyUX.busy){toast('当前操作正在处理，请稍候再退出');return;}
   state.paused=true;
   state.pausedAt=Date.now();
   showModal(`<div class="modal exit-dialog" role="dialog" aria-modal="true" aria-labelledby="exitHeading">
@@ -3642,7 +3641,7 @@ function startTimer(){
 }
 let trainingConnectionPending=false;
 async function restart(){
-  if(trainingConnectionPending || state.cycleBusy) return;
+  if(trainingConnectionPending) return;
   if(state.started && !state.finished && !confirm('确定重开？这一局的进度会丢失（已保存的最好成绩不受影响）')) return;
   const owner=state;
   if(owner.token==='local' || owner.mode==='exam'){
@@ -3869,7 +3868,7 @@ $('playerStartForm').addEventListener('submit',event=>{
 <script src="cinematic.js?v=1.23.20-fixed2"></script>
 <script src="key-polish.js?v=1.23.20-fixed3"></script>
 <script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-fixed1"></script><script src="all-equipment.js?v=1.23.20-fixed2"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
-<script src="results.js?v=1.23.20-fixed1"></script>
+<script src="results.js?v=1.23.20-fixed4"></script>
 <script src="player.js?v=1.23.20-fixed1"></script>
 </body>
 </html>

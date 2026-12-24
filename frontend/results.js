@@ -4,13 +4,15 @@ function practiceResultKey(level,employee){
 
 // 每局单独存放，下一次练习不会覆盖尚未确认的成绩。补传时重新登录。
 function pendingKey(result){
-  return practiceResultKey(result.level,result.payload.emp_no)+'_pending_'+result.payload.submission_id;
+  return result.pendingStorageKey??practiceResultKey(result.level,result.payload.emp_no)+'_pending_'+result.payload.submission_id;
 }
 
 function keepPending(result){
   const {token,...payload}=result.payload;
   try{
-    localStorage.setItem(pendingKey(result),JSON.stringify({payload,lastStep:result.lastStep}));
+    // 异步回执可能在玩家切换第五关场景之后到达，始终清理原局次。
+    result.pendingStorageKey=pendingKey(result);
+    localStorage.setItem(result.pendingStorageKey,JSON.stringify({payload,lastStep:result.lastStep}));
     return true;
   }catch(e){return false;}
 }
@@ -24,7 +26,7 @@ function pendingResults(level,employee){
       try{
         const {payload,lastStep}=JSON.parse(localStorage.getItem(key));
         if(payload.emp_no===employee && key===prefix+payload.submission_id && lastStep){
-          records.push({level,lastStep,payload,upload:{state:'retry'},archived:true,score:payload.score,total:payload.total});
+          records.push({level,lastStep,payload,pendingStorageKey:key,upload:{state:'retry'},archived:true,score:payload.score,total:payload.total});
         }
       }catch(e){ /* 单条损坏不影响其他局 */ }
     }
@@ -238,8 +240,24 @@ function paintResultUpload(result){
   }
 }
 
+// 同一局的结算页和历史记录可能同时请求重试，共用正在进行的提交。
+const uploadsInFlight=new Map();
 async function uploadTrainingResult(result){
-  if(!result?.payload || result.sending || !['pending','retry'].includes(result.upload.state)) return;
+  if(!result?.payload || result.sending || !['pending','retry'].includes(result.upload.state))return;
+  const id=result.payload.submission_id;
+  const existing=uploadsInFlight.get(id);
+  if(existing){
+    result.upload={state:'pending',message:'正在提交本局成绩…'};
+    await existing.task;
+    result.upload=existing.result.upload;
+    paintResultUpload(result);
+    return;
+  }
+  const task=submitTrainingResult(result);
+  uploadsInFlight.set(id,{task,result});
+  try{await task;}finally{uploadsInFlight.delete(id);}
+}
+async function submitTrainingResult(result){
   result.sending=true;
   result.upload={state:'pending',message:'正在提交本局成绩…'};
   paintResultUpload(result);
