@@ -117,6 +117,10 @@
 #fifthCases label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#27967816}
 #fifthCases input{width:16px;height:16px;accent-color:var(--accent);flex:none;margin:0}
 #fifthCases small{display:block;font-size:12px}
+@media(max-width:380px){
+  #fifthCases{grid-template-columns:1fr;gap:5px}
+  #fifthCases label{padding:6px 9px;min-height:44px}
+}
 </style></head>
 <body>
 <div id="app">
@@ -182,6 +186,8 @@
 
     <div class="home-history">
       <button class="resume-card" id="resumeBtn" type="button" hidden onclick="resumeSavedProgress()"></button>
+      <p id="legacyFifthNote" hidden>第五关已改为四个独立场景，旧版未完成进度无法续练。请选择新场景开始。</p>
+      <button class="resume-card practice-history" id="legacyFifthBtn" type="button" hidden></button>
       <button class="resume-card practice-history" id="practiceResultBtn" type="button" hidden></button>
     </div>
 
@@ -234,7 +240,7 @@
 <div id="modalLayer"></div>
 <div id="manualLayer"></div>
 
-<script src="fixed-training.js?v=2"></script>
+<script src="fixed-training.js?v=3"></script>
 <script>
 const AudioFX = (() => {
   let ctx = null;
@@ -2576,6 +2582,9 @@ const effScore=()=>Math.max(0, Math.round((state.score-(state.penalty||0))*10)/1
 const KPT_LETTER={a:1,b:2,c:3};
 function kptOf(id){
   if(NODES[id]?.rubric)return NODES[id].rubric;
+  // 第一关把发现和汇报合在同一游戏步骤，评估表编号仍按原表显示。
+  if(id==='1.1')return '1.1、1.2';
+  if(/^1\.\d+[a-c]?$/.test(id))return '1.'+(parseInt(id.slice(2),10)+1);
   if(id==='4.12c')return '4.12';
   const m=/^(\d+)\.(\d+)([a-c])?$/.exec(String(id||''));
   if(!m) return '';
@@ -2735,7 +2744,8 @@ function renderActions(node){
         if(optIds.includes(act.id)) return;
         if(act.id==='report'||act.id==='report_dispatch') return;
         const btn=document.createElement('button');
-        btn.className='action-btn';btn.textContent=act.label;
+        btn.className='action-btn';btn.dataset.operation=act.id;
+        btn.textContent=act.label||simulationActionLabel(act);
         btn.onclick=()=>handleMulti(act);
         wrap.appendChild(btn);
       });
@@ -3500,7 +3510,7 @@ function saveProgress(){
   try{
     const now=Date.now();
     localStorage.setItem(PROG_KEY, JSON.stringify({
-      level:LEVEL.id,current:state.current,score:state.score,errors:state.errors,
+      fixedDoors:true,level:LEVEL.id,current:state.current,score:state.score,errors:state.errors,
       scoreLog:state.scoreLog,errorLog:state.errorLog,empNo:state.empNo,name:state.name,token:state.token,
       attemptId:state.attemptId,startTime:state.startTime,pausedMs:(state.pausedMs||0)+(state.pausedAt?now-state.pausedAt:0),
       completedSteps:state.completedSteps||[],mode:state.mode,hintsUsed:state.hintsUsed||0,
@@ -3569,6 +3579,7 @@ function resumeGame(){
   state.cycleBusy=false;
   state.practiceStyle=p.practiceStyle==='independent'?'independent':'guided';
   state.learningHints=p.learningHints||[];
+  alignSavedStep(p);
   state.sceneFacts=p.sceneFacts||null;
   state.current=p.current||LEVEL.start; state.score=p.score||0; state.errors=p.errors||0;
   state.scoreLog=p.scoreLog||[]; state.errorLog=p.errorLog||[]; state.completedSteps=p.completedSteps||[]; state.startTime=p.startTime||Date.now();
@@ -3864,11 +3875,11 @@ $('playerStartForm').addEventListener('submit',event=>{
 });
 
 </script>
-<script src="improvements.js?v=1.23.20-fixed1"></script><script src="assessment.js?v=1.23.20-fixed1"></script><script src="learning.js?v=1.23.20-fixed2"></script><script src="simulation.js?v=1.23.20-fixed3"></script><script src="visual.js?v=1.23.20-integrated"></script>
+<script src="improvements.js?v=1.23.20-fixed1"></script><script src="assessment.js?v=1.23.20-fixed1"></script><script src="learning.js?v=1.23.20-fixed2"></script><script src="simulation.js?v=1.23.20-fixed5"></script><script src="visual.js?v=1.23.20-integrated"></script>
 <script src="cinematic.js?v=1.23.20-fixed2"></script>
-<script src="key-polish.js?v=1.23.20-fixed3"></script>
+<script src="key-polish.js?v=1.23.20-fixed5"></script>
 <script src="t-key.js?v=1.23.20-qa9"></script><script src="real-equipment.js?v=1.23.20-fixed1"></script><script src="all-equipment.js?v=1.23.20-fixed2"></script><script src="training-plus.js?v=1.23.20-integrated"></script>
-<script src="results.js?v=1.23.20-fixed4"></script>
+<script src="results.js?v=1.23.20-fixed5"></script>
 <script src="player.js?v=1.23.20-fixed1"></script>
 </body>
 </html>

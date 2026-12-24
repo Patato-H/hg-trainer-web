@@ -1,5 +1,5 @@
-function practiceResultKey(level,employee){
-  return 'hg_player_practice_result_'+level+'_'+employee+(level==='L5'?'_'+fifthIndex():'');
+function practiceResultKey(level,employee,legacy=false){
+  return 'hg_player_practice_result_'+level+'_'+employee+(!legacy&&level==='L5'?'_'+fifthIndex():'');
 }
 
 // 每局单独存放，下一次练习不会覆盖尚未确认的成绩。补传时重新登录。
@@ -17,8 +17,8 @@ function keepPending(result){
   }catch(e){return false;}
 }
 
-function pendingResults(level,employee){
-  const prefix=practiceResultKey(level,employee)+'_pending_';
+function pendingResults(level,employee,legacy=false){
+  const prefix=practiceResultKey(level,employee,legacy)+'_pending_';
   const records=[];
   try{
     for(const key of Object.keys(localStorage)){
@@ -34,18 +34,37 @@ function pendingResults(level,employee){
   return records;
 }
 
-function readPracticeHistory(level,employee){
+function readPracticeHistory(level,employee,legacy=false){
   if(!/^\d{6}$/.test(employee)) return null;
   try{
-    const result=JSON.parse(localStorage.getItem(practiceResultKey(level,employee))||'null');
+    const result=JSON.parse(localStorage.getItem(practiceResultKey(level,employee,legacy))||'null');
     if(result?.empNo===employee && result.level===level && Array.isArray(result.rows)) return result;
   }catch(error){}
   return null;
 }
 
+// 旧版第五关混合了两条路线，历史成绩只供查看和补传，不归入任一新版场景。
+function refreshLegacyFifth(employee){
+  const button=$('legacyFifthBtn'),note=$('legacyFifthNote');
+  button.hidden=note.hidden=true;
+  button.onclick=null;
+  if(LEVEL.id!=='L5'||!/^\d{6}$/.test(employee))return;
+  try{
+    const old=JSON.parse(localStorage.getItem(LEVEL.progKey));
+    note.hidden=old?.empNo!==employee||!!readTrainingProgress(LEVEL);
+  }catch{}
+  const record=readPracticeHistory('L5',employee,true);
+  if(!record)return;
+  const count=pendingResults('L5',employee,true).length;
+  button.hidden=false;
+  button.textContent='查看第五关旧版成绩'+(count?' · '+count+' 局待同步':'');
+  button.onclick=()=>renderTrainingResult({...record,legacy:true,archived:true,
+    upload:{state:'local',message:'第五关旧版记录，不计入新版场景。'}});
+}
 function refreshPracticeHistory(){
   const button=$('practiceResultBtn');
   const employee=$('empInput').value.trim();
+  refreshLegacyFifth(employee);
   let result=null;
   for(const card of document.querySelectorAll('[data-level]')){
     const record=readPracticeHistory(card.dataset.level,employee);
@@ -71,7 +90,7 @@ function refreshPracticeHistory(){
 function showPendingResults(result){
   const anchor=document.querySelector('.result-sheet .result-local');
   if(!anchor)return;
-  for(const record of pendingResults(result.level,result.empNo)){
+  for(const record of pendingResults(result.level,result.empNo,result.legacy)){
     const box=document.createElement('section');
     box.className='result-sync';
     const label=document.createElement('div');
@@ -314,6 +333,6 @@ async function submitTrainingResult(result){
 
 function closePracticeHistory(){
   closeModal();
-  $('practiceResultBtn').focus();
+  ($('practiceResultBtn').hidden?$('legacyFifthBtn'):$('practiceResultBtn')).focus();
 }
 document.querySelector('.start-ver').textContent='v'+document.querySelector('meta[name="version"]').content+(document.querySelector('meta[name="variant"]')?' · 方案'+document.querySelector('meta[name="variant"]').content:'');

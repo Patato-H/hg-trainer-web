@@ -265,6 +265,33 @@ function simulationActionLabel(act, target){
     guide:'现场引导乘客',gesture:'做引导动作'
   }[act.id])||'';
 }
+// 小屏下使用与盘面相同的按钮和点击处理。独立练习和考核不单列正确答案。
+function mirrorPanelActions(node,wrap){
+  if(!node.sceneOnly||(!independentPractice()&&state.mode!=='exam'))return false;
+  const ids={
+    psl:['psl_open','psl_close'],ibp:['ibp_cancel','ibp_stop'],
+    interlock_panel:['confirm','cancel_stop'],train:['reset_auto','set_permit']
+  }[node.scene];
+  if(!ids)return false;
+  const controls=ids.map(id=>$('scene').querySelector('[data-action="'+id+'"]'));
+  if(controls.some(el=>!el))return false;
+  for(const b of wrap.querySelectorAll('[data-operation]')){
+    if(ids.includes(b.dataset.operation))b.remove();
+  }
+  const anchor=wrap.querySelector('.multi-hint,.hint');
+  for(const [i,el] of controls.entries()){
+    const id=ids[i],button=document.createElement('button');
+    button.className='action-btn';
+    button.textContent=el.getAttribute('aria-label')||simulationActionLabel({id},el);
+    button.disabled=state.completed.includes(id);
+    button.onclick=()=>{
+      if(state.locked||state.failed||state.finished)return;
+      $('scene').querySelector('[data-action="'+id+'"]')?.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+    };
+    wrap.insertBefore(button,anchor);
+  }
+  return true;
+}
 const simulationActions=renderActions;
 renderActions=function(node){
   simulationActions(node);if(node.type==='report')return;
@@ -274,7 +301,7 @@ renderActions=function(node){
     const act=node.actions.find(a=>a.label&&a.label===b.textContent.trim());if(!act?.correct)continue;
     const handler=b.onclick;b.onclick=()=>{const locked=state.locked;handler();if(!locked&&state.locked&&!state.failed){recordSceneAction(act.id,node);refreshObservableScene();}};
   }
-  if(!independentPractice())return;
+  if(mirrorPanelActions(node,wrap)||!independentPractice())return;
   const candidates=[...(node.wrongActions||[]),...(node.actions||[]),...(node.correctActions||[])];
   const ids=new Set();
   for(const act of candidates){

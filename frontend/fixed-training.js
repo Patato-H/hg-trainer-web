@@ -185,3 +185,31 @@ function stationSequence(node,arrival,exchange){
     });
   }else boarding();
 }
+
+// #6 的第四关曾允许同车厢任选门。旧存档只回退无法按新顺序继续的门组。
+function alignSavedStep(p){
+  const f=p.sceneFacts;
+  if(!f)return;
+  if(f.interlock==='自动')f.interlock='禁止';
+  if(NODES[p.current]?.scene==='train' && p.completed?.includes('reset_auto')){
+    f.arrived=true;
+    f.interlock=p.completed.includes('set_permit')?'允许':'禁止';
+  }
+  if(LEVEL.id!=='L4'||p.fixedDoors)return;
+  if(p.current==='4.11'){
+    f.fence=false;
+    f.picked=[];
+    for(const door of Object.values(f.doors))door.protected=false;
+  }
+  if(!p.current.startsWith('4.12'))return;
+  f.fence=true;
+  for(const n of REMAINING)f.doors[n]={body:'关闭',protected:true};
+  const opened=p.current==='4.12c'?f.nextTrain:f.picked;
+  if(!opened?.some((n,i)=>n!==ALTERNATE[i]))return;
+  p.current=f.currentStep='4.12b';
+  p.completed=[];
+  p.transitionPending=false;
+  f.picked=[];
+  delete f.nextTrain;
+  for(const n of ALTERNATE)f.doors[n]={body:'关闭'};
+}

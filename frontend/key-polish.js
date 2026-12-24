@@ -111,7 +111,8 @@ handleMulti=function(act,el){
  if(!state.keyInserted){toast('请先将钥匙插入锁孔');return;}
  const required=node.correctActions?.find(a=>a.id===act.id),after=act.after||required?.after;
  if((node.keyFlow.requires&&!state.completed.includes(node.keyFlow.requires))||(after&&!state.completed.includes(after)))return keyUXOriginalHandle({...act,after},el);
- if(node.keyFlow.requireCorrectPosition && !required){
+ // 错误档位在按下时判定，避免转动动画期间刷新绕过考核。
+ if(!required && (node.keyFlow.requireCorrectPosition || state.mode==='exam')){
   veto(opt);
   return;
  }
