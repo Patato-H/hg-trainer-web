@@ -1,22 +1,24 @@
-function practiceResultKey(level,employee){
-  return 'hg_player_practice_result_'+level+'_'+employee;
+function practiceResultKey(level,employee,legacy=false){
+  return 'hg_player_practice_result_'+level+'_'+employee+(!legacy&&level==='L5'?'_'+fifthIndex():'');
 }
 
 // 每局单独存放，下一次练习不会覆盖尚未确认的成绩。补传时重新登录。
 function pendingKey(result){
-  return practiceResultKey(result.level,result.payload.emp_no)+'_pending_'+result.payload.submission_id;
+  return result.pendingStorageKey??practiceResultKey(result.level,result.payload.emp_no)+'_pending_'+result.payload.submission_id;
 }
 
 function keepPending(result){
   const {token,...payload}=result.payload;
   try{
-    localStorage.setItem(pendingKey(result),JSON.stringify({payload,lastStep:result.lastStep}));
+    // 异步回执可能在玩家切换第五关场景之后到达，始终清理原局次。
+    result.pendingStorageKey=pendingKey(result);
+    localStorage.setItem(result.pendingStorageKey,JSON.stringify({payload,lastStep:result.lastStep}));
     return true;
   }catch(e){return false;}
 }
 
-function pendingResults(level,employee){
-  const prefix=practiceResultKey(level,employee)+'_pending_';
+function pendingResults(level,employee,legacy=false){
+  const prefix=practiceResultKey(level,employee,legacy)+'_pending_';
   const records=[];
   try{
     for(const key of Object.keys(localStorage)){
@@ -24,7 +26,7 @@ function pendingResults(level,employee){
       try{
         const {payload,lastStep}=JSON.parse(localStorage.getItem(key));
         if(payload.emp_no===employee && key===prefix+payload.submission_id && lastStep){
-          records.push({level,lastStep,payload,upload:{state:'retry'},archived:true,score:payload.score,total:payload.total});
+          records.push({level,lastStep,payload,pendingStorageKey:key,upload:{state:'retry'},archived:true,score:payload.score,total:payload.total});
         }
       }catch(e){ /* 单条损坏不影响其他局 */ }
     }
@@ -32,18 +34,37 @@ function pendingResults(level,employee){
   return records;
 }
 
-function readPracticeHistory(level,employee){
+function readPracticeHistory(level,employee,legacy=false){
   if(!/^\d{6}$/.test(employee)) return null;
   try{
-    const result=JSON.parse(localStorage.getItem(practiceResultKey(level,employee))||'null');
+    const result=JSON.parse(localStorage.getItem(practiceResultKey(level,employee,legacy))||'null');
     if(result?.empNo===employee && result.level===level && Array.isArray(result.rows)) return result;
   }catch(error){}
   return null;
 }
 
+// 旧版第五关混合了两条路线，历史成绩只供查看和补传，不归入任一新版场景。
+function refreshLegacyFifth(employee){
+  const button=$('legacyFifthBtn'),note=$('legacyFifthNote');
+  button.hidden=note.hidden=true;
+  button.onclick=null;
+  if(LEVEL.id!=='L5'||!/^\d{6}$/.test(employee))return;
+  try{
+    const old=JSON.parse(localStorage.getItem(LEVEL.progKey));
+    note.hidden=old?.empNo!==employee||!!readTrainingProgress(LEVEL);
+  }catch{}
+  const record=readPracticeHistory('L5',employee,true);
+  if(!record)return;
+  const count=pendingResults('L5',employee,true).length;
+  button.hidden=false;
+  button.textContent='查看第五关旧版成绩'+(count?' · '+count+' 局待同步':'');
+  button.onclick=()=>renderTrainingResult({...record,legacy:true,archived:true,
+    upload:{state:'local',message:'第五关旧版记录，不计入新版场景。'}});
+}
 function refreshPracticeHistory(){
   const button=$('practiceResultBtn');
   const employee=$('empInput').value.trim();
+  refreshLegacyFifth(employee);
   let result=null;
   for(const card of document.querySelectorAll('[data-level]')){
     const record=readPracticeHistory(card.dataset.level,employee);
@@ -69,7 +90,7 @@ function refreshPracticeHistory(){
 function showPendingResults(result){
   const anchor=document.querySelector('.result-sheet .result-local');
   if(!anchor)return;
-  for(const record of pendingResults(result.level,result.empNo)){
+  for(const record of pendingResults(result.level,result.empNo,result.legacy)){
     const box=document.createElement('section');
     box.className='result-sync';
     const label=document.createElement('div');
@@ -238,8 +259,24 @@ function paintResultUpload(result){
   }
 }
 
+// 同一局的结算页和历史记录可能同时请求重试，共用正在进行的提交。
+const uploadsInFlight=new Map();
 async function uploadTrainingResult(result){
-  if(!result?.payload || result.sending || !['pending','retry'].includes(result.upload.state)) return;
+  if(!result?.payload || result.sending || !['pending','retry'].includes(result.upload.state))return;
+  const id=result.payload.submission_id;
+  const existing=uploadsInFlight.get(id);
+  if(existing){
+    result.upload={state:'pending',message:'正在提交本局成绩…'};
+    await existing.task;
+    result.upload=existing.result.upload;
+    paintResultUpload(result);
+    return;
+  }
+  const task=submitTrainingResult(result);
+  uploadsInFlight.set(id,{task,result});
+  try{await task;}finally{uploadsInFlight.delete(id);}
+}
+async function submitTrainingResult(result){
   result.sending=true;
   result.upload={state:'pending',message:'正在提交本局成绩…'};
   paintResultUpload(result);
@@ -296,6 +333,6 @@ async function uploadTrainingResult(result){
 
 function closePracticeHistory(){
   closeModal();
-  $('practiceResultBtn').focus();
+  ($('practiceResultBtn').hidden?$('legacyFifthBtn'):$('practiceResultBtn')).focus();
 }
 document.querySelector('.start-ver').textContent='v'+document.querySelector('meta[name="version"]').content+(document.querySelector('meta[name="variant"]')?' · 方案'+document.querySelector('meta[name="variant"]').content:'');

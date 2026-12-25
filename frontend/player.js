@@ -42,6 +42,11 @@ $('practiceOptions').addEventListener('change',()=>writePlayerPreference(practic
 const playerSetMode=setMode;
 setMode=function(mode){
   playerSetMode(mode);
+  if(LEVEL.id==='L5' && !state.started && state.mode==='practice'){
+    branchSettings.fifth=practiceFifth;
+    configureCase();
+  }
+  if(LEVEL.id==="L5"){PROG_KEY=trainingKey(LEVEL);syncFifthMenu();refreshResume();}
   renderHomeMode();
   if(!remediation) writePlayerPreference('hg_player_mode',state.mode);
 };
@@ -59,9 +64,11 @@ resumeGame=function(){
 const playerLevelPreference='hg_player_level';
 const playerSetLevel=setLevel;
 setLevel=function(id,behavior='smooth'){
+  if(id==='L5'&&!state.started && state.mode==='practice')branchSettings.fifth=practiceFifth;
   playerSetLevel(id);
   if(LEVEL.id!==id) return;
   renderHomeLevel(id,behavior);
+  syncFifthMenu();
   if(!$('startScreen').classList.contains('hide')) writePlayerPreference(playerLevelPreference,id);
   refreshPracticeHistory();
 };

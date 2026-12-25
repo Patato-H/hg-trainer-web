@@ -111,7 +111,7 @@ function cUpdateCamera(){
     near?'门体近景':station?'站台全景':Cinema.scene==='protect'?'防护现场':'操作特写';
   const text=playerSceneLocation(Cinema.scene)+' · '+framing;
   if(cameraLocation.textContent!==text) cameraLocation.textContent=text;
-  cameraToggle.hidden=!(canZoom||wholeSide);
+  cameraToggle.hidden=!!state.cycleBusy||!(canZoom||wholeSide);
   cameraToggle.querySelector('span').textContent=wholeSide?
     (second?'查看 1A–4A':'查看 5A–8A'):(near?'切到全景':'切到近景');
   cTransition(wholeSide?'站台门现场 · 整侧':text,near?'near':station?'wide':'control');
@@ -136,7 +136,7 @@ function cTransition(shot,kind){
  Cinema.previousMarkup=svg.outerHTML;
 }
 cameraToggle.onclick=()=>{
- if(cameraToggle.hidden) return;
+ if(cameraToggle.hidden||state.cycleBusy) return;
  if($('scene').querySelector('#rfDoorWorld')){
   rfPanTo(Cinema.pan===SECOND_CAR_OFFSET?0:SECOND_CAR_OFFSET,!!NODES[state.current]?.pickDoor);
   return;

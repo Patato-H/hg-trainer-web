@@ -9,7 +9,7 @@ function keyUXAllowed(node){
  if(node.scene==='interlock_panel'&&!state.completed.includes('cancel_stop'))return false;
  return true;
 }
-function keyUXAngle(id){return ({lcb_auto:0,lcb_manual_open:90,lcb_manual_close:180,lcb_isolate:-90,bypass_auto:0,bypass_on:180,interlock_auto:0,interlock_permit:180,psl_side_close:90,psl_side_open:-90})[id]??0;}
+function keyUXAngle(id){return ({lcb_auto:0,lcb_manual_open:90,lcb_manual_close:180,lcb_isolate:-90,bypass_auto:0,bypass_on:180,interlock_auto:0,interlock_permit:72,psl_side_close:90,psl_side_open:-90})[id]??0;}
 function keyUXGeometry(svg,node){
  const circle=svg.querySelector('.lock-hole circle');
  return {x:circle?+circle.getAttribute('cx'):270,y:circle?+circle.getAttribute('cy'):(node.scene==='psl_key'?280:/lcb/.test(node.scene)?200:210)};
@@ -79,21 +79,23 @@ bindKeyDrag=function(node){
  let drag=null;
  const local=(x,y,element)=>{const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(element.getScreenCTM().inverse());};
  key.addEventListener('pointerdown',e=>{
+  if(drag||e.button!==0||e.isPrimary===false)return;
   e.preventDefault();e.stopPropagation();if(!keyUXAllowed(node)||KeyUX.busy){if(!keyUXAllowed(node))toast('先完成本步要求的前置操作');return;}
-  drag={x:e.clientX,y:e.clientY,at:local(e.clientX,e.clientY,key.parentElement),moved:false};key.classList.add('kp-dragging');key.style.transition='none';try{key.setPointerCapture(e.pointerId);}catch(err){}
+  drag={pointerId:e.pointerId,x:e.clientX,y:e.clientY,at:local(e.clientX,e.clientY,key.parentElement),moved:false};key.classList.add('kp-dragging');key.style.transition='none';try{key.setPointerCapture(e.pointerId);}catch(err){}
  });
  key.addEventListener('pointermove',e=>{
-  if(!drag||gen!==KeyUX.generation)return;e.preventDefault();const p=local(e.clientX,e.clientY,key.parentElement),at=local(e.clientX,e.clientY,svg);
+  if(!drag||drag.pointerId!==e.pointerId||gen!==KeyUX.generation)return;e.preventDefault();const p=local(e.clientX,e.clientY,key.parentElement),at=local(e.clientX,e.clientY,svg);
   if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;
   key.setAttribute('transform',base+` translate(${p.x-drag.at.x},${p.y-drag.at.y})`);lock.classList.toggle('kp-near',Math.hypot(at.x-center.x,at.y-center.y)<110);
  });
  const finish=(e,cancelled)=>{
-  if(!drag)return;e.preventDefault();e.stopPropagation();const moved=drag.moved;drag=null;key.classList.remove('kp-dragging');lock.classList.remove('kp-near');
-  if(gen!==KeyUX.generation)return;const p=local(e.clientX,e.clientY,svg);
+  if(!drag||drag.pointerId!==e.pointerId)return;e.preventDefault();e.stopPropagation();const moved=drag.moved;drag=null;key.classList.remove('kp-dragging');lock.classList.remove('kp-near');
+  if(gen!==KeyUX.generation)return;const p=cancelled?null:local(e.clientX,e.clientY,svg);
   if(!cancelled&&(!moved||Math.hypot(p.x-center.x,p.y-center.y)<110))doKeyInsert(node);
   else{key.style.transition='transform .24s ease-out';key.setAttribute('transform',base);}
  };
  key.addEventListener('pointerup',e=>finish(e,false));key.addEventListener('pointercancel',e=>finish(e,true));
+ key.addEventListener('lostpointercapture',e=>finish(e,true));
  key.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doKeyInsert(node);}});
  key.addEventListener('contextmenu',e=>e.preventDefault());keyUXSync(node);
 };
@@ -109,7 +111,8 @@ handleMulti=function(act,el){
  if(!state.keyInserted){toast('请先将钥匙插入锁孔');return;}
  const required=node.correctActions?.find(a=>a.id===act.id),after=act.after||required?.after;
  if((node.keyFlow.requires&&!state.completed.includes(node.keyFlow.requires))||(after&&!state.completed.includes(after)))return keyUXOriginalHandle({...act,after},el);
- if(node.keyFlow.requireCorrectPosition && !required){
+ // 错误档位在按下时判定，避免转动动画期间刷新绕过考核。
+ if(!required && (node.keyFlow.requireCorrectPosition || state.mode==='exam')){
   veto(opt);
   return;
  }
